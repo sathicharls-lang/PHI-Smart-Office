@@ -5520,9 +5520,9 @@ function doGet(e) {
       if (!cleanBase) throw new Error('Apps Script URL உள்ளிடப்படவில்லை');
       const isMeta = /[?&]action=meta(?:&|$)/i.test(cleanBase);
       const isSafariIos = /iPhone|iPad|iPod/i.test(navigator.userAgent || '') || /^((?!chrome|android).)*safari/i.test(navigator.userAgent || '');
-      const fetchTimeoutMs = isMeta ? 9000 : 20000;
-      const jsonpTimeoutMs = isMeta ? 12000 : 28000;
-      const xhrTimeoutMs = isMeta ? 9000 : 18000;
+      const fetchTimeoutMs = isMeta ? 12000 : 60000;
+      const jsonpTimeoutMs = isMeta ? 15000 : 60000;
+      const xhrTimeoutMs = isMeta ? 12000 : 50000;
       const makeUrl = () => {
         const sep = cleanBase.includes('?') ? '&' : '?';
         let secQ = '';
@@ -6117,6 +6117,13 @@ function doGet(e) {
             if (!parsed) throw fetchErr;
           }
         }
+        if (parsed && typeof parsed === 'object' && parsed.ok === false && /unauthoriz/i.test(String(parsed.error || ''))) {
+          updateEpicollectSyncBadge('error', '🔐 Apps Script Secret Key தேவை / தவறானது — ☁️ Cloud Sync-இல் ரகசியக் குறியீட்டை உள்ளிடவும்');
+          if (!silent || localUserCnt === 0) {
+            showToast('🔐 Drive Sync பூட்டப்பட்டுள்ளது: ☁️ Cloud Sync-இல் உங்கள் Secret Key-ஐ உள்ளிட்டுச் சேமிக்கவும்.');
+          }
+          return false;
+        }
         if (!parsed || typeof parsed !== 'object' || !Object.keys(parsed).length || countStateRecords(parsed) === 0) {
           const arch = await tryFetchLatestArchive_();
           if (arch) parsed = arch;
@@ -6309,8 +6316,13 @@ function doGet(e) {
         const isEmptyDev = countUserEnteredRecords_(state) === 0;
         autoPullFromDriveIfNewer(!isEmptyDev, isEmptyDev);
       });
-      window.addEventListener('online', () => {
-        autoPullFromDriveIfNewer(true, false);
+      window.addEventListener('online', async () => {
+        const isEmptyDev = countUserEnteredRecords_(state) === 0;
+        await autoPullFromDriveIfNewer(!isEmptyDev, isEmptyDev);
+        const curCfg = getSyncCfg();
+        if (curCfg.url && curCfg.auto && countUserEnteredRecords_(state) > 0 && (curCfg.pendingSync || countPendingCloudRecords().totalPending > 0)) {
+          pushBackupToDrive(true, false);
+        }
       });
 
       // Wire Time-Machine & Safe Merge Recovery buttons inside #backupModal
@@ -46972,7 +46984,7 @@ function doPost(e) {
     // =========================================================================
     // PHI SMART OFFICE — AUTOMATIC BOOKMARK / HOME SCREEN LIVE UPDATE ENGINE
     // =========================================================================
-    const PHI_APP_BUILD = '2026.12.15.99';
+    const PHI_APP_BUILD = '2026.12.15.100';
 
     async function clearStaleWebCaches() {
       try {
@@ -50657,10 +50669,10 @@ self.addEventListener('fetch', (e) => {
               <div class="text-lg font-extrabold text-slate-900 leading-tight mt-0.5">${legalDengue}</div>
               <div class="text-[10px] text-slate-500">மொத்தம் ${dengue.length} தரிசிப்பு</div>
             </button>
-            <button type="button" id="phiV6DashBackupCard" class="text-left p-2.5 rounded-xl bg-white hover:bg-emerald-50 border ${unsynced > 0 ? 'border-amber-300' : 'border-emerald-200'} shadow-2xs cursor-pointer transition">
-              <div class="text-[10px] font-bold ${unsynced > 0 ? 'text-amber-700' : 'text-emerald-700'}">${unsynced > 0 ? '🟠 Backup காத்திருப்பு' : '☁️✅ Cloud Sync'}</div>
-              <div class="text-lg font-extrabold text-slate-900 leading-tight mt-0.5">${unsynced > 0 ? unsynced : 'OK'}</div>
-              <div class="text-[10px] text-slate-500">${unsynced > 0 ? 'இப்போது Drive-இல் சேமி' : 'அனைத்தும் பாதுகாப்பானது'}</div>
+            <button type="button" id="phiV6DashBackupCard" class="text-left p-2.5 rounded-xl bg-white hover:bg-emerald-50 border ${(unsynced > 0 || (typeof countUserEnteredRecords_ === 'function' && countUserEnteredRecords_(state) === 0)) ? 'border-amber-300' : 'border-emerald-200'} shadow-2xs cursor-pointer transition">
+              <div class="text-[10px] font-bold ${(unsynced > 0 || (typeof countUserEnteredRecords_ === 'function' && countUserEnteredRecords_(state) === 0)) ? 'text-amber-700' : 'text-emerald-700'}">${unsynced > 0 ? '🟠 Backup காத்திருப்பு' : ((typeof countUserEnteredRecords_ === 'function' && countUserEnteredRecords_(state) === 0) ? '🔄 Drive Sync தேவை' : '☁️✅ Cloud Sync')}</div>
+              <div class="text-lg font-extrabold text-slate-900 leading-tight mt-0.5">${unsynced > 0 ? unsynced : ((typeof countUserEnteredRecords_ === 'function' && countUserEnteredRecords_(state) === 0) ? 'தரவு எடு' : 'OK')}</div>
+              <div class="text-[10px] text-slate-500">${unsynced > 0 ? 'இப்போது Drive-இல் சேமி' : ((typeof countUserEnteredRecords_ === 'function' && countUserEnteredRecords_(state) === 0) ? 'Wi-Fi இணைத்து Drive தரவு எடு' : 'அனைத்தும் பாதுகாப்பானது')}</div>
             </button>
             <button type="button" data-v6-jump="${lowInv > 0 ? 'hr' : 'household'}" class="text-left p-2.5 rounded-xl bg-white hover:bg-sky-50 border border-sky-200/80 shadow-2xs cursor-pointer transition">
               <div class="text-[10px] font-bold text-sky-800">${lowInv > 0 ? '📦 குறைந்த கையிருப்பு' : '👨‍👩‍👧‍👦 சுகநல ஆய்வு'}</div>
