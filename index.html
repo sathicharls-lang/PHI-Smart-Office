@@ -1036,7 +1036,22 @@
       overflow-x: hidden;
     }
 
-</style>
+
+    /* Universal Form Grid Baseline Alignment — prevents uneven up/down inputs & selects across all 17 modules when Tamil labels wrap */
+    .grid > div:has(> label + input),
+    .grid > div:has(> label + select),
+    .grid > div:has(> label + .relative > input),
+    .grid > div:has(> label + .flex > input),
+    .grid > div:has(> label + .flex > select) {
+      display: flex !important;
+      flex-direction: column !important;
+      justify-content: flex-end !important;
+    }
+    .grid > div:has(> label + input) > label,
+    .grid > div:has(> label + select) > label {
+      line-height: 1.25;
+    }
+  </style>
 </head>
 <body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col lg:flex-row overflow-x-clip">
   <!-- Mobile Top Bar -->
@@ -7239,8 +7254,8 @@ function doGet(e) {
       if (isSchoolTask && !schoolSt.ok) {
         advice.push(`⚠️ எச்சரிக்கை: இன்று ${schoolSt.msg} — H-510-இல் உள்ள பாடசாலை / SMI பணியை அடுத்த பாடசாலை நாளுக்கு மாற்றித் திட்டமிடவும்!`);
       }
-      if (/DENGUE|VLDC|MOSQUITO|LARVA/.test(combined)) {
-        advice.push('🦟 டெங்கு / VLDC களப்பணி: நுளம்பு இனப்பெருக்க இடங்களைப் பரிசோதித்து, நேர்மறை (Larvae +) விபரங்களை "3. நுளம்பு கட்டுப்பாடு" மற்றும் "11. GIS Map"-இல் பதிவு செய்க.');
+      if (/DENGUE|VLDCC?|MOSQUITO|LARVA/.test(combined)) {
+        advice.push('🦟 டெங்கு / VLDCC களப்பணி: நுளம்பு இனப்பெருக்க இடங்களைப் பரிசோதித்து, நேர்மறை (Larvae +) விபரங்களை "3. நுளம்பு கட்டுப்பாடு" மற்றும் "11. GIS Map"-இல் பதிவு செய்க.');
       }
       if (/FOOD|GROCERY|TRADE|FACTORY|SAMPLING/.test(combined)) {
         advice.push('🍽️ உணவு / வர்த்தகப் பரிசோதனை: H-800 மதிப்பீட்டுப் படிவம், மருத்துவச் சான்றிதழ் & காலாவதித் திகதிகளைச் சரிபார்த்து "6. உணவுப் பாதுகாப்பு" பகுதியில் பதிக.');
@@ -10988,7 +11003,7 @@ function doGet(e) {
               ${editRec ? 'விசாரணைப் பதிவைத் திருத்துக' : 'புதிய தொற்றுநோய் விசாரணைப் படிவம் (H-544 / H-411)'}
             </h3>
 
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">
               <div>
                 <label for="disNumber" class="block text-xs font-semibold text-slate-700 mb-1">Number (தானியங்கி தொடர் எண்)</label>
                 <input id="disNumber" type="text" value="${escapeHtml(v('number', String((() => { const mx = (state.diseases || []).reduce((m, d) => { const mt = String((d && d.number) || '').match(/\d+/); const n = mt ? parseInt(mt[0], 10) : 0; return (n > m && n < 1000000) ? n : m; }, 0); return mx > 0 ? mx + 1 : 1; })())))}" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-semibold" />
@@ -11075,7 +11090,7 @@ function doGet(e) {
               </div>
             </div>
 
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">
               <div>
                 <label for="disAddress" class="block text-xs font-semibold text-slate-700 mb-1">Address</label>
                 <input id="disAddress" type="text" value="${escapeHtml(v('address'))}" placeholder="Thenmoolai Atchuvely West" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
@@ -11134,7 +11149,7 @@ function doGet(e) {
                 <span class="text-xs font-bold text-slate-700">Location (GPS Coordinates)</span>
                 <button type="button" id="getGpsBtn" class="px-3 py-1 rounded-lg bg-purple-700 hover:bg-purple-800 text-white text-xs font-semibold cursor-pointer">📍 GPS எடு</button>
               </div>
-              <div class="grid grid-cols-3 gap-2">
+              <div class="grid grid-cols-3 gap-2 items-end">
                 <input id="disLat" type="text" value="${escapeHtml(v('lat') || (disRadarPrefillCoords ? disRadarPrefillCoords.lat : ''))}" placeholder="Latitude" class="rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs" />
                 <input id="disLng" type="text" value="${escapeHtml(v('lng') || (disRadarPrefillCoords ? disRadarPrefillCoords.lng : ''))}" placeholder="Longitude" class="rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs" />
                 <input id="disAcc" type="text" value="${escapeHtml(v('accuracy'))}" placeholder="Accuracy (m)" class="rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs" />
@@ -13124,7 +13139,7 @@ function doGet(e) {
         { id: 'records', label: `📋 பதிவுகள் (${state.dengue.length})` },
         { id: 'notices', label: `🔴 சிவப்பு அறிவித்தல்கள் (${noticeList.length})` },
         { id: 'legal', label: `⚖️ சட்ட நடவடிக்கை (${legalList.length})` },
-        { id: 'vldc', label: `🤝 VLDC கூட்டங்கள் (${state.vldcMeetings.length})` }
+        { id: 'vldc', label: `🤝 VLDCC கூட்டங்கள் (${state.vldcMeetings.length})` }
       ];
 
       let tabBody = '';
@@ -14603,7 +14618,7 @@ function doGet(e) {
       }
     }
 
-    // ==================== 🤝 VLDC MEETINGS & OFFICIAL TAMIL MINUTES MODULE ====================
+    // ==================== 🤝 VLDCC MEETINGS & OFFICIAL TAMIL MINUTES MODULE ====================
     const VLDC_DEFAULT_ATTENDANCE = [
       { role: 'கிராம அலுவலர் (Grama Niladhari) — தலைவர்', name: '', checked: true },
       { role: 'பொது சுகாதாரப் பரிசோதகர் (PHI) — செயலாளர்', name: '', checked: true },
@@ -14623,7 +14638,7 @@ function doGet(e) {
       { text: 'தவிசாளர் / செயலாளர், பிரதேச சபை — கழிவு அகற்றல் ஒத்துழைப்புக்காக.', checked: true },
       { text: 'மேற்பார்வை பொது சுகாதாரப் பரிசோதகர் (SPHI) — தகவலுக்காக.', checked: true },
       { text: 'கிராம அலுவலர், குறித்த பிரிவு — தொடர் நடவடிக்கைக்காக.', checked: true },
-      { text: 'கோப்புப் பிரதி (ஆவணக் காப்பகம் — VLDC Meeting Minutes).', checked: true }
+      { text: 'கோப்புப் பிரதி (ஆவணக் காப்பகம் — VLDCC Meeting Minutes).', checked: true }
     ];
 
     const VLDC_DEFAULT_ACTIONS = [
@@ -14713,7 +14728,7 @@ function doGet(e) {
 
       return {
         id: 'vldc_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
-        refNo: `VLDC/${gnCode}/${dt.slice(0, 7).replace('-', '/')}`,
+        refNo: `VLDCC/${gnCode}/${dt.slice(0, 7).replace('-', '/')}`,
         date: dt,
         time: (overrides && overrides.time) || 'மு.ப. 09.30 மணி',
         gn: gn,
@@ -14769,7 +14784,7 @@ function doGet(e) {
       return `
         <div style="font-family:'Noto Serif Tamil','Noto Sans Tamil',serif;color:#0f172a;line-height:1.5;font-size:12px;">
           <div style="border-bottom:2px solid #0f172a;padding-bottom:8px;margin-bottom:10px;text-align:center;break-inside:avoid;page-break-inside:avoid;">
-            <div style="font-size:15px;font-weight:800;">கிராம மட்ட டெங்கு கட்டுப்பாட்டுக் குழு (VLDC) — கூட்ட அறிக்கை</div>
+            <div style="font-size:15px;font-weight:800;">கிராம மட்ட டெங்கு கட்டுப்பாட்டுக் குழு (VLDCC) — கூட்ட அறிக்கை</div>
             <div style="font-size:11px;font-weight:700;color:#334155;margin-top:3px;">சுகாதார வைத்திய அதிகாரி பிரிவு: ${escapeHtml(m.moh)} &nbsp;|&nbsp; பொது சுகாதாரப் பரிசோதகர் பிரிவு: ${escapeHtml(m.phiArea)}</div>
           </div>
 
@@ -14781,7 +14796,7 @@ function doGet(e) {
             <div style="border:1.5px dashed #64748b;border-radius:6px;padding:6px 10px;background:#f8fafc;text-align:right;min-width:205px;">
               <div style="font-weight:800;font-size:12px;">${escapeHtml(m.phiName)}</div>
               <div style="font-weight:700;font-size:10.5px;">பொது சுகாதாரப் பரிசோதகர் (${escapeHtml(m.phiArea)})</div>
-              <div style="font-size:10px;color:#334155;">${m.gnStrike ? 'பதில் தலைவர் &amp; செயலாளர் — கிராம மட்ட டெங்கு கட்டுப்பாட்டுக் குழு (VLDC)' : 'செயலாளர் — கிராம மட்ட டெங்கு கட்டுப்பாட்டுக் குழு (VLDC)'}</div>
+              <div style="font-size:10px;color:#334155;">${m.gnStrike ? 'பதில் தலைவர் &amp; செயலாளர் — கிராம மட்ட டெங்கு கட்டுப்பாட்டுக் குழு (VLDCC)' : 'செயலாளர் — கிராம மட்ட டெங்கு கட்டுப்பாட்டுக் குழு (VLDCC)'}</div>
             </div>
           </div>
 
@@ -14838,7 +14853,7 @@ function doGet(e) {
           <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:10px;">
             ${photos.map((p, i) => `
               <div style="border:1px solid #94a3b8;padding:4px;background:#fff;page-break-inside:avoid;">
-                <img src="${p.watermark ? p.stampedDataUrl : p.rawDataUrl}" alt="VLDC Photo ${i + 1}" style="width:100%;height:135px;object-fit:cover;display:block;" />
+                <img src="${p.watermark ? p.stampedDataUrl : p.rawDataUrl}" alt="VLDCC Photo ${i + 1}" style="width:100%;height:135px;object-fit:cover;display:block;" />
                 <div style="font-size:9.5px;margin-top:3px;color:#1e293b;text-align:center;font-weight:700;">${escapeHtml(p.caption || ('படம் ' + (i + 1)))}${p.watermark ? '' : (p.timestamp ? ' (' + escapeHtml(p.timestamp) + ')' : '')}</div>
               </div>
             `).join('')}
@@ -14846,14 +14861,14 @@ function doGet(e) {
 
           <div style="break-inside:avoid;page-break-inside:avoid;">
           <div style="font-size:11px;margin-bottom:12px;">
-            <b>${photos.length ? '5' : '4'}. அடுத்த கூட்டத் திகதி &amp; முடிவுரை:</b> அடுத்த மாதாந்த VLDC கூட்டம் <b>${fmtDmy(m.nextDate)} (${escapeHtml(m.nextTime || 'மு.ப. 09.30 மணி')})</b> அன்று <b>${escapeHtml(m.nextVenue || m.venue)}</b> இல் நடைபெறும் எனத் தீர்மானிக்கப்பட்டு, செயலாளரின் நன்றியுரையுடன் கூட்டம் இனிதே நிறைவடைந்தது.
+            <b>${photos.length ? '5' : '4'}. அடுத்த கூட்டத் திகதி &amp; முடிவுரை:</b> அடுத்த மாதாந்த VLDCC கூட்டம் <b>${fmtDmy(m.nextDate)} (${escapeHtml(m.nextTime || 'மு.ப. 09.30 மணி')})</b> அன்று <b>${escapeHtml(m.nextVenue || m.venue)}</b> இல் நடைபெறும் எனத் தீர்மானிக்கப்பட்டு, செயலாளரின் நன்றியுரையுடன் கூட்டம் இனிதே நிறைவடைந்தது.
           </div>
 
           <div style="display:flex;justify-content:space-between;gap:24px;margin-top:18px;margin-bottom:14px;font-size:11px;text-align:center;">
             <div style="flex:1;">
               <div style="border-top:1px dotted #0f172a;padding-top:4px;margin-top:26px;font-weight:800;">${escapeHtml(m.phiName)}</div>
               <div style="font-weight:700;">பொது சுகாதாரப் பரிசோதகர் (${escapeHtml(m.phiArea)})</div>
-              <div>${m.gnStrike ? 'பதில் தலைவர் &amp; செயலாளர் — கிராம மட்ட டெங்கு கட்டுப்பாட்டுக் குழு (VLDC)' : 'செயலாளர் — கிராம மட்ட டெங்கு கட்டுப்பாட்டுக் குழு (VLDC)'}</div>
+              <div>${m.gnStrike ? 'பதில் தலைவர் &amp; செயலாளர் — கிராம மட்ட டெங்கு கட்டுப்பாட்டுக் குழு (VLDCC)' : 'செயலாளர் — கிராம மட்ட டெங்கு கட்டுப்பாட்டுக் குழு (VLDCC)'}</div>
               <div style="font-size:10px;color:#475569;">திகதி: ${fmtDmy(m.date)}</div>
             </div>
             ${m.gnStrike ? `
@@ -14865,7 +14880,7 @@ function doGet(e) {
             </div>` : `
             <div style="flex:1;">
               <div style="border-top:1px dotted #0f172a;padding-top:4px;margin-top:26px;font-weight:800;">${escapeHtml(m.chairman)}</div>
-              <div style="font-weight:700;">தலைவர் — கிராம மட்ட டெங்கு கட்டுப்பாட்டுக் குழு (VLDC)</div>
+              <div style="font-weight:700;">தலைவர் — கிராம மட்ட டெங்கு கட்டுப்பாட்டுக் குழு (VLDCC)</div>
               <div>${escapeHtml(m.gn)}</div>
               <div style="font-size:10px;color:#475569;">உறுதிப்படுத்தப்பட்ட திகதி: ......................</div>
             </div>`}
@@ -14885,11 +14900,11 @@ function doGet(e) {
       const docHtml = buildVldcMinutesHtml(m);
       const dt = m.date || getLocalTodayIso();
       const gnCode = String(m.gn || 'GN').split(' ')[0].replace(/[^A-Za-z0-9\-]/g, '-');
-      const title = `VLDC Meeting Minutes — ${m.refNo || gnCode} (${m.gn || ''}) — ${fmtDmy(dt)}`;
+      const title = `VLDCC Meeting Minutes — ${m.refNo || gnCode} (${m.gn || ''}) — ${fmtDmy(dt)}`;
       const rec = archiveGeneratedDocument(title, docHtml, formatLabel || 'PDF', false);
       if (rec) {
         rec.folderId = 'vldc_minutes';
-        rec.category = '🤝 VLDC Meeting Minutes';
+        rec.category = '🤝 VLDCC Meeting Minutes';
         rec.date = dt;
         rec.year = dt.slice(0, 4);
         rec.month = dt.slice(0, 7);
@@ -14912,14 +14927,14 @@ function doGet(e) {
         <div class="bg-gradient-to-r from-teal-900 via-teal-800 to-emerald-800 text-white rounded-2xl p-3.5 shadow-sm space-y-2.5">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h3 class="text-sm sm:text-base font-extrabold">🤝 கிராம மட்ட டெங்கு கட்டுப்பாட்டுக் குழு (VLDC கூட்டங்கள்)</h3>
-              <p class="text-[11px] text-teal-100">VLDC கூட்டப் பதிவுகள், தமிழ் கூட்ட அறிக்கை, புகைப்பட ஆதாரம் &amp; Monthly Advance Programme தானியங்கி இணைப்பு</p>
+              <h3 class="text-sm sm:text-base font-extrabold">🤝 கிராம மட்ட டெங்கு கட்டுப்பாட்டுக் குழு (VLDCC கூட்டங்கள்)</h3>
+              <p class="text-[11px] text-teal-100">VLDCC கூட்டப் பதிவுகள், தமிழ் கூட்ட அறிக்கை, புகைப்பட ஆதாரம் &amp; Monthly Advance Programme தானியங்கி இணைப்பு</p>
             </div>
             <button type="button" id="vldcOpenArchiveModBtn" class="px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 border border-white/25 text-white text-xs font-extrabold cursor-pointer">🗂️ ஆவணக் காப்பகத்தில் திற</button>
           </div>
           <div class="flex flex-wrap gap-2">
-            <button type="button" data-vldc-inner="register" class="px-3.5 py-1.5 rounded-xl text-xs font-extrabold cursor-pointer ${vldcInnerTab === 'register' ? 'bg-amber-400 text-slate-950 shadow' : 'bg-white/15 text-white hover:bg-white/25'}">📅 1. VLDC கூட்டப் பதிவுகள் (${state.vldcMeetings.length})</button>
-            <button type="button" data-vldc-inner="minutes" class="px-3.5 py-1.5 rounded-xl text-xs font-extrabold cursor-pointer ${vldcInnerTab === 'minutes' ? 'bg-amber-400 text-slate-950 shadow' : 'bg-white/15 text-white hover:bg-white/25'}">📝 2. VLDC கூட்ட அறிக்கை</button>
+            <button type="button" data-vldc-inner="register" class="px-3.5 py-1.5 rounded-xl text-xs font-extrabold cursor-pointer ${vldcInnerTab === 'register' ? 'bg-amber-400 text-slate-950 shadow' : 'bg-white/15 text-white hover:bg-white/25'}">📅 1. VLDCC கூட்டப் பதிவுகள் (${state.vldcMeetings.length})</button>
+            <button type="button" data-vldc-inner="minutes" class="px-3.5 py-1.5 rounded-xl text-xs font-extrabold cursor-pointer ${vldcInnerTab === 'minutes' ? 'bg-amber-400 text-slate-950 shadow' : 'bg-white/15 text-white hover:bg-white/25'}">📝 2. VLDCC கூட்ட அறிக்கை</button>
           </div>
         </div>
       `;
@@ -14930,7 +14945,7 @@ function doGet(e) {
             ${subTabHeader}
             <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
               <div class="bg-white rounded-2xl p-3.5 border border-slate-200 shadow-sm">
-                <div class="text-[11px] font-bold text-slate-500">மொத்த VLDC கூட்டங்கள்</div>
+                <div class="text-[11px] font-bold text-slate-500">மொத்த VLDCC கூட்டங்கள்</div>
                 <div class="text-2xl font-black text-teal-800 mt-1">${state.vldcMeetings.length}</div>
               </div>
               <div class="bg-white rounded-2xl p-3.5 border border-slate-200 shadow-sm">
@@ -14940,7 +14955,7 @@ function doGet(e) {
               <div class="bg-white rounded-2xl p-3.5 border border-slate-200 shadow-sm">
                 <div class="text-[11px] font-bold text-slate-500">ஆவணக் காப்பக Minutes</div>
                 <div class="text-2xl font-black text-indigo-700 mt-1">${state.vldcMeetings.filter(m => m.archived).length}</div>
-                <div class="text-[10px] text-indigo-700 font-semibold">→ ஆவணக் காப்பகம் / VLDC Minutes</div>
+                <div class="text-[10px] text-indigo-700 font-semibold">→ ஆவணக் காப்பகம் / VLDCC Minutes</div>
               </div>
               <div class="bg-white rounded-2xl p-3.5 border border-slate-200 shadow-sm">
                 <div class="text-[11px] font-bold text-slate-500">அடுத்த திட்டமிட்ட கூட்டம்</div>
@@ -14950,7 +14965,7 @@ function doGet(e) {
 
             <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
               <div class="bg-teal-50 border-b border-teal-100 px-4 py-2.5 flex items-center justify-between">
-                <h4 class="text-xs sm:text-sm font-extrabold text-teal-950">➕ புதிய VLDC கூட்டத் தினத்தைப் பதிவு செய்க</h4>
+                <h4 class="text-xs sm:text-sm font-extrabold text-teal-950">➕ புதிய VLDCC கூட்டத் தினத்தைப் பதிவு செய்க</h4>
                 <span class="text-[10.5px] font-bold text-teal-700">H-510 Normal &amp; V1.0 தானியங்கி இணைப்பு</span>
               </div>
               <form id="vldcRegForm" class="p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
@@ -15009,18 +15024,18 @@ function doGet(e) {
                 ${scheduledNext.length ? scheduledNext.slice(0, 6).map(m => `
                   <div class="bg-white border border-indigo-200 rounded-xl px-3 py-2 flex items-center justify-between gap-2">
                     <div class="min-w-0">
-                      <div class="font-extrabold text-indigo-950 truncate">📅 ${fmtDmy(m.nextDate)} (${escapeHtml(m.nextTime || 'மு.ப. 09.30 மணி')}) — VLDC கூட்டம்</div>
+                      <div class="font-extrabold text-indigo-950 truncate">📅 ${fmtDmy(m.nextDate)} (${escapeHtml(m.nextTime || 'மு.ப. 09.30 மணி')}) — VLDCC கூட்டம்</div>
                       <div class="text-[10.5px] text-slate-600 truncate">${escapeHtml(m.gn)} • ${escapeHtml(m.nextVenue || m.venue)}</div>
                     </div>
                     <span class="px-2 py-0.5 rounded bg-indigo-100 text-indigo-900 font-extrabold text-[10px] whitespace-nowrap shrink-0">Normal + V1.0</span>
                   </div>
-                `).join('') : '<div class="text-slate-500 font-semibold">அடுத்த கூட்டத் திகதியுடன் VLDC கூட்டத்தைப் பதிவு செய்தவுடன் H-510 Normal &amp; V1.0 இல் தானாக இணைக்கப்படும்.</div>'}
+                `).join('') : '<div class="text-slate-500 font-semibold">அடுத்த கூட்டத் திகதியுடன் VLDCC கூட்டத்தைப் பதிவு செய்தவுடன் H-510 Normal &amp; V1.0 இல் தானாக இணைக்கப்படும்.</div>'}
               </div>
             </div>
 
             <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
               <div class="px-4 py-3 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
-                <h4 class="text-xs sm:text-sm font-extrabold text-slate-800">📋 பதிவு செய்யப்பட்ட VLDC கூட்டங்கள் (${list.length})</h4>
+                <h4 class="text-xs sm:text-sm font-extrabold text-slate-800">📋 பதிவு செய்யப்பட்ட VLDCC கூட்டங்கள் (${list.length})</h4>
                 <select id="vldcFilterGnSel" class="rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs font-semibold bg-white">
                   <option value="ALL">அனைத்து GN பிரிவுகளும்</option>
                   ${gns.map(g => `<option value="${escapeHtml(g)}" ${vldcFilterGn === g ? 'selected' : ''}>${escapeHtml(g)}</option>`).join('')}
@@ -15062,7 +15077,7 @@ function doGet(e) {
                           <button type="button" data-vldc-del="${escapeHtml(m.id)}" class="px-2 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 text-[11px] font-bold cursor-pointer">🗑️</button>
                         </td>
                       </tr>
-                    `).join('') : '<tr><td colspan="6" class="text-center py-6 text-slate-400 font-bold">இன்னும் VLDC கூட்டப் பதிவுகள் இல்லை. மேலே புதிய கூட்டத்தைப் பதிவு செய்யவும்.</td></tr>'}
+                    `).join('') : '<tr><td colspan="6" class="text-center py-6 text-slate-400 font-bold">இன்னும் VLDCC கூட்டப் பதிவுகள் இல்லை. மேலே புதிய கூட்டத்தைப் பதிவு செய்யவும்.</td></tr>'}
                   </tbody>
                 </table>
               </div>
@@ -15193,7 +15208,7 @@ function doGet(e) {
                     <input type="number" id="vldcMinRed" min="0" value="${m.redNotices || 0}" class="w-full rounded-lg border border-slate-300 px-2 py-1.5 text-xs font-bold text-center" />
                   </div>
                 </div>
-                <textarea id="vldcMinDisc" rows="4" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs leading-relaxed">${escapeHtml(m.discussion || '')}</textarea>
+                <textarea id="vldcMinDisc" rows="9" class="w-full min-h-[195px] resize-y rounded-xl border border-slate-300 px-3 py-2.5 text-[13px] leading-relaxed bg-white">${escapeHtml(m.discussion || '')}</textarea>
                 <div class="flex flex-wrap gap-1">
                   <button type="button" data-vldc-topic="கைவிடப்பட்ட காணிகள் மற்றும் பொது இடங்களில் நுளம்பு பெருக்க இடங்களை அகற்றல்." class="px-2 py-1 rounded-md bg-teal-50 border border-teal-200 text-[10.5px] font-bold text-teal-900 cursor-pointer">+ கைவிடப்பட்ட காணிகள்</button>
                   <button type="button" data-vldc-topic="பிரதேச சபையுடன் இணைந்து திண்மக்கழிவு சேகரிப்பை ஒழுங்குபடுத்தல்." class="px-2 py-1 rounded-md bg-teal-50 border border-teal-200 text-[10.5px] font-bold text-teal-900 cursor-pointer">+ திண்மக்கழிவு அகற்றல்</button>
@@ -15258,7 +15273,7 @@ function doGet(e) {
                 <div class="space-y-2">
                   ${photos.length ? photos.map((p, idx) => `
                     <div class="bg-slate-50 border border-slate-200 rounded-xl p-2 flex gap-2.5 items-start">
-                      <img src="${p.watermark ? p.stampedDataUrl : p.rawDataUrl}" alt="VLDC ${idx + 1}" class="w-20 h-16 object-cover rounded-lg border border-slate-300 shrink-0" />
+                      <img src="${p.watermark ? p.stampedDataUrl : p.rawDataUrl}" alt="VLDCC ${idx + 1}" class="w-20 h-16 object-cover rounded-lg border border-slate-300 shrink-0" />
                       <div class="flex-1 min-w-0 space-y-1">
                         <div class="flex items-center justify-between gap-1">
                           <label class="inline-flex items-center gap-1 text-[10.5px] font-extrabold ${p.watermark ? 'text-teal-800' : 'text-slate-500'} cursor-pointer">
@@ -15295,7 +15310,7 @@ function doGet(e) {
             <div class="${vldcMobPreviewMode ? '' : 'hidden lg:block'} lg:col-span-7">
               <div class="bg-slate-200/80 rounded-2xl p-3 sm:p-4 border border-slate-300">
                 <div class="flex items-center justify-between mb-2 px-1">
-                  <span class="text-[11px] font-extrabold text-slate-700">📄 நேரடி A4 அச்சு முன்னோட்டம் (Official VLDC Tamil Minutes)</span>
+                  <span class="text-[11px] font-extrabold text-slate-700">📄 நேரடி A4 அச்சு முன்னோட்டம் (Official VLDCC Tamil Minutes)</span>
                   <span class="text-[10px] font-bold text-teal-800 bg-teal-100 px-2 py-0.5 rounded-full">A4 Print &amp; Word Ready</span>
                 </div>
                 <div id="vldcLiveA4Preview" class="bg-white border border-slate-300 shadow-lg p-6 sm:p-7 rounded-md">${buildVldcMinutesHtml(m)}</div>
@@ -15395,7 +15410,7 @@ function doGet(e) {
           state.vldcMeetings.unshift(newM);
           vldcActiveMeetingId = newM.id;
           saveState();
-          showToast('✅ VLDC கூட்டம் பதிவு செய்யப்பட்டது & H-510 Advance Programme இல் இணைக்கப்பட்டது!');
+          showToast('✅ VLDCC கூட்டம் பதிவு செய்யப்பட்டது & H-510 Advance Programme இல் இணைக்கப்பட்டது!');
           render();
         });
         document.getElementById('vldcFilterGnSel')?.addEventListener('change', (e) => {
@@ -15411,7 +15426,7 @@ function doGet(e) {
           state.vldcMeetings = state.vldcMeetings.filter(x => x.id !== b.dataset.vldcDel);
           if (vldcActiveMeetingId === b.dataset.vldcDel) vldcActiveMeetingId = state.vldcMeetings[0]?.id || null;
           saveState();
-          showToast('VLDC கூட்டப் பதிவு நீக்கப்பட்டது.');
+          showToast('VLDCC கூட்டப் பதிவு நீக்கப்பட்டது.');
           render();
         }));
         return;
@@ -15544,7 +15559,7 @@ function doGet(e) {
               stampedDataUrl: stampedUrl,
               timestamp: tsText,
               watermark: defaultWm,
-              caption: `VLDC கூட்டம் — ${gnShort}`
+              caption: `VLDCC கூட்டம் — ${gnShort}`
             });
           } catch (_) {}
         }
@@ -15582,10 +15597,10 @@ function doGet(e) {
         render();
       }));
 
-      // Save to Existing Document Archive (VLDC Meeting Minutes folder)
+      // Save to Existing Document Archive (VLDCC Meeting Minutes folder)
       document.getElementById('vldcSaveArchiveBtn')?.addEventListener('click', () => {
         saveVldcMinutesToAppArchive(m, 'PDF');
-        showToast(`📁 ஆவணக் காப்பகம் → VLDC Meeting Minutes (${(m.date || '').slice(0, 7)}) இல் சேமிக்கப்பட்டது!`);
+        showToast(`📁 ஆவணக் காப்பகம் → VLDCC Meeting Minutes (${(m.date || '').slice(0, 7)}) இல் சேமிக்கப்பட்டது!`);
       });
 
       // Bulletproof Multi-Page A4 CSS (Zero browser headers/footers + exact 14mm top/bottom & 15mm left/right margins on EVERY page)
@@ -15610,7 +15625,7 @@ function doGet(e) {
         saveVldcMinutesToAppArchive(m, 'PDF');
         const docHtml = buildVldcMinutesHtml(m);
         const gnSlug = String(m.gn || 'GN').split(' ')[0].replace(/[^A-Za-z0-9\-]/g, '-');
-        const pdfTitle = `VLDC_Meeting_Minutes_${m.date || getLocalTodayIso()}_${gnSlug}`;
+        const pdfTitle = `VLDCC_Meeting_Minutes_${m.date || getLocalTodayIso()}_${gnSlug}`;
         if (typeof downloadHtmlAsPdf === 'function') {
           const pdfExtraCss = `
             body { font-family: 'Noto Serif Tamil', 'Noto Sans Tamil', serif !important; color: #0f172a !important; }
@@ -15620,7 +15635,7 @@ function doGet(e) {
             img { max-width: 100% !important; }
           `;
           await downloadHtmlAsPdf(docHtml, pdfTitle, false, pdfExtraCss);
-          showToast('📥 VLDC A4 PDF பதிவிறக்கப்பட்டது & ஆவணக் காப்பகத்தில் சேமிக்கப்பட்டது!');
+          showToast('📥 VLDCC A4 PDF பதிவிறக்கப்பட்டது & ஆவணக் காப்பகத்தில் சேமிக்கப்பட்டது!');
         } else {
           document.getElementById('vldcPrintA4Btn')?.click();
         }
@@ -15657,12 +15672,12 @@ function doGet(e) {
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
-        a.download = `VLDC_Minutes_${m.date || getLocalTodayIso()}_${String(m.gn || 'GN').split(' ')[0].replace('/', '-')}.doc`;
+        a.download = `VLDCC_Minutes_${m.date || getLocalTodayIso()}_${String(m.gn || 'GN').split(' ')[0].replace('/', '-')}.doc`;
         document.body.appendChild(a);
         a.click();
         a.remove();
         setTimeout(() => URL.revokeObjectURL(url), 1000);
-        showToast('📄 VLDC Word (.doc) பதிவிறக்கப்பட்டது & ஆவணக் காப்பகத்தில் சேமிக்கப்பட்டது!');
+        showToast('📄 VLDCC Word (.doc) பதிவிறக்கப்பட்டது & ஆவணக் காப்பகத்தில் சேமிக்கப்பட்டது!');
       });
     }
 
@@ -16277,7 +16292,7 @@ function doGet(e) {
           </select>
         </div>
 
-        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 items-end">
           <div class="bg-white p-3.5 rounded-2xl border border-slate-200 shadow-sm"><p class="text-xs text-slate-500">ஆய்வு செய்த வீடுகள்</p><p class="text-xl font-bold text-teal-700 mt-0.5">${totHouses}</p></div>
           <div class="bg-white p-3.5 rounded-2xl border border-slate-200 shadow-sm"><p class="text-xs text-slate-500">மொத்த சனத்தொகை</p><p class="text-xl font-bold text-indigo-700 mt-0.5">${totPop}</p></div>
           <div class="bg-white p-3.5 rounded-2xl border border-slate-200 shadow-sm"><p class="text-xs text-slate-500">மலசலகூட வசதி (%)</p><p class="text-xl font-bold text-emerald-700 mt-0.5">${latPct}% (${withLatrine})</p></div>
@@ -17674,7 +17689,7 @@ function doGet(e) {
           count: state.foodPremises.filter(p => getCatCode(p.category) === c.code).length
         }));
         bodyHtml = `
-          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 items-end">
             <div class="bg-white p-3.5 rounded-2xl border border-slate-200 shadow-sm"><p class="text-xs text-slate-500">மொத்த உணவு நிலையங்கள்</p><p class="text-xl font-bold text-teal-700 mt-1">${state.foodPremises.length}</p></div>
             <div class="bg-white p-3.5 rounded-2xl border border-slate-200 shadow-sm"><p class="text-xs text-slate-500">H-800 பரிசோதனைகள்</p><p class="text-xl font-bold text-indigo-600 mt-1">${state.food.length}</p></div>
             <div class="bg-white p-3.5 rounded-2xl border border-slate-200 shadow-sm"><p class="text-xs text-slate-500">உணவு &amp; நீர் மாதிரிகள்</p><p class="text-xl font-bold text-sky-600 mt-1">${state.foodSamples.length}</p></div>
@@ -17724,7 +17739,7 @@ function doGet(e) {
               <h3 class="text-sm font-bold text-teal-900">🏢 புதிய உணவு நிலையம் பதிவு (H-800 Official Profile)</h3>
               <span class="text-[11px] font-mono bg-teal-50 text-teal-800 px-2.5 py-1 rounded-lg border border-teal-200">குறியீடு: PHI/CAT/SERIAL/YEAR</span>
             </div>
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">
               <div><label for="fpCat" class="block text-xs font-semibold text-slate-700 mb-1">H-800 நிலைய வகை (7 Categories) *</label><select id="fpCat" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white">${FOOD_H800_CATEGORIES.map((c, idx) => `<option value="${escapeHtml(c.label)}" ${idx === 1 ? 'selected' : ''}>${escapeHtml(c.label)}</option>`).join('')}</select></div>
               <div><label for="fpPremId" class="block text-xs font-semibold text-slate-700 mb-1">PHI நிலையக் குறியீடு</label><input id="fpPremId" type="text" value="${escapeHtml(initCode)}" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-mono bg-slate-50" /></div>
               <div><label for="fpShop" class="block text-xs font-semibold text-slate-700 mb-1">உணவு நிலையத்தின் பெயர் *</label><input id="fpShop" type="text" required placeholder="எ.கா: அமுதா உணவகம்" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" /></div>
@@ -17791,7 +17806,7 @@ function doGet(e) {
               <span id="smartEngineBadge" class="text-xs font-bold px-3 py-1 rounded-full bg-emerald-100 text-emerald-800">Score: 100% (A தரம்)</span>
             </div>
 
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">
               <div><label for="fdInspId" class="block text-xs font-semibold text-slate-700 mb-1">பரிசோதனை இலக்கம்</label><input id="fdInspId" type="text" value="H800-${String(state.food.length + 101)}" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-mono" /></div>
               <div><label for="fdShop" class="block text-xs font-semibold text-slate-700 mb-1">உணவு நிலையம் *</label><input id="fdShop" type="text" required list="fdShopList" placeholder="அமுதா உணவகம்" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" /><datalist id="fdShopList">${state.foodPremises.map(p => `<option value="${escapeHtml(p.shop)}"></option>`).join('')}</datalist></div>
               <div><label for="fdOfficer" class="block text-xs font-semibold text-slate-700 mb-1">பரிசோதனை உத்தியோகத்தர்</label><input id="fdOfficer" type="text" value="${escapeHtml((areaCfg.officerName || 'பொது சுகாதாரப் பரிசோதகர்') + ', ' + (areaCfg.phiDivision || ''))}" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" /></div>
@@ -17996,7 +18011,7 @@ function doGet(e) {
               <span class="text-[11px] bg-amber-50 text-amber-800 border border-amber-200 px-2.5 py-1 rounded-lg font-semibold">30 நியமக் குறைபாடுகள் + நிவர்த்தி முறைகள்</span>
             </div>
 
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">
               <div><label for="fnShop" class="block text-xs font-semibold text-slate-700 mb-1">உணவு நிலையம் *</label><input id="fnShop" type="text" required list="fnShopList" value="${escapeHtml(defaultShop)}" placeholder="அமுதா உணவகம்" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" /><datalist id="fnShopList">${state.foodPremises.map(p => `<option value="${escapeHtml(p.shop)}"></option>`).join('')}</datalist></div>
               <div><label for="fnShopAddr" class="block text-xs font-semibold text-slate-700 mb-1">நிலைய முகவரி</label><input id="fnShopAddr" type="text" placeholder="அச்சுவேலி மேற்கு" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" /></div>
               <div><label for="fnType" class="block text-xs font-semibold text-slate-700 mb-1">அறிவித்தல் வகை</label><select id="fnType" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white"><option>H-800 குறைபாடு நிவர்த்தி அறிவித்தல் (Improvement Notice)</option><option>எச்சரிக்கை அறிவித்தல் (Warning Notice)</option><option>தற்காலிக மூடல் பரிந்துரை (Closure Recommendation)</option><option>சட்ட நடவடிக்கை அறிவித்தல் (Legal Notice)</option></select></div>
@@ -18107,7 +18122,7 @@ function doGet(e) {
         bodyHtml = `
           <form id="fcForm" class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
             <h3 class="text-sm font-bold text-slate-800">⚖️ உணவுச் சட்டம் 26/1980 — முறைப்பாட்டுப் பத்திரம், குற்றப்பத்திரம் &amp; சான்றுப்பொருள் ஒப்படைப்புப் பத்திரம்</h3>
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">
               <div><label for="fcNo" class="block text-xs font-semibold text-slate-700 mb-1">வழக்கு எண் (விருப்பம்)</label><input id="fcNo" type="text" placeholder="நீதிமன்றத்தில் வழங்கப்படும் (Blank)" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" /></div>
               <div><label for="fcCourt" class="block text-xs font-semibold text-slate-700 mb-1">நீதிமன்றம் (Court)</label><input id="fcCourt" type="text" value="நீதவான் நீதிமன்றம், மல்லாகம்" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" /></div>
               <div><label for="fcStage" class="block text-xs font-semibold text-slate-700 mb-1">Workflow Stage</label><select id="fcStage" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white">${stages.map(st => `<option>${st}</option>`).join('')}</select></div>
@@ -18152,7 +18167,7 @@ function doGet(e) {
               <div><label for="fcPlace" class="block text-xs font-semibold text-slate-700 mb-1">சம்பவ இடம் &amp; திகதி</label><div class="flex gap-1.5"><input id="fcPlace" type="text" placeholder="இராஜ வீதி, அச்சுவேலி மேற்கு" class="w-1/2 rounded-xl border border-slate-300 px-2.5 py-2 text-sm" /><input id="fcDate" type="date" value="${getLocalTodayIso()}" class="w-1/2 rounded-xl border border-slate-300 px-2 py-2 text-sm bg-white" /></div></div>
             </div>
 
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">
               <div><label for="fcPrRef" class="block text-xs font-semibold text-slate-700 mb-1">சான்றுப்பொருள் பற்றுச்சீட்டு இல (PR Ref)</label><input id="fcPrRef" type="text" value="PR/PHI/${phiCodePrefix}/${String(state.foodCourt.length + 1).padStart(2, '0')}/${curYear}" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-mono" /></div>
               <div><label for="fcFineDetail" class="block text-xs font-semibold text-slate-700 mb-1">தீர்ப்பு &amp; தண்டப்பண விபரம் (விருப்பம்)</label><input id="fcFineDetail" type="text" placeholder="எ.கா: குற்றம் 1: ரூ.5,000 + குற்றம் 2: ரூ.5,000" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" /></div>
               <div><label for="fcTotalFine" class="block text-xs font-semibold text-slate-700 mb-1">மொத்த தண்டப்பணம் (ரூ.)</label><input id="fcTotalFine" type="number" min="0" placeholder="10000" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" /></div>
@@ -19539,7 +19554,7 @@ function doGet(e) {
                   <button type="button" id="envCalcWellVolBtn" class="w-full bg-cyan-700 hover:bg-cyan-800 text-white text-xs font-semibold px-3 py-1.5 rounded-lg cursor-pointer">லீற்றர் கணிக்க</button>
                 </div>
               </div>
-              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">
                 <div>
                   <label for="envClLitres" class="block text-xs font-semibold text-slate-700 mb-1">நீர் கொள்ளளவு (L — லீற்றர்)</label>
                   <input id="envClLitres" type="number" min="1" value="5000" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
@@ -19934,7 +19949,7 @@ function doGet(e) {
         tabBody = `
           <form id="envWasteForm" class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
             <h3 class="text-sm font-bold text-emerald-900">♻️ திடக்கழிவு (SWM — 4R) &amp; மருத்துவக் கழிவு (HCW — Circular 01-12/2006) தணிக்கை</h3>
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">
               <div>
                 <label for="envWName" class="block text-xs font-semibold text-slate-700 mb-1">நிறுவனம் / வைத்தியசாலை / சந்தை *</label>
                 <input id="envWName" type="text" required placeholder="எ.கா: அச்சுவேலி பிரதேச வைத்தியசாலை / பொதுச் சந்தை" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
@@ -20043,7 +20058,7 @@ function doGet(e) {
 
           <form id="envBurialForm" class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
             <h3 class="text-sm font-bold text-indigo-900">⚰️ மயானம் 2-மாதாந்தப் பரிசோதனை &amp; 13-அம்ச அறிக்கை (Ord. 26/1947 &amp; Circular 749)</h3>
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">
               <div>
                 <label for="envBName" class="block text-xs font-semibold text-slate-700 mb-1">மயானம் / தகனசாலையின் பெயர் *</label>
                 <input id="envBName" type="text" required placeholder="எ.கா: அச்சுவேலி பொது மயானம்" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
@@ -21314,7 +21329,7 @@ function doGet(e) {
 
         bodyHtml = `
           <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-4">
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">
               <div class="sm:col-span-1">
                 <label for="dlKeyPick" class="block text-xs font-bold text-slate-700 mb-1">வேலையைத் தேர்ந்தெடு (Activity)</label>
                 <select id="dlKeyPick" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-semibold bg-white">
@@ -21780,7 +21795,7 @@ function doGet(e) {
 
       if (occSubTab === 'dashboard') {
         bodyHtml = `
-          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 items-end">
             <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
               <div class="text-[11px] font-semibold text-slate-500">பதிவு செய்யப்பட்ட தொழிற்சாலைகள்</div>
               <div class="text-2xl font-extrabold text-teal-800 mt-1">${state.occFactories.length}</div>
@@ -21851,7 +21866,7 @@ function doGet(e) {
         bodyHtml = `
           <form id="occFactoryForm" class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
             <h3 class="text-sm font-bold text-slate-800">🏭 தொழிற்சாலை / வேலைத்தளப் பதிவு (Factories Ord. 45/1942 &amp; Annexure-1 Items 1–8)</h3>
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">
               <div><label class="block text-xs font-semibold text-slate-700 mb-1">தொழிற்சாலையின் பெயர் *</label><input id="occFName" type="text" required placeholder="எ.கா: Sun Coir Industries" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" /></div>
               <div><label class="block text-xs font-semibold text-slate-700 mb-1">முகவரி &amp; GN பிரிவு *</label><input id="occFAddr" type="text" required placeholder="தாவளை, அச்சுவேலி" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" /></div>
               <div><label class="block text-xs font-semibold text-slate-700 mb-1">உள்ளூராட்சி மன்றம்</label><input id="occFLa" type="text" value="${escapeHtml(areaCfg.dsDivision || 'வலிகாமம் கிழக்கு பிரதேச சபை')}" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" /></div>
@@ -22023,7 +22038,7 @@ function doGet(e) {
         bodyHtml = `
           <form id="occHazardForm" class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
             <h3 class="text-sm font-bold text-slate-800">⚠️ தொழில்சார் அபாய மதிப்பீடு &amp; கட்டுப்பாட்டுப் படிநிலை (PHI Manual 6.2 &amp; Walkthrough Survey)</h3>
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">
               <div><label class="block text-xs font-semibold text-slate-700 mb-1">தொழிற்சாலை *</label><input id="occHFac" list="occHFacList" required placeholder="தொழிற்சாலை பெயர்" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" /><datalist id="occHFacList">${facOpts}</datalist></div>
               <div>
                 <label class="block text-xs font-semibold text-slate-700 mb-1">அபாய வகை (5 Categories)</label>
@@ -22042,7 +22057,7 @@ function doGet(e) {
                 </select>
               </div>
             </div>
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">
               <div><label class="block text-xs font-semibold text-slate-700 mb-1">இனங்காணப்பட்ட அபாயம் *</label><input id="occHDesc" type="text" required placeholder="எ.கா: தும்பு தூசு சுவாச அபாயம் / 92 dB இரைச்சல் / இயந்திரப் பட்டையில் சிக்கல்" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" /></div>
               <div>
                 <label class="block text-xs font-semibold text-slate-700 mb-1">பரிந்துரைக்கப்பட்ட கட்டுப்பாட்டுப் படிநிலை</label>
@@ -22118,7 +22133,7 @@ function doGet(e) {
         bodyHtml = `
           <form id="occPromoForm" class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
             <h3 class="text-sm font-bold text-slate-800">📢 வேலைத்தள சுகாதார மேம்பாட்டுத் திட்டம் (Workplace Health Promotion — PHI Manual 6.3)</h3>
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">
               <div><label class="block text-xs font-semibold text-slate-700 mb-1">தொழிற்சாலை / வேலைத்தளம் *</label><input id="occPFac" list="occPFacList" required placeholder="நிறுவனப் பெயர்" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" /><datalist id="occPFacList">${facOpts}</datalist></div>
               <div>
                 <label class="block text-xs font-semibold text-slate-700 mb-1">தலைப்பு (Section 6.3 Scope)</label>
@@ -22158,7 +22173,7 @@ function doGet(e) {
         bodyHtml = `
           <form id="occNoticeForm" class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
             <h3 class="text-sm font-bold text-slate-800">✉️ தொழிற்சாலைப் பரிசோதனைக் குறைபாட்டு அறிவித்தல் (Factories Ord. 45/1942 — PDF / Print A4 / Word)</h3>
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">
               <div>
                 <label class="block text-xs font-semibold text-slate-700 mb-1">பதிவு செய்த தொழிற்சாலையிலிருந்து நிரப்புக</label>
                 <select id="occNAutoFac" class="w-full rounded-xl border border-teal-300 bg-teal-50/40 px-3 py-2 text-sm"><option value="">-- தெரிவு செய்க --</option>${facOpts}</select>
@@ -22166,12 +22181,12 @@ function doGet(e) {
               <div><label class="block text-xs font-semibold text-slate-700 mb-1">பரிசோதனைத் திகதி</label><input id="occNDate" type="date" value="${todayIso}" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white" /></div>
               <div><label class="block text-xs font-semibold text-slate-700 mb-1">மொத்த காலஅவகாசம் (நாட்கள்)</label><input id="occNDays" type="number" min="1" value="14" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" /></div>
             </div>
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">
               <div><label class="block text-xs font-semibold text-slate-700 mb-1">ஸ்தாபனத்தின் பெயரும் முகவரியும் *</label><input id="occNName" type="text" required placeholder="Sun Coir Industries, அச்சுவேலி" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" /></div>
               <div><label class="block text-xs font-semibold text-slate-700 mb-1">உரிமையாளர் பெயரும் முகவரியும் *</label><input id="occNOwner" type="text" required placeholder="திரு. ..." class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" /></div>
               <div><label class="block text-xs font-semibold text-slate-700 mb-1">கட்டட உரிமையாளர்</label><input id="occNBldg" type="text" placeholder="கட்டட உரிமையாளர் பெயர்" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" /></div>
             </div>
-            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 items-end">
               <div><label class="block text-xs font-semibold text-slate-700 mb-1">உள்ளூராட்சி மன்றம்</label><input id="occNLa" type="text" value="${escapeHtml(areaCfg.dsDivision || 'வலிகாமம் கிழக்கு பிரதேச சபை')}" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" /></div>
               <div><label class="block text-xs font-semibold text-slate-700 mb-1">BRC இலக்கம்</label><input id="occNBrc" type="text" placeholder="BRC No" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" /></div>
               <div><label class="block text-xs font-semibold text-slate-700 mb-1">CEA உரிமம் &amp; தொழிலாளர்கள்</label><input id="occNStaff" type="text" placeholder="CEA: இல்லை | ஆண்-10, பெண்-13" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" /></div>
@@ -23203,7 +23218,7 @@ Write a clear, practical, structured action plan in natural Sri Lankan Tamil (ke
               </select>
             </div>
           </div>
-          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 items-end">
             <div><label for="neMale" class="block text-xs font-semibold text-slate-700 mb-1">ஆண்கள்</label><input id="neMale" type="number" min="0" value="10" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" /></div>
             <div><label for="neFemale" class="block text-xs font-semibold text-slate-700 mb-1">பெண்கள்</label><input id="neFemale" type="number" min="0" value="15" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" /></div>
             <div class="col-span-2"><label for="neRemarks" class="block text-xs font-semibold text-slate-700 mb-1">குறிப்புகள்</label><input id="neRemarks" type="text" placeholder="வழங்கப்பட்ட துண்டுப்பிரசுரங்கள் / விபரங்கள்..." class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" /></div>
@@ -25245,7 +25260,7 @@ Write a clear, practical, structured action plan in natural Sri Lankan Tamil (ke
         </div>
 
         <div class="vacc-box">
-          <div><b>MOH / RDHS Review Meeting சுருக்கம்:</b> Target: <b>${targetVal}</b> &nbsp;|&nbsp; ${vGroup === 'aTd' ? `aTd போடப்பட்டது: <b>${d1Done}</b>` : `HPV Dose 1 (உள்ளூர்): <b>${d1Done}</b> &nbsp;|&nbsp; HPV Dose 2 (மொத்தம்): <b>${d2Done}</b>`} ${tiStus.length ? `&nbsp;|&nbsp; Transfer-In: <b>${tiStus.length}</b>` : ''}</div>
+          <div><b>MOH / RDHS Review Meeting சுருக்கம்:</b> Target: <b>${targetVal}</b> &nbsp;|&nbsp; ${vGroup === 'aTd' ? `aTd போடப்பட்டது: <b>${d1Done}</b>` : `HPV First Dose (Total): <b>${d1Done}</b> &nbsp;|&nbsp; HPV Second Dose (Total): <b>${d2Done}</b>`} ${tiStus.length ? `&nbsp;|&nbsp; Transfer-In: <b>${tiStus.length}</b>` : ''}</div>
           <div style="margin-top:4px;"><b>போடப்படாத / நிலுவைக் காரணங்கள்:</b> ${gSummary || 'குறைபாடுகள் எதுவும் பதிவாகவில்லை.'}</div>
         </div>
 
@@ -25254,8 +25269,8 @@ Write a clear, practical, structured action plan in natural Sri Lankan Tamil (ke
             <tr>
               <th style="width:5%; text-align:center;">#</th>
               <th style="width:26%;">மாணவர் பெயர் &amp; வகுப்பு</th>
-              <th style="width:20%;">${vGroup === 'aTd' ? 'aTd திகதி &amp; Batch' : 'HPV Dose 1 (திகதி / Batch)'}</th>
-              ${vGroup === 'HPV' ? '<th style="width:20%;">HPV Dose 2 (திகதி / Batch)</th>' : ''}
+              <th style="width:20%;">${vGroup === 'aTd' ? 'aTd திகதி &amp; Batch' : 'HPV First Dose (திகதி / Batch)'}</th>
+              ${vGroup === 'HPV' ? '<th style="width:20%;">HPV Second Dose (திகதி / Batch)</th>' : ''}
               <th style="width:29%;">நிலை / போடப்படாத காரணம் &amp; குறிப்பு</th>
             </tr>
           </thead>
@@ -25358,7 +25373,7 @@ Write a clear, practical, structured action plan in natural Sri Lankan Tamil (ke
         ];
         bodyHtml = `
           <form id="ssForm" class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">
               <div><label for="ssSchool" class="block text-xs font-semibold text-slate-700 mb-1">பாடசாலை பெயர் *</label>${schoolSelectHtml('ssSchool', 'ssSchoolCustom', 'ssGn')}</div>
               <div><label for="ssGn" class="block text-xs font-semibold text-slate-700 mb-1">GN பிரிவு</label><select id="ssGn" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white">${gnOpts}</select></div>
               <div><label for="ssCanteen" class="block text-xs font-semibold text-slate-700 mb-1">Canteen (H-800)</label><select id="ssCanteen" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white"><option>Satisfactory (H-800)</option><option>Needs H-800 Review</option><option>No Canteen</option></select></div>
@@ -26249,7 +26264,7 @@ Write a clear, practical, structured action plan in natural Sri Lankan Tamil (ke
 
           <form id="smiExcelForm" class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
             <h3 class="text-sm font-bold text-slate-800">2. புதிய SMI வகுப்புப் பதிவு (Grade &amp; Section A/B/C — M / F)</h3>
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">
               <div><label for="smiSch" class="block text-xs font-semibold text-slate-700 mb-1">பாடசாலை *</label>${schoolSelectHtml('smiSch', 'smiSchCustom', '')}</div>
               <div><label for="smiYr" class="block text-xs font-semibold text-slate-700 mb-1">ஆண்டு *</label><select id="smiYr" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white">${SMI_YEARS.map(y => `<option value="${y}" ${y === smiFilterYear ? 'selected' : ''}>${y}</option>`).join('')}</select></div>
               <div class="grid grid-cols-2 gap-2">
@@ -26854,7 +26869,7 @@ Write a clear, practical, structured action plan in natural Sri Lankan Tamil (ke
                 </div>
               </div>
 
-              <div class="grid grid-cols-1 sm:grid-cols-4 gap-2.5">
+              <div class="grid grid-cols-1 sm:grid-cols-4 gap-2.5 items-end">
                 <div class="sm:col-span-2">
                   <label class="block text-[11px] font-bold text-slate-700 mb-1">பாடசாலை</label>
                   <select id="vaccNomSchoolSel" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-semibold bg-white">
@@ -26927,7 +26942,7 @@ Write a clear, practical, structured action plan in natural Sri Lankan Tamil (ke
                 <div class="font-bold text-amber-950">🔗 திகதி சுருக்க அட்டவணையுடன் பாதுகாப்பான இணைப்பு (${escapeHtml(vaccNomYear)} — ${escapeHtml(vaccNomSchool)})</div>
                 <div class="text-[11px] text-slate-600 mt-0.5">
                   சுருக்க அட்டவணையில் உள்ள எண்ணிக்கை: <b>${vaccNomGroup === 'aTd' ? `aTd: ${legD1Tot}` : `HPV-1: ${legD1Tot} | HPV-2: ${legD2Tot}`}</b> •
-                  பெயர்ப்பட்டியலில் உள்ளவை: <b>${vaccNomGroup === 'aTd' ? `aTd: ${nomD1Done}` : `HPV-1 (உள்ளூர்): ${nomD1Done} | HPV-2: ${nomD2Done}`}</b>
+                  பெயர்ப்பட்டியலில் உள்ளவை: <b>${vaccNomGroup === 'aTd' ? `aTd: ${nomD1Done}` : `HPV First Dose (Total): ${nomD1Done} | HPV Second Dose (Total): ${nomD2Done}`}</b>
                   ${nomTi.length ? ` • <span class="text-teal-800 font-bold">📥 Transfer-In: ${nomTi.length}</span>` : ''}
                 </div>
               </div>
@@ -26936,8 +26951,8 @@ Write a clear, practical, structured action plan in natural Sri Lankan Tamil (ke
 
             <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
               <div class="bg-white border border-slate-200 rounded-2xl p-3"><div class="text-[11px] font-bold text-slate-500">🎯 Health Survey Target</div><div class="text-xl font-extrabold text-indigo-800">${nomTarget}</div><div class="text-[10.5px] text-slate-500">பெயர்கள்: ${nomLocal.length}${nomTi.length ? ` (+${nomTi.length} TI)` : ''}</div></div>
-              <div class="bg-white border border-slate-200 rounded-2xl p-3"><div class="text-[11px] font-bold text-slate-500">💉 ${vaccNomGroup === 'aTd' ? 'aTd போடப்பட்டது' : 'HPV Dose 1 (உள்ளூர்)'}</div><div class="text-xl font-extrabold text-emerald-700">${nomD1Done}</div><div class="text-[10.5px] text-slate-500">${nomTarget > 0 ? Math.round((nomD1Done / nomTarget) * 100) + '% நிறைவு' : '-'}</div></div>
-              ${vaccNomGroup === 'HPV' ? `<div class="bg-white border border-slate-200 rounded-2xl p-3"><div class="text-[11px] font-bold text-slate-500">💉 HPV Dose 2 (மொத்தம்)</div><div class="text-xl font-extrabold text-teal-700">${nomD2Done}</div><div class="text-[10.5px] text-slate-500">Transfer-In உட்பட</div></div>` : ''}
+              <div class="bg-white border border-slate-200 rounded-2xl p-3"><div class="text-[11px] font-bold text-slate-500">💉 ${vaccNomGroup === 'aTd' ? 'aTd போடப்பட்டது' : 'HPV First Dose (Total)'}</div><div class="text-xl font-extrabold text-emerald-700">${nomD1Done}</div><div class="text-[10.5px] text-slate-500">${nomTarget > 0 ? Math.round((nomD1Done / nomTarget) * 100) + '% நிறைவு' : '-'}</div></div>
+              ${vaccNomGroup === 'HPV' ? `<div class="bg-white border border-slate-200 rounded-2xl p-3"><div class="text-[11px] font-bold text-slate-500">💉 HPV Second Dose (Total)</div><div class="text-xl font-extrabold text-teal-700">${nomD2Done}</div><div class="text-[10.5px] text-slate-500">Transfer-In உட்பட</div></div>` : ''}
               <div class="bg-white border border-slate-200 rounded-2xl p-3"><div class="text-[11px] font-bold text-slate-500">⚠️ போடப்படாத / காரணம்</div><div class="text-xl font-extrabold text-rose-700">${nomGaps.length}</div><div class="text-[10.5px] text-slate-500">Review விளக்கம் தயார்</div></div>
             </div>
 
@@ -26948,7 +26963,7 @@ Write a clear, practical, structured action plan in natural Sri Lankan Tamil (ke
               </div>
               <div class="text-xs text-slate-700 bg-slate-50 border border-slate-200 rounded-xl p-2.5">
                 <b>${escapeHtml(vaccNomSchool)} (${escapeHtml(vaccNomYear)} ${escapeHtml(vaccNomGroup)}):</b>
-                Target <b>${nomTarget}</b> | போடப்பட்டது: <b>${vaccNomGroup === 'aTd' ? nomD1Done : `HPV-1: ${nomD1Done}, HPV-2: ${nomD2Done}`}</b> |
+                Target <b>${nomTarget}</b> | போடப்பட்டது: <b>${vaccNomGroup === 'aTd' ? nomD1Done : `HPV First Dose (Total): ${nomD1Done}, HPV Second Dose (Total): ${nomD2Done}`}</b> |
                 ${Object.keys(gapCounts).length ? Object.entries(gapCounts).map(([k, v]) => `${(VACC_GAP_REASONS[k]||{}).icon||''} ${(VACC_GAP_REASONS[k]||{}).label||k}: <b>${v}</b>`).join(', ') : 'குறைபாடுகள் எதுவும் பதிவாகவில்லை.'}
                 ${nomTi.length ? ` | 📥 Transfer-In: <b>${nomTi.length}</b>` : ''}
               </div>
@@ -27042,8 +27057,8 @@ Write a clear, practical, structured action plan in natural Sri Lankan Tamil (ke
                     <tr class="bg-slate-50 text-slate-700 border-b border-slate-200">
                       <th class="py-2 px-2">#</th>
                       <th class="py-2 px-2">மாணவர் பெயர் &amp; வகுப்பு</th>
-                      <th class="py-2 px-2">${vaccNomGroup === 'aTd' ? 'aTd தடுப்பூசி' : 'HPV Dose 1'}</th>
-                      ${vaccNomGroup === 'HPV' ? '<th class="py-2 px-2">HPV Dose 2 (+6m)</th>' : ''}
+                      <th class="py-2 px-2">${vaccNomGroup === 'aTd' ? 'aTd தடுப்பூசி' : 'HPV First Dose'}</th>
+                      ${vaccNomGroup === 'HPV' ? '<th class="py-2 px-2">HPV Second Dose (+6m)</th>' : ''}
                       <th class="py-2 px-2">நிலை / போடப்படாத காரணம்</th>
                       <th class="py-2 px-2 text-right">நடவடிக்கை</th>
                     </tr>
@@ -27186,7 +27201,7 @@ Write a clear, practical, structured action plan in natural Sri Lankan Tamil (ke
               </table>
             </div>
 
-            <form id="vtForm" class="grid grid-cols-1 sm:grid-cols-6 gap-2 bg-slate-50 p-3 rounded-xl border border-slate-200">
+            <form id="vtForm" class="grid grid-cols-1 sm:grid-cols-6 gap-2 items-end bg-slate-50 p-3 rounded-xl border border-slate-200">
               <div class="sm:col-span-2"><label for="vtSchool" class="block text-[11px] font-semibold text-slate-700 mb-1">பாடசாலை (Target புதுப்பிப்பு)</label><select id="vtSchool" class="w-full rounded-xl border border-slate-300 px-2.5 py-1.5 text-xs bg-white">${VACC_SCHOOLS.map(s => `<option value="${escapeHtml(s.name)}">${escapeHtml(s.name)}</option>`).join('')}</select></div>
               <div><label for="vtYear" class="block text-[11px] font-semibold text-slate-700 mb-1">ஆண்டு</label><select id="vtYear" class="w-full rounded-xl border border-slate-300 px-2.5 py-1.5 text-xs bg-white">${VACC_YEARS.map(y => `<option value="${y}" ${y === vaccFilterYear ? 'selected' : ''}>${y}</option>`).join('')}</select></div>
               <div><label for="vtHpv" class="block text-[11px] font-semibold text-slate-700 mb-1">HPV Target (Gr 6)</label><input id="vtHpv" type="number" min="0" value="25" required class="w-full rounded-xl border border-slate-300 px-2.5 py-1.5 text-xs bg-white" /></div>
@@ -27449,12 +27464,12 @@ Write a clear, practical, structured action plan in natural Sri Lankan Tamil (ke
 
           <form id="vrForm" class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
             <h3 class="text-sm font-bold text-slate-800">3. புதிய தடுப்பூசிப் பதிவு (திகதி &amp; Batch No உடன்)</h3>
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">
               <div><label for="vrSchool" class="block text-xs font-semibold text-slate-700 mb-1">பாடசாலை *</label><select id="vrSchool" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white">${VACC_SCHOOLS.map(s => `<option value="${escapeHtml(s.name)}">${escapeHtml(s.name)}</option>`).join('')}</select></div>
               <div><label for="vrGn" class="block text-xs font-semibold text-slate-700 mb-1">GN பிரிவு</label><select id="vrGn" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white">${gnOpts}</select></div>
               <div><label for="vrVaccine" class="block text-xs font-semibold text-slate-700 mb-1">தடுப்பூசி &amp; தரம் *</label><select id="vrVaccine" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white"><option value="HPV-1">HPV-1 (தரம் 6 / Grade 6)</option><option value="HPV-2">HPV-2 (தரம் 6 / Grade 6 — +6m)</option><option value="aTd">aTd (தரம் 7 / Grade 7)</option></select></div>
             </div>
-            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 items-end">
               <div><label for="vrYear" class="block text-xs font-semibold text-slate-700 mb-1">ஆண்டு *</label><select id="vrYear" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white">${VACC_YEARS.map(y => `<option value="${y}" ${y === vaccFilterYear ? 'selected' : ''}>${y}</option>`).join('')}</select></div>
               <div><label for="vrDate" class="block text-xs font-semibold text-slate-700 mb-1">போடப்பட்ட திகதி *</label><input id="vrDate" type="date" required value="${getLocalTodayIso()}" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white" /></div>
               <div><label for="vrCount" class="block text-xs font-semibold text-slate-700 mb-1">மாணவர்கள் எண்ணிக்கை *</label><input id="vrCount" type="number" min="1" value="10" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" /></div>
@@ -27990,7 +28005,7 @@ Write a clear, practical, structured action plan in natural Sri Lankan Tamil (ke
         const totImm = state.school.reduce((s, x) => s + (Number(x.immGr1) || 0) + (Number(x.immGr7) || 0) + (Number(x.immGr8) || 0), 0);
         const totCorrected = state.schoolReferrals.filter(r => r.corrected).length;
         bodyHtml = `
-          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 items-end">
             <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm"><p class="text-xs text-slate-500">SMIs Conducted</p><p class="text-2xl font-bold text-teal-700 mt-1">${state.school.length}</p></div>
             <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm"><p class="text-xs text-slate-500">Students Screened</p><p class="text-2xl font-bold text-indigo-600 mt-1">${totScreened}</p></div>
             <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm"><p class="text-xs text-slate-500">Immunizations Given</p><p class="text-2xl font-bold text-emerald-600 mt-1">${totImm}</p></div>
@@ -28868,7 +28883,7 @@ Write a clear, practical, structured action plan in natural Sri Lankan Tamil (ke
             const d1 = stus.filter(s => !s.isTransferIn && s.d1Date).length;
             const d2 = stus.filter(s => s.d2Date).length;
             const gaps = stus.filter(s => s.gapStatus).map(s => `- ${s.name} (${s.cls}): ${(VACC_GAP_REASONS[s.gapStatus]||{}).label||s.gapStatus}${s.gapNote ? ' — ' + s.gapNote : ''}`);
-            const txt = [`MOH Review Meeting — பாடசாலை தடுப்பூசி விளக்கம்`, `பாடசாலை: ${vaccNomSchool} | ஆண்டு: ${vaccNomYear} | தடுப்பூசி: ${vaccNomGroup}`, `Target: ${target} | ${vaccNomGroup === 'aTd' ? `aTd Done: ${d1}` : `HPV-1 Done: ${d1} | HPV-2 Done: ${d2}`}`, gaps.length ? `\nகாரணங்கள்:\n${gaps.join('\n')}` : '\nகுறைபாடுகள் இல்லை.'].join('\n');
+            const txt = [`MOH Review Meeting — பாடசாலை தடுப்பூசி விளக்கம்`, `பாடசாலை: ${vaccNomSchool} | ஆண்டு: ${vaccNomYear} | தடுப்பூசி: ${vaccNomGroup}`, `Target: ${target} | ${vaccNomGroup === 'aTd' ? `aTd Done: ${d1}` : `HPV First Dose (Total): ${d1} | HPV Second Dose (Total): ${d2}`}`, gaps.length ? `\nகாரணங்கள்:\n${gaps.join('\n')}` : '\nகுறைபாடுகள் இல்லை.'].join('\n');
             try { await navigator.clipboard.writeText(txt); showToast('📋 Review Meeting சுருக்கம் நகலெடுக்கப்பட்டது!'); } catch (_) {}
           });
 
@@ -30317,12 +30332,12 @@ Write a clear, practical, structured action plan in natural Sri Lankan Tamil (ke
         tabBody = `
           <form id="rvForm" class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
             <h3 class="text-sm font-bold text-slate-800">💉 Dog ARV Vaccination பதிவு (திகதி, GN பிரிவு &amp; ஆண் / பெண் எண்ணிக்கை)</h3>
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">
               <div><label for="rvDate" class="block text-xs font-semibold text-slate-700 mb-1">திகதி *</label><input id="rvDate" type="date" required value="${today}" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white" /></div>
               <div><label for="rvGn" class="block text-xs font-semibold text-slate-700 mb-1">GN பிரிவு *</label><select id="rvGn" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white">${gnOpts}</select></div>
               <div><label for="rvPlace" class="block text-xs font-semibold text-slate-700 mb-1">இடம் / நிலையம் *</label><input id="rvPlace" type="text" required placeholder="எ.கா: Atchuvely West Clinic" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" /></div>
             </div>
-            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 items-end">
               <div><label for="rvMale" class="block text-xs font-semibold text-slate-700 mb-1">ஆண் நாய்கள்</label><input id="rvMale" type="number" min="0" value="0" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" /></div>
               <div><label for="rvFemale" class="block text-xs font-semibold text-slate-700 mb-1">பெண் நாய்கள்</label><input id="rvFemale" type="number" min="0" value="0" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" /></div>
               <div><label for="rvOwner" class="block text-xs font-semibold text-slate-700 mb-1">வகை</label><select id="rvOwner" class="w-full rounded-xl border border-slate-300 px-2.5 py-2 text-xs bg-white"><option value="Owned & Stray">Owned &amp; Stray</option><option value="Owned Dogs">Owned Dogs (வளர்ப்பு)</option><option value="Stray Dogs">Stray Dogs (தெரு நாய்)</option></select></div>
@@ -30677,12 +30692,12 @@ Write a clear, practical, structured action plan in natural Sri Lankan Tamil (ke
         tabBody = `
           <form id="rstForm" class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
             <h3 class="text-sm font-bold text-slate-800">✂️ Dog Sterilization (Male / Female) பதிவு</h3>
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">
               <div><label for="rstDate" class="block text-xs font-semibold text-slate-700 mb-1">திகதி *</label><input id="rstDate" type="date" required value="${today}" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white" /></div>
               <div><label for="rstGn" class="block text-xs font-semibold text-slate-700 mb-1">GN பிரிவு *</label><select id="rstGn" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white">${gnOpts}</select></div>
               <div><label for="rstPlace" class="block text-xs font-semibold text-slate-700 mb-1">இடம் / முகாம் *</label><input id="rstPlace" type="text" required placeholder="எ.கா: Atchuvely South CNVR" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" /></div>
             </div>
-            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 items-end">
               <div><label for="rstMale" class="block text-xs font-semibold text-slate-700 mb-1">ஆண் (Male Sterilized) *</label><input id="rstMale" type="number" min="0" value="0" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" /></div>
               <div><label for="rstFemale" class="block text-xs font-semibold text-slate-700 mb-1">பெண் (Female Sterilized) *</label><input id="rstFemale" type="number" min="0" value="0" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" /></div>
               <div><label for="rstMethod" class="block text-xs font-semibold text-slate-700 mb-1">முறை (Method)</label><select id="rstMethod" class="w-full rounded-xl border border-slate-300 px-2.5 py-2 text-xs bg-white"><option value="Surgical (CNVR)">Surgical (CNVR)</option><option value="Depo Injection">Depo Injection</option></select></div>
@@ -30862,7 +30877,7 @@ Write a clear, practical, structured action plan in natural Sri Lankan Tamil (ke
           <p class="text-xs sm:text-sm text-slate-500">Dog Vaccination Centre (ARV), Dog Sterilization (Male / Female), Dog Biting (PEP / MRI) மற்றும் GN பிரிவு பகுப்பாய்வு.</p>
         </div>
 
-        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 items-end">
           <div class="bg-white p-3.5 rounded-2xl border border-slate-200 shadow-sm"><p class="text-xs text-slate-500">Dog ARV Vaccinated</p><p class="text-xl font-bold text-teal-700 mt-0.5">${totVaccM + totVaccF} <span class="text-xs font-normal text-slate-500">(${totVaccM}M / ${totVaccF}F)</span></p></div>
           <div class="bg-white p-3.5 rounded-2xl border border-slate-200 shadow-sm"><p class="text-xs text-slate-500">Sterilized (Male)</p><p class="text-xl font-bold text-indigo-700 mt-0.5">${totSterM}</p></div>
           <div class="bg-white p-3.5 rounded-2xl border border-slate-200 shadow-sm"><p class="text-xs text-slate-500">Sterilized (Female)</p><p class="text-xl font-bold text-pink-700 mt-0.5">${totSterF}</p></div>
@@ -31853,7 +31868,7 @@ Write a clear, practical, structured action plan in natural Sri Lankan Tamil (ke
         ` : ''}
 
         <!-- GN Hotspot Cards -->
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">
           ${gnStats.map(g => {
             const isSel = g.gn === activeStat.gn;
             const color = g.score >= 4
@@ -32619,7 +32634,7 @@ Write a clear, practical, structured action plan in natural Sri Lankan Tamil (ke
         </div>
 
         <!-- KPI Strip -->
-        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 items-end">
           <div class="bg-white p-3.5 rounded-2xl border border-slate-200 shadow-sm">
             <div class="text-[11px] font-semibold text-slate-500">மொத்த மாதிரிகள்</div>
             <div class="text-2xl font-bold text-slate-800 mt-0.5">${totalCount}</div>
@@ -32855,7 +32870,7 @@ Write a clear, practical, structured action plan in natural Sri Lankan Tamil (ke
               ${labEditResultId === l.id ? `
                 <form data-lab-res-form="${escapeHtml(l.id)}" class="bg-slate-50 border border-slate-300 rounded-xl p-3.5 space-y-2.5">
                   <div class="text-xs font-bold text-slate-800">📝 ஆய்வக முடிவு, தொடர் நடவடிக்கை &amp; Lab Report இணைப்பு</div>
-                  <div class="grid grid-cols-1 sm:grid-cols-4 gap-2.5">
+                  <div class="grid grid-cols-1 sm:grid-cols-4 gap-2.5 items-end">
                     <select class="lr-status rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs">
                       <option value="Result Received (Safe)" ${l.status === 'Result Received (Safe)' ? 'selected' : ''}>Result: Safe / Negative</option>
                       <option value="Result Received (Action Needed)" ${l.status === 'Result Received (Action Needed)' ? 'selected' : ''}>Result: Unsafe / Positive</option>
@@ -33861,7 +33876,7 @@ ${ctx}${historyText ? '\n\nRECENT CONVERSATION CONTEXT:\n' + historyText : ''}`;
 
       const geminiPresets = [
         ['🚨 முழு 14-தொகுதி MOH அறிக்கை', 'அனைத்து 14 தொகுதிகளின் நேரடித் தரவுகளையும் ஒருங்கிணைத்து Kopay MOH மாதாந்த மாநாட்டிற்கான சுருக்க அறிக்கை, முக்கிய அபாயங்கள் மற்றும் முன்னுரிமை நடவடிக்கைகளைத் தமிழில் தயாரித்துத் தருக.'],
-        ['🦟 தொற்றுநோய் & டெங்கு முன்கணிப்பு', 'தொற்றுநோய் மற்றும் டெங்கு தரவுகளை ஆராய்ந்து அடுத்த மாதத்திற்கான அபாய GN பிரிவுகள், Cluster எச்சரிக்கை மற்றும் Fogging/VLDC பரிந்துரைகளைத் தருக.'],
+        ['🦟 தொற்றுநோய் & டெங்கு முன்கணிப்பு', 'தொற்றுநோய் மற்றும் டெங்கு தரவுகளை ஆராய்ந்து அடுத்த மாதத்திற்கான அபாய GN பிரிவுகள், Cluster எச்சரிக்கை மற்றும் Fogging/VLDCC பரிந்துரைகளைத் தருக.'],
         ['🍽️ உணவு & சட்ட நடவடிக்கை தணிக்கை', 'உணவு நிலையங்கள் (Grade C/D), காலாவதியான மருத்துவ சான்றிதழ்கள், Unsafe ஆய்வக மாதிரிகள், அறிவித்தல்கள் மற்றும் நீதிமன்ற வழக்குகளை ஆராய்ந்து Food Act 26/1980 கீழ் எடுக்க வேண்டிய அடுத்தகட்ட நடவடிக்கைகளைத் தருக.'],
         ['🌿 சுற்றுச்சூழல் & குடிநீர் (SLS)', 'குடிநீர் மூலங்கள் (<16m), SLS நீர் மாதிரி முடிவுகள், மாதாந்த 6 மாதிரி இலக்கு, திட & மருத்துவக் கழிவு தணிக்கை மற்றும் மயானப் பரிசோதனைகளை ஆராய்ந்து பரிந்துரை தருக.'],
         ['🏭 தொழில் சுகாதார ஆய்வு', 'தொழிற்சாலைப் பதிவேடு, Annexure-1 ஆய்வு, தீர்க்கப்படாத தொழில்சார் அபாயங்கள் மற்றும் விபத்துகளை Factories Ordinance 45/1942 அடிப்படையில் பகுப்பாய்வு செய்க.'],
@@ -34444,7 +34459,7 @@ ${ctx}${historyText ? '\n\nRECENT CONVERSATION CONTEXT:\n' + historyText : ''}`;
 
           <form id="h795Form" class="border-t border-slate-200 pt-4 space-y-3">
             <h3 class="text-xs font-bold text-slate-700 uppercase">2. Add Population / Area Data Entry</h3>
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">
               <div>
                 <label for="h795GnInp" class="block text-xs font-semibold text-slate-700 mb-1">GN Div &amp; Code No. *</label>
                 <input id="h795GnInp" list="h795GnList" type="text" required placeholder="எ.கா: J/287 - Atchuvely West" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs" />
@@ -34465,7 +34480,7 @@ ${ctx}${historyText ? '\n\nRECENT CONVERSATION CONTEXT:\n' + historyText : ''}`;
               </div>
             </div>
 
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">
               <div>
                 <label for="h795DwellInp" class="block text-xs font-semibold text-slate-700 mb-1">No. of Dwellings</label>
                 <input id="h795DwellInp" type="number" min="0" value="0" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs" />
@@ -37987,7 +38002,7 @@ ${ctx}${historyText ? '\n\nRECENT CONVERSATION CONTEXT:\n' + historyText : ''}`;
         </div>
         ${tabNavHtml}
         <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm space-y-3">
-          <div class="grid grid-cols-1 sm:grid-cols-4 gap-2.5">
+          <div class="grid grid-cols-1 sm:grid-cols-4 gap-2.5 items-end">
             <div><label class="block text-[11px] font-bold text-slate-600 mb-0.5">பணிமனைத் தலைப்பு</label><input id="otMohHdr" type="text" value="${escapeHtml(d.mohHeader)}" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs" /></div>
             <div><label class="block text-[11px] font-bold text-slate-600 mb-0.5">உத்தியோகத்தர் பெயர்</label><input id="otName" type="text" value="${escapeHtml(d.officerName)}" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs" /></div>
             <div><label class="block text-[11px] font-bold text-slate-600 mb-0.5">பதவி</label><input id="otDesig" type="text" value="${escapeHtml(d.designation)}" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs" /></div>
@@ -39406,17 +39421,17 @@ ${ctx}${historyText ? '\n\nRECENT CONVERSATION CONTEXT:\n' + historyText : ''}`;
         });
       }
 
-      // 5. VLDC Meetings (Auto-Syncs scheduled VLDC Next Meeting & Meeting dates into BOTH H-510 Standard & Version 1.0)
+      // 5. VLDCC Meetings (Auto-Syncs scheduled VLDCC Next Meeting & Meeting dates into BOTH H-510 Standard & Version 1.0)
       if (Array.isArray(state.vldcMeetings)) {
         state.vldcMeetings.forEach(vm => {
           if (!vm) return;
           const gnLbl = String(vm.gn || 'GN').trim();
           const tmLbl = vm.nextTime ? ` (${vm.nextTime})` : '';
           if (vm.nextDate && String(vm.nextDate).startsWith(ymPrefix)) {
-            addEvt(vm.nextDate, `VLDC MEETING @ ${gnLbl}${tmLbl}`);
+            addEvt(vm.nextDate, `VLDCC MEETING @ ${gnLbl}${tmLbl}`);
           }
           if (vm.date && String(vm.date).startsWith(ymPrefix)) {
-            addEvt(vm.date, `VLDC MEETING @ ${gnLbl}`);
+            addEvt(vm.date, `VLDCC MEETING @ ${gnLbl}`);
           }
         });
       }
@@ -39574,18 +39589,18 @@ ${ctx}${historyText ? '\n\nRECENT CONVERSATION CONTEXT:\n' + historyText : ''}`;
         fixedLockedDays.add(dayConf2);
       }
 
-      // 4. VLDC Meetings (2nd Week — GN-Division-Wise)
+      // 4. VLDCC Meetings (2nd Week — GN-Division-Wise)
       const vldcSpecs = [
-        { dow: 2, nth: 2, gn: GN_SOUTH, lbl: 'VLDC (Atchuvely South)' },
-        { dow: 3, nth: 2, gn: GN_AVAR,  lbl: 'VLDC (Avarangal West)' },
-        { dow: 4, nth: 2, gn: GN_WEST,  lbl: 'VLDC (Atchuvely West)' }
+        { dow: 2, nth: 2, gn: GN_SOUTH, lbl: 'VLDCC (Atchuvely South)' },
+        { dow: 3, nth: 2, gn: GN_AVAR,  lbl: 'VLDCC (Avarangal West)' },
+        { dow: 4, nth: 2, gn: GN_WEST,  lbl: 'VLDCC (Atchuvely West)' }
       ];
       vldcSpecs.forEach(sp => {
         const rawD = getNthWeekday(sp.dow, sp.nth);
         const targetD = shiftToPrevWorkingDay(rawD, fixedLockedDays);
         if (targetD) {
           if (targetD !== rawD) shiftLog.push(`${sp.lbl}: ${String(rawD).padStart(2,'0')} → ${String(targetD).padStart(2,'0')}`);
-          plan[targetD].am = `VLDC MEETING @ ${sp.gn}`;
+          plan[targetD].am = `VLDCC MEETING @ ${sp.gn}`;
           fixedLockedDays.add(targetD);
         }
       });
@@ -39750,7 +39765,7 @@ ${ctx}${historyText ? '\n\nRECENT CONVERSATION CONTEXT:\n' + historyText : ''}`;
         if (txt.includes('WATER SAMPLING')) cntWater++;
         if (txt.includes('FOOD SAMPLING')) cntFood++;
         if (txt.includes('MONTHLY STAFF CONFERENCE')) cntConf++;
-        if (txt.includes('VLDC MEETING')) cntVldc++;
+        if (txt.includes('VLDCC MEETING') || txt.includes('VLDC MEETING')) cntVldc++;
         if (txt.includes('FACTORY INSPECTION')) cntFac++;
         if (txt.includes('PRE-SCHOOL VISIT')) cntPre++;
 
@@ -39821,7 +39836,7 @@ ${ctx}${historyText ? '\n\nRECENT CONVERSATION CONTEXT:\n' + historyText : ''}`;
             <span class="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800">🏫 Certify: ${cntCert} | 🏥 Hosp: ${cntHosp}</span>
             <span class="px-2.5 py-1 rounded-full bg-cyan-100 text-cyan-800">🧪 Water (AM): ${cntWater} | Food (AM): ${cntFood}</span>
             <span class="px-2.5 py-1 rounded-full bg-indigo-100 text-indigo-800">🏛️ MOH Conf: ${cntConf}/2</span>
-            <span class="px-2.5 py-1 rounded-full bg-teal-100 text-teal-800">🦟 VLDC: ${cntVldc}/3 GNs</span>
+            <span class="px-2.5 py-1 rounded-full bg-teal-100 text-teal-800">🦟 VLDCC: ${cntVldc}/3 GNs</span>
             <span class="px-2.5 py-1 rounded-full bg-purple-100 text-purple-800">🏭 Factory: ${cntFac}/2</span>
             <span class="px-2.5 py-1 rounded-full bg-pink-100 text-pink-800">🎒 Pre-School: ${cntPre}/3</span>
             <span class="px-2.5 py-1 rounded-full bg-sky-100 text-sky-900">📅 Annual Plan Sync (H.E + H-1016): ${annualInfo.totalCount} நிகழ்வுகள்</span>
@@ -41245,7 +41260,7 @@ ${curHtml}`;
           items: [
             'DENGUE CONTROL WORK {GN}',
             'HOME VISIT {GN}',
-            'VLDC MEETING @ {GN}'
+            'VLDCC MEETING @ {GN}'
           ]
         },
         {
@@ -41964,7 +41979,7 @@ ${curHtml}`;
       { id: 'env_burial',    name: '⚰️ Burial Ground Reports (Circular 749)',         prefix: 'Burial_Circular749',        rx: /burial|cremation|circular\s*749|மயானம்/i },
       { id: 'occ_annex1',    name: '🏭 Factory Inspection (Annexure-1)',              prefix: 'Factory_Annexure1',         rx: /annexure-?1|factory inspection|factories ord/i },
       { id: 'occ_notice',    name: '⚠️ Occupational Health Notices',                  prefix: 'Occ_Health_Notice',         rx: /occupational|தொழில் சுகாதார|தொழிற்சாலை அறிவித்தல்/i },
-      { id: 'vldc_minutes',  name: '🤝 VLDC Meeting Minutes',                         prefix: 'VLDC_Meeting_Minutes',      rx: /vldc|village level dengue|கிராம மட்ட டெங்கு கட்டுப்பாட்டுக் குழு/i },
+      { id: 'vldc_minutes',  name: '🤝 VLDCC Meeting Minutes',                         prefix: 'VLDCC_Meeting_Minutes',      rx: /vldc|village level dengue|கிராம மட்ட டெங்கு கட்டுப்பாட்டுக் குழு/i },
       { id: 'dengue',        name: '🦟 Mosquito Control & Surveillance',              prefix: 'Mosquito_Control',          rx: /dengue|mosquito|act 11\/2007|9570|நுளம்பு/i },
       { id: 'disease',       name: '🦠 Disease Surveillance (H-544 / H-411)',         prefix: 'Disease_H544_H411',         rx: /h-?544|h-?411|disease surveillance|special investigation|\bsif\b|தொற்றுநோய்/i },
       { id: 'school_smi',    name: '🩺 School Medical Inspection (SMI / H-457)',      prefix: 'School_SMI_H457',           rx: /smi|bmi|h-?457|h-?456|h-?1014|school sanitary|school referral|பாடசாலை/i },
@@ -43235,7 +43250,7 @@ ${curHtml}`;
           ${renderFilesSubTabs()}
 
           <!-- KPI Strip -->
-          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 items-end">
             <div class="bg-white p-3.5 rounded-2xl border border-slate-200 shadow-sm">
               <div class="text-[11px] font-semibold text-slate-500">மொத்த ஆவணங்கள்</div>
               <div class="text-2xl font-extrabold text-teal-700 mt-1">${docs.length}</div>
@@ -43600,7 +43615,7 @@ ${curHtml}`;
         </div>
 
         <!-- KPI Summary -->
-        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 items-end">
           <div class="bg-white p-3.5 rounded-2xl border border-slate-200 shadow-sm">
             <p class="text-xs text-slate-500 font-medium">மொத்த நிலையங்கள்</p>
             <p class="text-2xl font-extrabold text-teal-700 mt-1">${list.length}</p>
@@ -48901,7 +48916,7 @@ function doPost(e) {
     // =========================================================================
     // PHI SMART OFFICE — AUTOMATIC BOOKMARK / HOME SCREEN LIVE UPDATE ENGINE
     // =========================================================================
-    const PHI_APP_BUILD = '2026.12.15.105';
+    const PHI_APP_BUILD = '2026.12.15.109';
 
     async function clearStaleWebCaches() {
       try {
