@@ -1,0 +1,73 @@
+name: Build Android Phone & Tablet APK (PHI Smart Office)
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main, master ]
+    paths:
+      - 'index.html'
+      - 'manifest.json'
+      - 'sw.js'
+      - 'capacitor.config.json'
+      - 'package.json'
+      - '.github/workflows/build-android-apk.yml'
+
+jobs:
+  build-android-apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+      - name: Prepare Web Assets (www)
+        run: |
+          mkdir -p www
+          cp index.html manifest.json sw.js icon-192.png icon-512.png www/
+      - name: Install Capacitor & Generate Android Project
+        run: |
+          npm install --no-audit --no-fund
+          rm -rf android
+          npx cap add android
+          npx cap sync android
+      - name: Configure Tablet Support & Permissions
+        run: |
+          python3 - << 'PYEOF'
+          import xml.etree.ElementTree as ET
+          mpath = 'android/app/src/main/AndroidManifest.xml'
+          ET.register_namespace('android', 'http://schemas.android.com/apk/res/android')
+          tree = ET.parse(mpath)
+          root = tree.getroot()
+          ns = '{http://schemas.android.com/apk/res/android}'
+          if root.find('supports-screens') is None:
+            ss = ET.Element('supports-screens')
+            for a in ('smallScreens','normalScreens','largeScreens','xlargeScreens','anyDensity'):
+              ss.set(ns + a, 'true')
+            root.insert(0, ss)
+          app = root.find('application')
+          if app is not None:
+            app.set(ns + 'resizeableActivity', 'true')
+            app.set(ns + 'usesCleartextTraffic', 'true')
+          existing = {el.get(ns + 'name') for el in root.findall('uses-permission')}
+          for perm in ['android.permission.INTERNET','android.permission.ACCESS_NETWORK_STATE','android.permission.ACCESS_FINE_LOCATION','android.permission.ACCESS_COARSE_LOCATION','android.permission.CAMERA','android.permission.READ_MEDIA_IMAGES']:
+            if perm not in existing:
+              p = ET.Element('uses-permission')
+              p.set(ns + 'name', perm)
+              root.insert(0, p)
+          tree.write(mpath, encoding='utf-8', xml_declaration=True)
+          PYEOF
+      - name: Build Debug APK
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
+          cp app/build/outputs/apk/debug/app-debug.apk ../PHI-Smart-Office.apk
+      - name: Upload PHI-Smart-Office.apk
+        uses: actions/upload-artifact@v4
+        with:
+          name: PHI-Smart-Office-Android-APK
+          path: PHI-Smart-Office.apk
+          retention-days: 90
