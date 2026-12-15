@@ -1,0 +1,43 @@
+name: Build iOS Xcode Project & Unsigned IPA (PHI Smart Office)
+on:
+  workflow_dispatch:
+
+jobs:
+  build-ios-project:
+    runs-on: macos-latest
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Prepare Web Assets (www)
+        run: |
+          mkdir -p www
+          cp index.html manifest.json sw.js icon-192.png icon-512.png www/
+
+      - name: Install Capacitor & Generate iOS Project
+        run: |
+          npm install --no-audit --no-fund
+          rm -rf ios
+          npx cap add ios
+          npx cap sync ios
+
+      - name: Build Unsigned iOS App Archive
+        run: |
+          cd ios/App
+          xcodebuild -workspace App.xcworkspace -scheme App -configuration Release -sdk iphoneos CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO build
+          mkdir -p ../../Payload
+          cp -R ~/Library/Developer/Xcode/DerivedData/*/Build/Products/Release-iphoneos/App.app ../../Payload/
+          cd ../..
+          zip -r PHI-Smart-Office-iOS-Unsigned.ipa Payload
+
+      - name: Upload Unsigned iOS IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: PHI-Smart-Office-iOS-Unsigned-IPA
+          path: PHI-Smart-Office-iOS-Unsigned.ipa
+          retention-days: 90
