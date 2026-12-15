@@ -1,0 +1,14 @@
+{
+  "appId": "lk.phi.smartoffice",
+  "appName": "PHI Smart Office",
+  "webDir": "www",
+  "bundledWebRuntime": false,
+  "android": {
+    "allowMixedContent": true,
+    "captureInput": true,
+    "webContentsDebuggingEnabled": false
+  },
+  "ios": {
+    "contentInset": "automatic"
+  }
+}
