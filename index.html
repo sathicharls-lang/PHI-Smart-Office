@@ -2013,6 +2013,7 @@ function doGet(e) {
               <label for="bulkSrcFilter" class="block font-bold text-slate-700 mb-1">தரவு மூலம்</label>
               <select id="bulkSrcFilter" class="w-full rounded-xl border border-slate-300 bg-white px-2.5 py-1.5 font-semibold">
                 <option value="ALL">அனைத்துத் தொகுதிகளும்</option>
+                <option value="legal_cases">⚖️ சட்ட நடவடிக்கைக்கு உள்ளாக்கப்பட்டவர்கள் (நீதிமன்ற வழக்குகள்)</option>
                 <option value="dengue">3. நுளம்பு கட்டுப்பாடு (Mosquito)</option>
                 <option value="diseases">2. தொற்றுநோய்</option>
                 <option value="households">5. சுகாதார ஆய்வு</option>
@@ -2059,6 +2060,31 @@ function doGet(e) {
             <button type="button" data-bulk-tpl="arv" class="px-2.5 py-1 rounded-full bg-white hover:bg-emerald-100 border border-emerald-200 text-emerald-900 font-bold text-[11px] cursor-pointer">🐕 நாய் ARV முகாம்</button>
             <button type="button" data-bulk-tpl="food" class="px-2.5 py-1 rounded-full bg-white hover:bg-amber-100 border border-amber-200 text-amber-900 font-bold text-[11px] cursor-pointer">🍽️ உணவுச் சுகாதாரம்</button>
             <button type="button" data-bulk-tpl="business" class="px-2.5 py-1 rounded-full bg-white hover:bg-teal-100 border border-teal-200 text-teal-900 font-bold text-[11px] cursor-pointer">🏪 வியாபார நிலைய அறிவிப்பு</button>
+            <button type="button" data-bulk-tpl="court_hearing" class="px-2.5 py-1 rounded-full bg-purple-700 hover:bg-purple-800 border border-purple-800 text-white font-bold text-[11px] cursor-pointer shadow-sm">⚖️ நீதிமன்ற ஆஜராகும் திகதி</button>
+          </div>
+          <div id="bulkCourtNoticePanel" class="hidden bg-purple-50 border border-purple-300 rounded-xl p-3 space-y-2">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="text-[11.5px] font-extrabold text-purple-950">⚖️ நீதிமன்றத்தில் சமூகம் அளிக்க வேண்டிய திகதி விபரங்கள்</span>
+              <button type="button" id="bulkCourtFillBtn" class="px-2.5 py-1 rounded-lg bg-purple-700 hover:bg-purple-800 text-white text-[11px] font-bold cursor-pointer">✨ செய்தியில் நிரப்பு</button>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
+              <div>
+                <label for="bulkCourtNameInp" class="block text-[10.5px] font-bold text-purple-900 mb-0.5">நீதிமன்றம்</label>
+                <input id="bulkCourtNameInp" type="text" value="மல்லாகம் நீதவான் நீதிமன்றம்" class="w-full rounded-lg border border-purple-300 bg-white px-2 py-1 text-xs" />
+              </div>
+              <div>
+                <label for="bulkCourtDateInp" class="block text-[10.5px] font-bold text-purple-900 mb-0.5">சமூகமளிக்கும் திகதி</label>
+                <input id="bulkCourtDateInp" type="date" class="w-full rounded-lg border border-purple-300 bg-white px-2 py-1 text-xs font-semibold" />
+              </div>
+              <div>
+                <label for="bulkCourtTimeInp" class="block text-[10.5px] font-bold text-purple-900 mb-0.5">நேரம்</label>
+                <input id="bulkCourtTimeInp" type="text" value="காலை 9.00 மணி" class="w-full rounded-lg border border-purple-300 bg-white px-2 py-1 text-xs" />
+              </div>
+              <div>
+                <label for="bulkCourtCaseNoInp" class="block text-[10.5px] font-bold text-purple-900 mb-0.5">வழக்கு இலக்கம் (விருப்பம்)</label>
+                <input id="bulkCourtCaseNoInp" type="text" placeholder="எ.கா: B/123/2026" class="w-full rounded-lg border border-purple-300 bg-white px-2 py-1 text-xs" />
+              </div>
+            </div>
           </div>
           <div class="flex flex-wrap gap-2">
             <input id="bulkAiTopicInp" type="text" placeholder="AI-யிடம் கேட்கவும் (எ.கா: நாளை காலை 9 மணிக்கு அச்சுவேலி மேற்கில் டெங்கு ஒழிப்பு சிரமதானம்)..." class="flex-1 min-w-[200px] rounded-xl border border-indigo-300 bg-white px-3 py-1.5 text-xs" />
@@ -14123,10 +14149,13 @@ function doGet(e) {
                     <input type="number" min="0" data-den-legal-fine="${escapeHtml(d.id)}" value="${escapeHtml(d.fineAmount || '')}" placeholder="0" class="w-full rounded-lg border border-slate-300 px-2 py-1.5 bg-white" />
                   </div>
                 </div>
-                <div class="flex flex-wrap gap-1.5">
-                  <button type="button" data-den-legal-save="${escapeHtml(d.id)}" class="text-[11px] font-bold bg-teal-700 hover:bg-teal-800 text-white px-3 py-1 rounded-lg cursor-pointer">💾 வழக்கு விபரம் சேமி</button>
-                  <button type="button" data-den-legal-plaint="${escapeHtml(d.id)}" class="text-[11px] font-bold bg-indigo-700 hover:bg-indigo-800 text-white px-3 py-1 rounded-lg cursor-pointer">⚖️ முறைப்பாட்டுப் பத்திரம் &amp; குற்றப்பத்திரம்</button>
-                  <button type="button" data-den-detail="${escapeHtml(d.id)}" class="text-[11px] font-bold bg-slate-700 hover:bg-slate-800 text-white px-3 py-1 rounded-lg cursor-pointer">👁️ முழு விபரம்</button>
+                <div class="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-slate-100">
+                  <div class="flex flex-wrap gap-1.5">
+                    <button type="button" data-den-legal-save="${escapeHtml(d.id)}" class="text-[11px] font-bold bg-teal-700 hover:bg-teal-800 text-white px-3 py-1 rounded-lg cursor-pointer">💾 வழக்கு விபரம் சேமி</button>
+                    <button type="button" data-den-legal-plaint="${escapeHtml(d.id)}" class="text-[11px] font-bold bg-indigo-700 hover:bg-indigo-800 text-white px-3 py-1 rounded-lg cursor-pointer">⚖️ முறைப்பாட்டுப் பத்திரம் &amp; குற்றப்பத்திரம்</button>
+                    <button type="button" data-den-detail="${escapeHtml(d.id)}" class="text-[11px] font-bold bg-slate-700 hover:bg-slate-800 text-white px-3 py-1 rounded-lg cursor-pointer">👁️ முழு விபரம்</button>
+                  </div>
+                  <button type="button" data-den-legal-remove="${escapeHtml(d.id)}" class="text-[11px] font-bold bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-300 px-3 py-1 rounded-lg cursor-pointer">↩️ சட்ட நடவடிக்கையிலிருந்து நீக்கு</button>
                 </div>
               </div>
               `;
@@ -14933,6 +14962,7 @@ function doGet(e) {
         container.querySelectorAll('[data-den-escalate]').forEach(b => b.addEventListener('click', () => {
           const rec = state.dengue.find(x => x.id === b.dataset.denEscalate);
           if (!rec) return;
+          if (rec.notice && !String(rec.notice).includes('Prosecution')) rec._prevNotice = rec.notice;
           rec.notice = 'Direct Prosecution';
           rec.legalStatus = 'Ready for Plaint';
           saveState(); showToast('சட்ட நடவடிக்கைக்கு மாற்றப்பட்டது!'); dengueSubTab = 'legal'; render();
@@ -14954,6 +14984,27 @@ function doGet(e) {
           rec.courtDate = container.querySelector(`[data-den-legal-date="${id}"]`).value;
           rec.fineAmount = container.querySelector(`[data-den-legal-fine="${id}"]`).value;
           saveState(); showToast('வழக்கு விபரம் சேமிக்கப்பட்டது!'); render();
+        }));
+
+        container.querySelectorAll('[data-den-legal-remove]').forEach(b => b.addEventListener('click', () => {
+          const id = b.dataset.denLegalRemove;
+          const rec = state.dengue.find(x => x.id === id);
+          if (!rec) return;
+          const nameLbl = rec.owner ? `${rec.owner}${rec.premises ? ' — ' + rec.premises : ''}` : (rec.premises || 'இந்தப் பதிவு');
+          if (!confirm(`"${nameLbl}" பதிவை சட்ட நடவடிக்கை பட்டியலில் இருந்து நீக்கவா?\n\n(குறிப்பு: மூல வீட்டுத்தரிசிப்புப் பதிவு 'பதிவுகள்' பட்டியலில் பாதுகாப்பாக இருக்கும்.)`)) return;
+          if (String(rec.notice || '').includes('Prosecution')) {
+            rec.notice = (rec._prevNotice && !String(rec._prevNotice).includes('Prosecution'))
+              ? rec._prevNotice
+              : (rec.deadline ? 'ஆம் (14-நாள் சிறப்பு அறிவித்தல்)' : 'இல்லை');
+          }
+          delete rec._prevNotice;
+          delete rec.legalStatus;
+          delete rec.caseNo;
+          delete rec.courtDate;
+          delete rec.fineAmount;
+          saveState();
+          showToast('↩️ சட்ட நடவடிக்கையிலிருந்து நீக்கப்பட்டது (மூலப் பதிவு பாதுகாப்பாக உள்ளது).');
+          render();
         }));
 
         let activeLegalCase = null;
@@ -47024,7 +47075,28 @@ STRICT RULES:
         }
       };
 
-      (state.dengue || []).forEach(d => addContact(d.owner || d.premises, d.phone, d.gn, 'dengue', d.notice || d.larvae));
+      (state.dengue || []).forEach(d => {
+        const isLegalRec = Boolean(String(d.notice || '').includes('Prosecution') || d.legalStatus);
+        if (srcFilter === 'legal_cases') {
+          if (isLegalRec) {
+            const lTag = ['⚖️ நுளம்பு வழக்கு', d.caseNo ? `இல: ${d.caseNo}` : '', d.courtDate ? `திகதி: ${d.courtDate}` : (d.legalStatus || '')].filter(Boolean).join(' • ');
+            addContact(d.owner || d.premises, d.phone, d.gn, 'legal_cases', lTag);
+          }
+        } else {
+          addContact(d.owner || d.premises, d.phone, d.gn, 'dengue', d.notice || d.larvae);
+        }
+      });
+      if (srcFilter === 'legal_cases') {
+        (state.foodCourt || []).forEach(fc => {
+          let ph = fc.phone || fc.tel || '';
+          if (!ph && fc.shop) {
+            const matchedShop = (state.foodPremises || []).find(fp => fp.shop && String(fp.shop).trim().toLowerCase() === String(fc.shop).trim().toLowerCase());
+            if (matchedShop) ph = matchedShop.phone || matchedShop.tel || '';
+          }
+          const lTag = ['⚖️ உணவு வழக்கு', fc.caseNo ? `இல: ${fc.caseNo}` : '', fc.stage || ''].filter(Boolean).join(' • ');
+          addContact(fc.accused || fc.shop, ph, fc.gn || '-', 'legal_cases', lTag);
+        });
+      }
       (state.diseases || []).forEach(d => addContact(d.name, d.phone, d.gn, 'diseases', d.disease));
       (state.households || []).forEach(h => addContact(h.head, h.phone || h.tel || h.mobile, h.gn, 'households', 'Health Survey'));
       (state.foodPremises || []).forEach(f => addContact(f.owner || f.shop, f.phone || f.tel, f.gn, 'food', f.shop));
@@ -47057,6 +47129,8 @@ STRICT RULES:
         const gnF = document.getElementById('bulkGnFilter')?.value || 'ALL';
         const bizWrap = document.getElementById('bulkBizCatWrap');
         if (bizWrap) bizWrap.classList.toggle('hidden', srcF !== 'businesses' && srcF !== 'ALL');
+        const courtPanel = document.getElementById('bulkCourtNoticePanel');
+        if (courtPanel && srcF === 'legal_cases') courtPanel.classList.remove('hidden');
         const bizCatF = document.getElementById('bulkBizCatFilter')?.value || 'ALL';
         const manTxt = document.getElementById('bulkManualNums')?.value || '';
         bulkContactsPool = collectPhiBroadcastContacts(srcF, gnF, manTxt, bizCatF);
@@ -47158,13 +47232,67 @@ STRICT RULES:
           if (L === 'en') return `🏪 Business Establishment Notice — ${r}\n\nDear Business Owners, please renew your Trade Licence, maintain clean and hygienic premises free from mosquito breeding, and comply with Public Health regulations.\n— ${p}, Public Health Inspector, MOH ${m}`;
           if (L === 'si') return `🏪 ව්‍යාපාරික ස්ථාන නිවේදනය — ${r}\n\nහිතවත් ව්‍යාපාර හිමිකරුවනි, ඔබගේ වෙළඳ බලපත්‍රය අලුත් කර, ව්‍යාපාරික ස්ථානය පිරිසිදුව සහ මදුරුවන්ගෙන් තොරව පවත්වාගෙන යන ලෙස දන්වමු.\n— ${p}, මහජන සෞඛ්‍ය පරීක්ෂක, MOH ${m}`;
           return `🏪 வியாபார நிலைய உரிமையாளர்களுக்கான அறிவிப்பு — ${r}\n\nஅன்பார்ந்த வியாபார நிலைய உரிமையாளர்களே, உங்கள் வியாபார உரிமத்தைப் புதுப்பித்து, நிலையச் சூழலைச் சுத்தமாகவும் நுளம்புப் பெருக்கமின்றியும் பேணுமாறு கேட்டுக்கொள்கின்றோம்.\n— ${p}, பொது சுகாதாரப் பரிசோதகர், MOH ${m}`;
+        },
+        court_hearing: () => {
+          const r = cfg().phiRange || 'Atchuvely-2', m = cfg().mohArea || 'Kopay', p = cfg().phiName || 'PHI';
+          const courtNm = (document.getElementById('bulkCourtNameInp')?.value || '').trim() || 'மல்லாகம் நீதவான் நீதிமன்றம்';
+          const rawDt = (document.getElementById('bulkCourtDateInp')?.value || '').trim();
+          const dtStr = rawDt ? rawDt.split('-').reverse().join('.') : '[திகதி]';
+          const timeStr = (document.getElementById('bulkCourtTimeInp')?.value || '').trim() || 'காலை 9.00 மணி';
+          const caseNo = (document.getElementById('bulkCourtCaseNoInp')?.value || '').trim();
+          const L = getPhiLang();
+          if (L === 'en') {
+            return `⚖️ Court Appearance Notice — ${r}\n\nDear Sir/Madam,\nRegarding the public health legal action filed against you${caseNo ? ` (Case No: ${caseNo})` : ''}, you are hereby notified to appear in person before the ${courtNm} on ${dtStr} at ${timeStr}.\nPlease note that failure to appear may result in a court warrant.\n— ${p}, Public Health Inspector, MOH ${m}`;
+          }
+          if (L === 'si') {
+            return `⚖️ අධිකරණයේ පෙනී සිටීමේ නිවේදනය — ${r}\n\nමහත්මයාණනි / මහත්මියනි,\nඔබට එරෙහිව මහජන සෞඛ්‍ය පරීක්ෂක විසින් ගොනු කර ඇති නීතිමය ක්‍රියාමාර්ගය සම්බන්ධයෙන්${caseNo ? ` (නඩු අංකය: ${caseNo})` : ''}, ${dtStr} දින ${timeStr} ට ${courtNm} හමුවේ අනිවාර්යයෙන්ම පෙනී සිටින ලෙස මෙයින් දන්වා සිටිමු.\n— ${p}, මහජන සෞඛ්‍ය පරීක්ෂක, MOH ${m}`;
+          }
+          return `⚖️ நீதிமன்றத்தில் சமூகம் அளிப்பதற்கான அறிவிப்பு — ${r}\n\nஅன்பார்ந்த ஐயா / அம்மணி,\nஉங்களுக்கு எதிராக பொது சுகாதாரப் பரிசோதகரால் முன்னெடுக்கப்பட்டுள்ள சட்ட நடவடிக்கை தொடர்பாக${caseNo ? ` (வழக்கு இல: ${caseNo})` : ''}, ${dtStr} அன்று ${timeStr}க்கு ${courtNm} முன்னிலையில் கட்டாயம் சமூகமளிக்குமாறு இதன்மூலம் அறியத்தரப்படுகின்றது.\nசமூகமளிக்கத் தவறினால் நீதிமன்ற நடவடிக்கை / பிடியாணை பிறப்பிக்கப்படலாம் என்பதைக் கவனத்தில் கொள்ளவும்.\n— ${p}, பொது சுகாதாரப் பரிசோதகர், MOH ${m}`;
         }
       };
 
+      const applyCourtHearingMsg = () => {
+        const msgEl = document.getElementById('bulkMsgTxt');
+        if (msgEl) msgEl.value = TEMPLATES.court_hearing();
+        if (typeof updateSmsCharAndBatchUi === 'function') updateSmsCharAndBatchUi();
+      };
+
       modal.querySelectorAll('[data-bulk-tpl]').forEach(b => b.addEventListener('click', () => {
-        const fn = TEMPLATES[b.dataset.bulkTpl];
-        if (fn) document.getElementById('bulkMsgTxt').value = fn();
+        const key = b.dataset.bulkTpl;
+        const courtPanel = document.getElementById('bulkCourtNoticePanel');
+        if (key === 'court_hearing') {
+          if (courtPanel) courtPanel.classList.remove('hidden');
+          const srcSel = document.getElementById('bulkSrcFilter');
+          if (srcSel && srcSel.value !== 'legal_cases') {
+            srcSel.value = 'legal_cases';
+            renderContactsUi();
+          }
+          const dtInp = document.getElementById('bulkCourtDateInp');
+          if (dtInp && !dtInp.value) {
+            const firstWithDate = (state.dengue || []).find(d => (String(d.notice || '').includes('Prosecution') || d.legalStatus) && d.courtDate);
+            if (firstWithDate) dtInp.value = firstWithDate.courtDate;
+          }
+          applyCourtHearingMsg();
+          showToast('⚖️ சட்ட நடவடிக்கைக்கு உள்ளாக்கப்பட்டவர்கள் தெரிவு செய்யப்பட்டு நீதிமன்றத் திகதிச் செய்தி தயாரானது!');
+          return;
+        }
+        const fn = TEMPLATES[key];
+        if (fn) {
+          document.getElementById('bulkMsgTxt').value = fn();
+          if (typeof updateSmsCharAndBatchUi === 'function') updateSmsCharAndBatchUi();
+        }
       }));
+
+      document.getElementById('bulkCourtFillBtn')?.addEventListener('click', () => {
+        applyCourtHearingMsg();
+        showToast('⚖️ நீதிமன்ற ஆஜராகும் திகதிச் செய்தி புதுப்பிக்கப்பட்டது!');
+      });
+      ['bulkCourtNameInp', 'bulkCourtDateInp', 'bulkCourtTimeInp', 'bulkCourtCaseNoInp'].forEach(id => {
+        document.getElementById(id)?.addEventListener('change', () => {
+          const msgEl = document.getElementById('bulkMsgTxt');
+          if (msgEl && (!msgEl.value.trim() || msgEl.value.includes('⚖️'))) applyCourtHearingMsg();
+        });
+      });
 
       document.getElementById('bulkAiDraftBtn')?.addEventListener('click', async () => {
         const topic = (document.getElementById('bulkAiTopicInp')?.value || '').trim();
@@ -49722,7 +49850,7 @@ function doPost(e) {
     // =========================================================================
     // PHI SMART OFFICE — AUTOMATIC BOOKMARK / HOME SCREEN LIVE UPDATE ENGINE
     // =========================================================================
-    const PHI_APP_BUILD = '2026.12.16.120';
+    const PHI_APP_BUILD = '2026.12.16.122';
 
     async function clearStaleWebCaches() {
       try {
