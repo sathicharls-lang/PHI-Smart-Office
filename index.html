@@ -6152,6 +6152,85 @@ function doGet(e) {
       return recovered;
     };
 
+    window.phiRecoverPhotosFromJsonFile = function() {
+      const inp = document.createElement('input');
+      inp.type = 'file';
+      inp.accept = '.json,application/json,text/plain';
+      inp.onchange = async (ev) => {
+        const file = ev.target && ev.target.files && ev.target.files[0];
+        if (!file) return;
+        if (typeof showToast === 'function') showToast(`⏳ ${file.name} (${(file.size / 1048576).toFixed(1)} MB) வாசிக்கப்படுகிறது — தயவுசெய்து காத்திருக்கவும்...`);
+        try {
+          const text = await file.text();
+          const oldSt = JSON.parse(text);
+          if (!oldSt || !Array.isArray(oldSt.dengue)) {
+            if (typeof showToast === 'function') showToast('⚠️ இந்தக் கோப்பில் நுளம்புப் பதிவுகள் கண்டறியப்படவில்லை.');
+            return;
+          }
+          const isValidPh = (ph) => {
+            if (!ph) return false;
+            const raw = (typeof ph === 'string') ? ph : (ph.dataUrl || ph.url || ph.driveViewUrl || '');
+            return (raw && (raw.startsWith('data:image/') || /^https?:\/\//i.test(raw))) || !!phiExtractDriveFileId(ph) || !!(ph.localThumb && ph.localThumb.startsWith('data:image/'));
+          };
+          const byId = new Map();
+          const bySig = new Map();
+          oldSt.dengue.forEach(od => {
+            if (!od || !Array.isArray(od.photos) || !od.photos.some(isValidPh)) return;
+            if (od.id) byId.set(String(od.id), od);
+            const sig = `${od.date || ''}|${(od.owner || od.name || '').trim().toLowerCase()}|${(od.address || '').trim().toLowerCase()}`;
+            if (sig.length > 4) bySig.set(sig, od);
+          });
+          let recovered = 0;
+          const totalEmpty = (typeof window.phiInspectDenguePhotos === 'function') ? window.phiInspectDenguePhotos().emptyWiped : 0;
+          for (const d of (state.dengue || [])) {
+            if (!d || !Array.isArray(d.photos) || !d.photos.length) continue;
+            if (!d.photos.some(p => !isValidPh(p))) continue;
+            const sig = `${d.date || ''}|${(d.owner || d.name || '').trim().toLowerCase()}|${(d.address || '').trim().toLowerCase()}`;
+            const match = (d.id && byId.get(String(d.id))) || bySig.get(sig);
+            if (!match || !Array.isArray(match.photos)) continue;
+            const nextPhotos = [];
+            for (let idx = 0; idx < d.photos.length; idx++) {
+              const cur = d.photos[idx];
+              if (isValidPh(cur)) { nextPhotos.push(cur); continue; }
+              const cand = match.photos[idx] || match.photos.find((cp, ci) => isValidPh(cp) && (!cur.name || cp.name === cur.name)) || match.photos.find(isValidPh);
+              if (cand && isValidPh(cand)) {
+                let rawUrl = (typeof cand === 'string') ? cand : (cand.dataUrl || cand.url || '');
+                // Gently optimize oversized >200KB base64 to crisp court-ready 960px JPEG
+                if (rawUrl && rawUrl.startsWith('data:image/') && rawUrl.length > 180000 && typeof phiCompressDataUrlForDrive_ === 'function') {
+                  try { rawUrl = await phiCompressDataUrlForDrive_(rawUrl, 960, 0.78); } catch (_) {}
+                }
+                const restoredObj = {
+                  name: (cur && cur.name) || (cand && cand.name) || `Evidence_${idx + 1}.jpg`,
+                  dataUrl: rawUrl
+                };
+                if (typeof phiPreparePhotoForVault_ === 'function' && rawUrl.startsWith('data:image/')) {
+                  await phiPreparePhotoForVault_(restoredObj);
+                }
+                nextPhotos.push(restoredObj);
+                recovered++;
+                if (recovered % 5 === 0 && typeof showToast === 'function') {
+                  showToast(`♻️ படங்கள் மீட்டெடுக்கப்படுகின்றன: ${recovered} / ${totalEmpty || '?'}...`);
+                }
+              } else {
+                nextPhotos.push(cur);
+              }
+            }
+            d.photos = nextPhotos;
+          }
+          if (recovered > 0) {
+            saveState(true);
+            render();
+            if (typeof showToast === 'function') showToast(`✅ வெற்றிகரம்! ${recovered} ஆதாரப் படங்கள் முழுமையாக மீட்டெடுக்கப்பட்டுப் பாதுகாப்பாகச் சேமிக்கப்பட்டன!`);
+          } else {
+            if (typeof showToast === 'function') showToast('ℹ️ தேர்ந்தெடுத்த கோப்பில் பொருந்தும் படங்கள் கிடைக்கவில்லை — PHI_Backup_2026-12-13.json கோப்பைத் தேர்ந்தெடுக்கவும்.');
+          }
+        } catch (err) {
+          if (typeof showToast === 'function') showToast('❌ கோப்பை வாசிப்பதில் பிழை: ' + (err && err.message ? err.message : 'Invalid JSON'));
+        }
+      };
+      inp.click();
+    };
+
     window.phiCleanEmptyDenguePhotos = function() {
       let removed = 0;
       (state.dengue || []).forEach(d => {
@@ -13859,6 +13938,7 @@ function doGet(e) {
                 <span class="block text-[11px] text-amber-800">முந்தைய பதிப்பின் 4.5MB Backup சுருக்கத்தில் இவற்றின் படத் தரவு காலியாகிவிட்டது (இனி புதிய படங்களுக்கு இது ஒருபோதும் நடக்காது).</span>
               </div>
               <div class="flex flex-wrap gap-1.5">
+                <button type="button" onclick="window.phiRecoverPhotosFromJsonFile()" class="px-3 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white font-extrabold cursor-pointer shadow-sm">📂 Drive Backup JSON-இலிருந்து படங்களை மீட்டெடு</button>
                 <button type="button" onclick="window.phiRecoverPhotosFromTimeMachine()" class="px-2.5 py-1.5 rounded-lg bg-teal-700 hover:bg-teal-800 text-white font-bold cursor-pointer">♻️ Time Machine மீட்டெடு</button>
                 <button type="button" onclick="if(confirm('தரவு இல்லாத ${pStat.emptyWiped} வெற்றுப் படப் பெட்டிகளை மட்டும் நீக்கவா? (பதிவுகள் பாதுகாப்பாக இருக்கும்)')) window.phiCleanEmptyDenguePhotos()" class="px-2.5 py-1.5 rounded-lg bg-slate-700 hover:bg-slate-800 text-white font-bold cursor-pointer">🧹 வெற்றுப் பெட்டிகள் நீக்கு</button>
               </div>
@@ -44068,10 +44148,28 @@ ${curHtml}`;
       try {
         const nav = {
           activeModule: typeof activeModule !== 'undefined' ? activeModule : 'dashboard',
+          dengueSubTab: typeof dengueSubTab !== 'undefined' ? dengueSubTab : 'visit',
+          vldcInnerTab: typeof vldcInnerTab !== 'undefined' ? vldcInnerTab : 'register',
+          diseaseSubTab: typeof diseaseSubTab !== 'undefined' ? diseaseSubTab : 'register',
+          rdhsViewFilter: typeof rdhsViewFilter !== 'undefined' ? rdhsViewFilter : 'kopay',
+          hhSubTab: typeof hhSubTab !== 'undefined' ? hhSubTab : 'form',
+          foodSubTab: typeof foodSubTab !== 'undefined' ? foodSubTab : 'dashboard',
+          envSubTab: typeof envSubTab !== 'undefined' ? envSubTab : 'dashboard',
+          occSubTab: typeof occSubTab !== 'undefined' ? occSubTab : 'dashboard',
+          csInnerTab: typeof csInnerTab !== 'undefined' ? csInnerTab : 'overview',
+          diarySubTab: typeof diarySubTab !== 'undefined' ? diarySubTab : 'daily',
+          schoolSubTab: typeof schoolSubTab !== 'undefined' ? schoolSubTab : 'smi',
+          vaccInnerTab: typeof vaccInnerTab !== 'undefined' ? vaccInnerTab : 'summary',
+          smiViewMode: typeof smiViewMode !== 'undefined' ? smiViewMode : 'summary',
+          rabiesSubTab: typeof rabiesSubTab !== 'undefined' ? rabiesSubTab : 'vaccination',
+          hrTab: typeof hrTab !== 'undefined' ? hrTab : 'inventory',
           formsSubTab: typeof formsSubTab !== 'undefined' ? formsSubTab : 'h510',
+          officeRegSubTab: typeof officeRegSubTab !== 'undefined' ? officeRegSubTab : 'inward',
           lastOfficeBoardTab: typeof lastOfficeBoardTab !== 'undefined' ? lastOfficeBoardTab : 'h795',
           lastMonthlyReturnsTab: typeof lastMonthlyReturnsTab !== 'undefined' ? lastMonthlyReturnsTab : 'otApproval',
           lastAnnualAdvanceTab: typeof lastAnnualAdvanceTab !== 'undefined' ? lastAnnualAdvanceTab : 'hedu',
+          filesActiveSubTab: typeof filesActiveSubTab !== 'undefined' ? filesActiveSubTab : 'archive',
+          filesSortMode: typeof filesSortMode !== 'undefined' ? filesSortMode : 'date_desc',
           heduYear: typeof heduYear !== 'undefined' ? heduYear : '2026',
           heduV1Year: typeof heduV1Year !== 'undefined' ? heduV1Year : '2026',
           h1016Year: typeof h1016Year !== 'undefined' ? h1016Year : '2027',
@@ -44080,27 +44178,60 @@ ${curHtml}`;
           h510Month: typeof h510Month !== 'undefined' ? h510Month : ''
         };
         localStorage.setItem(NAV_STATE_KEY, JSON.stringify(nav));
+        // Mirror active module into URL hash so Reload/Refresh ALWAYS stays on the exact same page!
+        if (typeof history !== 'undefined' && history.replaceState && typeof location !== 'undefined') {
+          const targetHash = '#mod=' + encodeURIComponent(nav.activeModule);
+          if (location.hash !== targetHash) {
+            history.replaceState(null, '', location.pathname + location.search + targetHash);
+          }
+        }
       } catch (e) {}
     }
 
     function restoreNavState() {
       try {
+        let hashMod = '';
+        if (typeof location !== 'undefined' && location.hash) {
+          const hm = location.hash.match(/#mod=([^&]+)/);
+          if (hm && hm[1]) hashMod = decodeURIComponent(hm[1]);
+        }
         const raw = localStorage.getItem(NAV_STATE_KEY);
-        if (!raw) return;
-        const nav = JSON.parse(raw);
+        const nav = raw ? JSON.parse(raw) : null;
         if (nav && typeof nav === 'object') {
-          // Always open on Overview Dashboard (முகப்பு) when opening the app
-          activeModule = 'dashboard';
+          const targetMod = hashMod || nav.activeModule || 'dashboard';
+          if (typeof MODULES !== 'undefined' && MODULES.some(m => m.id === targetMod)) {
+            activeModule = targetMod;
+          }
+          if (nav.dengueSubTab) dengueSubTab = nav.dengueSubTab;
+          if (nav.vldcInnerTab) vldcInnerTab = nav.vldcInnerTab;
+          if (nav.diseaseSubTab) diseaseSubTab = nav.diseaseSubTab;
+          if (nav.rdhsViewFilter) rdhsViewFilter = nav.rdhsViewFilter;
+          if (nav.hhSubTab) hhSubTab = nav.hhSubTab;
+          if (nav.foodSubTab) foodSubTab = nav.foodSubTab;
+          if (nav.envSubTab) envSubTab = nav.envSubTab;
+          if (nav.occSubTab) occSubTab = nav.occSubTab;
+          if (nav.csInnerTab) csInnerTab = nav.csInnerTab;
+          if (nav.diarySubTab) diarySubTab = nav.diarySubTab;
+          if (nav.schoolSubTab) schoolSubTab = nav.schoolSubTab;
+          if (nav.vaccInnerTab) vaccInnerTab = nav.vaccInnerTab;
+          if (nav.smiViewMode) smiViewMode = nav.smiViewMode;
+          if (nav.rabiesSubTab) rabiesSubTab = nav.rabiesSubTab;
+          if (nav.hrTab) hrTab = nav.hrTab;
           if (nav.formsSubTab) formsSubTab = nav.formsSubTab;
+          if (nav.officeRegSubTab) officeRegSubTab = nav.officeRegSubTab;
           if (nav.lastOfficeBoardTab) lastOfficeBoardTab = nav.lastOfficeBoardTab;
           if (nav.lastMonthlyReturnsTab) lastMonthlyReturnsTab = nav.lastMonthlyReturnsTab;
           if (nav.lastAnnualAdvanceTab) lastAnnualAdvanceTab = nav.lastAnnualAdvanceTab;
+          if (nav.filesActiveSubTab) filesActiveSubTab = nav.filesActiveSubTab;
+          if (nav.filesSortMode) filesSortMode = nav.filesSortMode;
           if (nav.heduYear) heduYear = nav.heduYear;
           if (nav.heduV1Year) heduV1Year = nav.heduV1Year;
           if (nav.h1016Year) h1016Year = nav.h1016Year;
           if (nav.h1016V1Year) h1016V1Year = nav.h1016V1Year;
           if (nav.latrineYear) latrineYear = nav.latrineYear;
           if (nav.h510Month) h510Month = nav.h510Month;
+        } else if (hashMod && typeof MODULES !== 'undefined' && MODULES.some(m => m.id === hashMod)) {
+          activeModule = hashMod;
         }
       } catch (e) {}
     }
@@ -49480,7 +49611,7 @@ function doPost(e) {
     // =========================================================================
     // PHI SMART OFFICE — AUTOMATIC BOOKMARK / HOME SCREEN LIVE UPDATE ENGINE
     // =========================================================================
-    const PHI_APP_BUILD = '2026.12.16.114';
+    const PHI_APP_BUILD = '2026.12.16.116';
 
     async function clearStaleWebCaches() {
       try {
