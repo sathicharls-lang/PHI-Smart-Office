@@ -13681,7 +13681,10 @@ function doGet(e) {
       const court = opts.court || 'நீதவான் நீதிமன்றம், மல்லாகம்.';
       const phiName = opts.phiName || 'பொது சுகாதார பரிசோதகர்';
       const mohName = opts.mohName || 'சுகாதார வைத்திய அதிகாரி, கோப்பாய்';
-      const plaintDate = opts.plaintDate || getLocalTodayIso().split('-').reverse().join('.');
+      const courtDateFmt = (d && d.courtDate && /^\d{4}-\d{2}-\d{2}$/.test(String(d.courtDate).trim()))
+        ? String(d.courtDate).trim().split('-').reverse().join('.')
+        : '';
+      const plaintDate = opts.plaintDate || courtDateFmt || getLocalTodayIso().split('-').reverse().join('.');
       const inspDate = (d.date || '').includes('-') ? d.date.split('-').reverse().join('.') : (d.date || '-');
       const caseNo = opts.caseNo ? opts.caseNo : '.........................................';
       const ownerLine = `${d.owner || '-'}${d.nic ? ` (${d.nic})` : ''}`;
@@ -14336,6 +14339,10 @@ function doGet(e) {
                     <div>
                       <label class="block text-[10px] font-bold text-slate-600 mb-0.5">நீதிமன்றம்</label>
                       <input id="denLegalCourtInp" type="text" value="நீதவான் நீதிமன்றம், மல்லாகம்." class="w-full rounded-lg border border-slate-300 px-2 py-1 bg-white text-[11px]" />
+                    </div>
+                    <div>
+                      <label for="denLegalCourtDateInp" class="block text-[10px] font-bold text-slate-600 mb-0.5">📅 நீதிமன்றத் திகதி (Plaint / Court Date)</label>
+                      <input id="denLegalCourtDateInp" type="date" class="w-full rounded-lg border border-indigo-300 px-2 py-1 bg-white text-[11px] font-semibold text-slate-800" />
                     </div>
                     <div>
                       <label class="block text-[10px] font-bold text-slate-600 mb-0.5">முறைப்பாட்டாளர் (PHI) &amp; எதிராளி விளிப்பு</label>
@@ -15289,8 +15296,19 @@ function doGet(e) {
         };
 
         container.querySelectorAll('[data-den-legal-plaint]').forEach(b => b.addEventListener('click', () => {
-          activeLegalCase = state.dengue.find(x => x.id === b.dataset.denLegalPlaint);
+          const cid = b.dataset.denLegalPlaint;
+          activeLegalCase = state.dengue.find(x => x.id === cid);
           if (!activeLegalCase) return;
+          const liveStatusEl = container.querySelector(`[data-den-legal-status="${cid}"]`);
+          const liveCaseEl = container.querySelector(`[data-den-legal-case="${cid}"]`);
+          const liveDateEl = container.querySelector(`[data-den-legal-date="${cid}"]`);
+          const liveFineEl = container.querySelector(`[data-den-legal-fine="${cid}"]`);
+          let liveDirty = false;
+          if (liveStatusEl && liveStatusEl.value !== activeLegalCase.legalStatus) { activeLegalCase.legalStatus = liveStatusEl.value; liveDirty = true; }
+          if (liveCaseEl && liveCaseEl.value.trim() !== (activeLegalCase.caseNo || '')) { activeLegalCase.caseNo = liveCaseEl.value.trim(); liveDirty = true; }
+          if (liveDateEl && liveDateEl.value !== (activeLegalCase.courtDate || '')) { activeLegalCase.courtDate = liveDateEl.value; liveDirty = true; }
+          if (liveFineEl && liveFineEl.value !== (activeLegalCase.fineAmount || '')) { activeLegalCase.fineAmount = liveFineEl.value; liveDirty = true; }
+          if (liveDirty) saveState();
           const initSecs = (Array.isArray(activeLegalCase.quarantineSections) && activeLegalCase.quarantineSections.length)
             ? activeLegalCase.quarantineSections
             : inferQuarantine9570SectionsFromSites(activeLegalCase.sites);
@@ -15299,6 +15317,8 @@ function doGet(e) {
           if (modeSel) modeSel.value = activeLegalCase.quarantineChargeMode || 'multiple';
           const sitesInp = document.getElementById('denQ9570SitesInp');
           if (sitesInp) sitesInp.value = activeLegalCase.quarantineCustomSites || (joinSitesSafe(activeLegalCase.sites, ', ', ''));
+          const courtDtInp = document.getElementById('denLegalCourtDateInp');
+          if (courtDtInp) courtDtInp.value = activeLegalCase.courtDate || '';
           const witInp = document.getElementById('denLegalWitnessesInp');
           if (witInp) {
             const phiNm = (document.getElementById('denLegalPhiInp')?.value || 'ச. சாள்ஸ்').trim();
@@ -15447,6 +15467,13 @@ function doGet(e) {
 
         document.getElementById('denLegalActSel').addEventListener('change', renderDenLegalModalBody);
         document.getElementById('denLegalCourtInp').addEventListener('input', renderDenLegalModalBody);
+        document.getElementById('denLegalCourtDateInp')?.addEventListener('change', (e) => {
+          if (!activeLegalCase) return;
+          activeLegalCase.courtDate = e.target.value || '';
+          saveState();
+          renderDenLegalModalBody();
+          showToast(activeLegalCase.courtDate ? `📅 நீதிமன்றத் திகதி (${activeLegalCase.courtDate.split('-').reverse().join('.')}) புதுப்பிக்கப்பட்டது!` : '📅 இன்றைய திகதிக்கு மாற்றப்பட்டது.');
+        });
         document.getElementById('denLegalPhiInp').addEventListener('input', renderDenLegalModalBody);
         document.getElementById('denLegalHonorificSel')?.addEventListener('change', renderDenLegalModalBody);
         // Split-Pane Legal Studio controls: Sidebar toggle, Direct Edit, Quick Jump, Font Zoom
@@ -19177,7 +19204,7 @@ function doGet(e) {
             };
 
             const dt = printLegalData.offenceDate || getLocalTodayIso();
-            const todayTa = getLocalTodayIso();
+            const todayTa = (printLegalData.courtDate && /^\d{4}-\d{2}-\d{2}$/.test(String(printLegalData.courtDate).trim())) ? String(printLegalData.courtDate).trim().split('-').reverse().join('.') : getLocalTodayIso().split('-').reverse().join('.');
             return `
               <div id="printLegalArea" class="fixed inset-0 z-[99990] bg-slate-100 flex flex-col w-full h-full overflow-hidden text-xs sm:text-sm text-slate-900 leading-relaxed">
                 <!-- Full-Screen Studio Top Bar -->
@@ -19201,6 +19228,13 @@ function doGet(e) {
                 <!-- Full-Screen Split Workspace: Left Witnesses Editor | Right Scrollable A4 Preview -->
                 <div class="flex-1 min-h-0 flex flex-col lg:flex-row overflow-hidden">
                   <aside id="foodLegalSettingsPane" class="w-full lg:w-[340px] xl:w-[380px] shrink-0 bg-slate-50 border-b lg:border-b-0 lg:border-r border-slate-200 overflow-y-auto phi-visible-scroll p-3 space-y-3 max-h-[36vh] lg:max-h-none">
+                    <div class="bg-white rounded-xl border border-slate-200 p-3 space-y-2 text-xs shadow-sm">
+                      <span class="block font-extrabold text-slate-700">🏛️ நீதிமன்றத் திகதி அமைப்பு</span>
+                      <div>
+                        <label for="foodLegalCourtDateInp" class="block text-[10.5px] font-bold text-slate-600 mb-0.5">📅 நீதிமன்றத் திகதி (Plaint / Court Date)</label>
+                        <input id="foodLegalCourtDateInp" type="date" value="${escapeHtml(printLegalData.courtDate || '')}" class="w-full rounded-lg border border-indigo-300 bg-white px-2 py-1 text-xs font-semibold text-slate-800" />
+                      </div>
+                    </div>
                     <div class="bg-indigo-50/80 rounded-xl border border-indigo-200 p-3 space-y-2 text-xs shadow-sm">
                       <div class="flex items-center justify-between gap-2">
                         <span class="font-extrabold text-indigo-950">👥 சாட்சிகள் மட்டும் (Witnesses)</span>
@@ -20159,6 +20193,16 @@ function doGet(e) {
         document.getElementById('closeFoodLegalFullBtn')?.addEventListener('click', () => {
           printLegalData = null;
           render();
+        });
+        document.getElementById('foodLegalCourtDateInp')?.addEventListener('change', (e) => {
+          if (!printLegalData) return;
+          const val = e.target.value || '';
+          printLegalData.courtDate = val;
+          const target = (state.foodCourt || []).find(c => c.id === printLegalData.id);
+          if (target) target.courtDate = val;
+          saveState();
+          render();
+          showToast(val ? `📅 நீதிமன்றத் திகதி (${val.split('-').reverse().join('.')}) புதுப்பிக்கப்பட்டது!` : '📅 இன்றைய திகதிக்கு மாற்றப்பட்டது.');
         });
         document.getElementById('foodLegalToggleSidebarBtn')?.addEventListener('click', () => {
           const pane = document.getElementById('foodLegalSettingsPane');
@@ -50136,7 +50180,7 @@ function doPost(e) {
     // =========================================================================
     // PHI SMART OFFICE — AUTOMATIC BOOKMARK / HOME SCREEN LIVE UPDATE ENGINE
     // =========================================================================
-    const PHI_APP_BUILD = '2026.12.16.127';
+    const PHI_APP_BUILD = '2026.12.16.129';
 
     async function clearStaleWebCaches() {
       try {
