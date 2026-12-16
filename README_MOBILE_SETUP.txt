@@ -1,20 +1,29 @@
 PHI Smart Office — 100% தனிப்பட்ட (Private) Android & iOS ஆப் வழிகாட்டி
 ========================================================================
 
-1. **GitHub களஞ்சியத்தை Private ஆக்குங்கள்:**
-   GitHub -> Settings -> Danger Zone -> Change repository visibility -> Make private.
-   இதனால் உங்கள் கோடும் ஆப்பும் இணையத்தில் வேறு எவருக்கும் தெரியாது!
+★ "App not installed." பிழையை நிரந்தரமாகத் தீர்க்கும் 3 படிகள்:
+------------------------------------------------------------------------
+1. இந்த ZIP கோப்பை Extract செய்து, அதிலுள்ள:
+   - phi-smart-office.keystore
+   - .github/workflows/build-android-apk.yml
+   - index.html, package.json, sw.js
+   ஆகிய அனைத்துக் கோப்புகளும் GitHub களஞ்சியத்தில் Upload ஆகியுள்ளனவா என உறுதிப்படுத்தவும்.
+   (GitHub Web-இல் நேரடியாக drag-drop செய்தால் `.github` மறைக்கப்பட்ட போல்டர்
+   விடுபடலாம் — `.github/workflows/build-android-apk.yml` கோப்பை தனியாகத் திறந்து
+   புதுப்பிக்கவும்.)
 
-2. **தனிப்பட்ட Android Phone & Tab APK உருவாக்குங்கள்:**
-   இந்த ZIP கோப்பை Extract செய்து (`.github` போல்டர் உட்பட) உங்கள் Private GitHub
-   களஞ்சியத்தில் Upload செய்யுங்கள். GitHub Actions தானாகவே `PHI-Smart-Office.apk`
-   உருவாக்கும் — இதில் பொது இணைய முகவரி எதுவும் இல்லை; உங்கள் போன் & டேபில்
-   மட்டுமே Offline-இலும் Google Drive Sync-உடனும் இயங்கும்.
+2. Google Drive Sync (`☁️`) அல்லது JSON Backup மூலம் உங்கள் தரவுகளைப் பாதுகாப்பாகச் சேமித்த
+   பின்னர், உங்கள் போனில் முன்பு பழைய random debug key மூலம் இன்ஸ்டால் செய்திருந்த
+   PHI Smart Office ஆப்பை **ஒரே ஒருமுறை மட்டும் Uninstall** செய்யவும்.
+   (Android பாதுகாப்பு விதியின்படி பழைய key ஆப் மீது புதிய permanent key APK-ஐ
+   நேரடியாக overwrite செய்ய இயலாது.)
 
-3. **பொது இணையத்தில் (GitHub Pages) வைக்க நேர்ந்தால்:**
-   ஆப்பில் உள்ள `🔐 AES-256 முழு ஆப் குறியாக்கப் பூட்டு` மூலம் Master Password
-   கொடுத்துப் பூட்டிய கோப்பை மட்டுமே `index.html` ஆக Upload செய்யுங்கள்.
+3. இப்போது புதிய Release APK (`PHI-Smart-Office.apk`) கோப்பை இன்ஸ்டால் செய்யவும்.
+   இதன் பிறகு வரும் அனைத்து எதிர்கால அப்டேட்களும் Uninstall செய்யாமலேயே நேரடியாக
+   Update ஆகும்!
 
-4. **Apps Script Secret Key பாதுகாப்பு:**
-   Apps Script-இல் `PHI_SECRET_KEY = 'உங்கள்_ரகசிய_குறியீடு'` எனச் சேர்த்து,
-   ஆப்பின் `☁️` அமைப்புகளில் அதே ரகசியக் குறியீட்டை உள்ளிட்டுச் சேமிக்கவும்.
+★ மிக இலகுவான மாற்று வழி (APK-இன்றி 2 நொடியில் அப்டேட்):
+------------------------------------------------------------------------
+Chrome உலாவியில் https://sathicharls-lang.github.io/PHI-Smart-Office/ திறந்து
+மேல் வலது `⋮` -> **Add to Home screen / Install app** அழுத்தினால், அதே PHI ஐகானுடன்
+முழுத் திரை ஆப்பாக இயங்கும்; `🔄` பொத்தானால் 2 நொடியில் அப்டேட் ஆகும்!
