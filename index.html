@@ -1583,7 +1583,7 @@ function saveMediaFile_(rootFolder, pkt) {
   try { file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW); } catch (err) {}
   var fid = file.getId();
   var thumbUrl = mime.indexOf('image/') === 0
-    ? ('https://drive.google.com/thumbnail?id=' + fid + '&amp;sz=w1600')
+    ? ('https://lh3.googleusercontent.com/d/' + fid + '=w1600')
     : ('https://drive.google.com/file/d/' + fid + '/view');
   return {
     ok: true,
@@ -2773,6 +2773,13 @@ function doGet(e) {
       schoolVaccTargets: [],
       schoolVaccRecords: [],
       schoolVaccStudents: [],
+      vldcMeetings: [],
+      customAiForms: [],
+      customGeoJsonLayers: [],
+      rabiesArvSchedule: [],
+      rdhsNotifications: [],
+      specialInvForms: [],
+      _deletedIds: {},
       schoolBmiRecords: [],
       rabiesPetDogs: [],
       rabiesVacc: [],
@@ -4729,6 +4736,13 @@ function doGet(e) {
               schoolVaccTargets: Array.isArray(parsed.schoolVaccTargets) ? parsed.schoolVaccTargets : DEFAULT_STATE.schoolVaccTargets.slice(),
               schoolVaccRecords: Array.isArray(parsed.schoolVaccRecords) ? parsed.schoolVaccRecords : DEFAULT_STATE.schoolVaccRecords.slice(),
               schoolVaccStudents: Array.isArray(parsed.schoolVaccStudents) ? parsed.schoolVaccStudents : [],
+              vldcMeetings: Array.isArray(parsed.vldcMeetings) ? parsed.vldcMeetings : [],
+              customAiForms: Array.isArray(parsed.customAiForms) ? parsed.customAiForms : [],
+              customGeoJsonLayers: Array.isArray(parsed.customGeoJsonLayers) ? parsed.customGeoJsonLayers : [],
+              rabiesArvSchedule: Array.isArray(parsed.rabiesArvSchedule) ? parsed.rabiesArvSchedule : [],
+              rdhsNotifications: Array.isArray(parsed.rdhsNotifications) ? parsed.rdhsNotifications : [],
+              specialInvForms: Array.isArray(parsed.specialInvForms) ? parsed.specialInvForms : [],
+              _deletedIds: (parsed._deletedIds && typeof parsed._deletedIds === 'object' && !Array.isArray(parsed._deletedIds)) ? parsed._deletedIds : {},
               schoolBmiRecords: Array.isArray(parsed.schoolBmiRecords) ? parsed.schoolBmiRecords : DEFAULT_STATE.schoolBmiRecords.slice(),
               rabiesPetDogs: Array.isArray(parsed.rabiesPetDogs) ? parsed.rabiesPetDogs : DEFAULT_STATE.rabiesPetDogs.slice(),
               rabiesVacc: Array.isArray(parsed.rabiesVacc) ? parsed.rabiesVacc : DEFAULT_STATE.rabiesVacc.slice(),
@@ -4989,7 +5003,7 @@ function doGet(e) {
       'envBurialGrounds', 'envPestLogs', 'occFactories', 'occInspections', 'occHazards',
       'occAccidents', 'occPromotions', 'occNotices', 'ncdEdu', 'ncd', 'school',
       'schoolAdvance', 'schoolSanitary', 'schoolReferrals', 'schoolSmiRecords',
-      'schoolSmiH456Records', 'schoolVaccTargets', 'schoolVaccRecords', 'schoolVaccStudents', 'schoolBmiRecords',
+      'schoolSmiH456Records', 'schoolVaccTargets', 'schoolVaccRecords', 'schoolVaccStudents', 'schoolBmiRecords', 'vldcMeetings', 'customAiForms', 'customGeoJsonLayers', 'rabiesArvSchedule', 'rdhsNotifications',
       'rabiesPetDogs', 'rabiesVacc', 'rabiesSteril', 'rabies', 'lab', 'inventory',
       'staff', 'gisPins', 'mapMarkerPins', 'publicWells', 'savedDocuments', 'specialInvForms', 'businessEstablishments'
     ];
@@ -5066,6 +5080,62 @@ function doGet(e) {
       return sig.replace(/\|/g, '') ? 'sig:' + sig : 'json:' + JSON.stringify(item).slice(0, 120);
     }
 
+    // ═══ PERMANENT DELETION TOMBSTONE ENGINE (PREVENTS CLOUD SYNC RESURRECTION) ═══
+    function phiEnsureDeletedIds_(st) {
+      const target = st || state;
+      if (!target) return {};
+      if (!target._deletedIds || typeof target._deletedIds !== 'object' || Array.isArray(target._deletedIds)) {
+        target._deletedIds = {};
+      }
+      return target._deletedIds;
+    }
+
+    function phiMarkPermanentlyDeleted(itemOrId, extraKey) {
+      const map = phiEnsureDeletedIds_(state);
+      const now = Date.now();
+      const addK = (k) => {
+        if (k !== undefined && k !== null) {
+          const s = String(k).trim();
+          if (s) map[s] = now;
+        }
+      };
+      if (typeof itemOrId === 'string' || typeof itemOrId === 'number') {
+        addK(itemOrId);
+      } else if (itemOrId && typeof itemOrId === 'object') {
+        addK(itemOrId.id || itemOrId._id || itemOrId.uid || itemOrId.recordId);
+        if (itemOrId.binId) addK(itemOrId.binId);
+        try {
+          if (typeof _phiRecordKey === 'function') addK(_phiRecordKey(itemOrId));
+        } catch (_) {}
+      }
+      if (extraKey) addK(extraKey);
+      // Auto-prune tombstones older than 180 days so state stays compact
+      const cutoff = now - (180 * 24 * 60 * 60 * 1000);
+      for (const k in map) {
+        if (Object.prototype.hasOwnProperty.call(map, k) && Number(map[k] || 0) < cutoff) {
+          delete map[k];
+        }
+      }
+    }
+
+    function phiIsItemTombstoned_(item, delMap) {
+      if (!delMap || !item || typeof item !== 'object') return false;
+      const itemUpdated = Number(item._updatedAt || item.updatedAt || 0);
+      const checkK = (k) => {
+        if (!k) return false;
+        const ts = Number(delMap[String(k).trim()] || 0);
+        if (!ts) return false;
+        // Deleted wins unless item was freshly recreated/restored AFTER deletion timestamp
+        return itemUpdated <= ts;
+      };
+      if (checkK(item.id || item._id || item.uid || item.recordId)) return true;
+      if (item.binId && checkK(item.binId)) return true;
+      try {
+        if (typeof _phiRecordKey === 'function' && checkK(_phiRecordKey(item))) return true;
+      } catch (_) {}
+      return false;
+    }
+
     function smartMergeStates(localSt, remoteSt) {
       const base = JSON.parse(JSON.stringify(DEFAULT_STATE));
       const loc = (localSt && typeof localSt === 'object') ? localSt : {};
@@ -5074,6 +5144,19 @@ function doGet(e) {
       const primary = remoteNewer ? rem : loc;
       const secondary = remoteNewer ? loc : rem;
       const merged = { ...base, ...secondary, ...primary };
+      // Union-merge permanent deletion tombstones from BOTH devices so deleted items NEVER resurrect!
+      const mergedDel = {};
+      const addDelMap = (m) => {
+        if (!m || typeof m !== 'object' || Array.isArray(m)) return;
+        for (const dk in m) {
+          if (!Object.prototype.hasOwnProperty.call(m, dk)) continue;
+          const ts = Number(m[dk] || 0);
+          if (ts > (mergedDel[dk] || 0)) mergedDel[dk] = ts;
+        }
+      };
+      addDelMap(loc._deletedIds);
+      addDelMap(rem._deletedIds);
+      merged._deletedIds = mergedDel;
 
       // Union-merge every record array by id/signature so records from BOTH devices are preserved!
       for (const key of PHI_MERGEABLE_ARRAY_KEYS) {
@@ -5090,12 +5173,33 @@ function doGet(e) {
             const prev = map.get(k);
             const prevTs = Number((prev && (prev._updatedAt || prev.updatedAt)) || 0);
             const curTs = Number((item && (item._updatedAt || item.updatedAt)) || 0);
-            map.set(k, curTs >= prevTs ? item : prev);
+            const win = curTs >= prevTs ? item : prev;
+            const lose = curTs >= prevTs ? prev : item;
+            if (win && lose && typeof win === 'object' && typeof lose === 'object') {
+              if (Array.isArray(lose.photos) && lose.photos.length) {
+                if (!Array.isArray(win.photos) || !win.photos.length) {
+                  win.photos = lose.photos;
+                } else {
+                  win.photos = win.photos.map((wp, pi) => {
+                    const lp = lose.photos[pi];
+                    if (wp && lp && (!wp.dataUrl || wp.dataUrl.length < 15) && (lp.dataUrl && lp.dataUrl.length >= 15)) {
+                      return { ...wp, dataUrl: lp.dataUrl, driveFileId: wp.driveFileId || lp.driveFileId, driveViewUrl: wp.driveViewUrl || lp.driveViewUrl, localThumb: wp.localThumb || lp.localThumb };
+                    }
+                    if (wp && lp && !wp.localThumb && lp.localThumb) return { ...wp, localThumb: lp.localThumb };
+                    return wp;
+                  });
+                }
+              }
+              if ((!win.photo || win.photo.length < 15) && (lose.photo && lose.photo.length >= 15)) {
+                win.photo = lose.photo;
+              }
+            }
+            map.set(k, win);
           } else {
             map.set(k, item);
           }
         });
-        merged[key] = Array.from(map.values());
+        merged[key] = Array.from(map.values()).filter(it => !phiIsItemTombstoned_(it, mergedDel));
       }
 
       // Deep-merge key-value object maps (Summary of Activities Diary, H-510 months, Hedu dates, School profiles)
@@ -5174,7 +5278,7 @@ function doGet(e) {
         [...(Array.isArray(loc.recycleBin) ? loc.recycleBin : []), ...(Array.isArray(rem.recycleBin) ? rem.recycleBin : [])].forEach(it => {
           if (it && it.binId) rbMap.set(it.binId, it);
         });
-        merged.recycleBin = Array.from(rbMap.values()).sort((a, b) => String(b.deletedAt || '').localeCompare(String(a.deletedAt || ''))).slice(0, 250);
+        merged.recycleBin = Array.from(rbMap.values()).filter(e => !mergedDel[e.binId] && !(e.data && phiIsItemTombstoned_(e.data, mergedDel))).sort((a, b) => String(b.deletedAt || '').localeCompare(String(a.deletedAt || ''))).slice(0, 250);
       }
       merged._lastModified = Math.max(Number(loc._lastModified || 0), Number(rem._lastModified || 0), Date.now());
       return merged;
@@ -5682,13 +5786,135 @@ function doGet(e) {
       return commitRes;
     }
 
+    // ═══ UNIVERSAL PHOTO RESOLVER, MULTI-FALLBACK & OFFLINE THUMBNAIL ENGINE (BUILD 110) ═══
+    const PHI_MISSING_PHOTO_SVG = "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(
+      '<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160" viewBox="0 0 160 160">' +
+      '<rect width="160" height="160" fill="#f1f5f9"/>' +
+      '<rect x="6" y="6" width="148" height="148" rx="12" fill="none" stroke="#cbd5e1" stroke-width="2" stroke-dasharray="6 4"/>' +
+      '<text x="80" y="72" text-anchor="middle" font-size="34">📷</text>' +
+      '<text x="80" y="102" text-anchor="middle" font-family="sans-serif" font-size="12" font-weight="700" fill="#475569">படம் இல்லை</text>' +
+      '<text x="80" y="120" text-anchor="middle" font-family="sans-serif" font-size="10" fill="#64748b">மீளச் சேர்க்கவும்</text>' +
+      '</svg>'
+    );
+
+    function phiExtractDriveFileId(input) {
+      if (!input) return '';
+      if (typeof input === 'object') {
+        if (input.driveFileId) return String(input.driveFileId).trim();
+        const u = input.dataUrl || input.driveViewUrl || input.url || '';
+        return phiExtractDriveFileId(u);
+      }
+      const s = String(input || '').trim();
+      if (!s || s.startsWith('data:')) return '';
+      let m = s.match(/lh3\.googleusercontent\.com\/d\/([A-Za-z0-9_-]{10,})/);
+      if (m) return m[1];
+      m = s.match(/[?&]id=([A-Za-z0-9_-]{10,})/);
+      if (m) return m[1];
+      m = s.match(/\/file\/d\/([A-Za-z0-9_-]{10,})/);
+      if (m) return m[1];
+      return '';
+    }
+
+    function phiResolvePhotoSrc(ph) {
+      if (!ph) return PHI_MISSING_PHOTO_SVG;
+      const raw = (typeof ph === 'string') ? ph : (ph.dataUrl || ph.url || ph.driveViewUrl || '');
+      const localThumb = (typeof ph === 'object' && ph.localThumb && ph.localThumb.startsWith('data:image/')) ? ph.localThumb : '';
+      if (raw && raw.startsWith('data:image/')) return raw;
+      const fid = phiExtractDriveFileId(ph);
+      if (fid) {
+        if (typeof navigator !== 'undefined' && navigator.onLine === false && localThumb) return localThumb;
+        return 'https://lh3.googleusercontent.com/d/' + encodeURIComponent(fid) + '=w1200';
+      }
+      if (raw && /^https?:\/\//i.test(raw)) return raw;
+      if (localThumb) return localThumb;
+      return PHI_MISSING_PHOTO_SVG;
+    }
+
+    window.phiHandleImgErr = function(img) {
+      if (!img) return;
+      const step = Number(img.dataset.phiErrStep || '0');
+      const fid = img.dataset.driveId || phiExtractDriveFileId(img.getAttribute('src') || '');
+      const thumb = img.dataset.localThumb || '';
+      img.referrerPolicy = 'no-referrer';
+      if (fid && step === 0) {
+        img.dataset.phiErrStep = '1';
+        img.src = 'https://lh3.googleusercontent.com/d/' + encodeURIComponent(fid) + '=w1200';
+        return;
+      }
+      if (fid && step === 1) {
+        img.dataset.phiErrStep = '2';
+        img.src = 'https://drive.google.com/thumbnail?id=' + encodeURIComponent(fid) + '&sz=w1600';
+        return;
+      }
+      if (fid && step === 2) {
+        img.dataset.phiErrStep = '3';
+        img.src = 'https://drive.google.com/uc?export=view&id=' + encodeURIComponent(fid);
+        return;
+      }
+      if (thumb && thumb.startsWith('data:image/') && step < 4) {
+        img.dataset.phiErrStep = '4';
+        img.src = thumb;
+        return;
+      }
+      if (step < 5) {
+        img.dataset.phiErrStep = '5';
+        img.onerror = null;
+        img.src = PHI_MISSING_PHOTO_SVG;
+      }
+    };
+
+    function phiHealDomImages_(root) {
+      try {
+        const imgs = (root || document).querySelectorAll('img');
+        imgs.forEach(img => {
+          const srcAttr = img.getAttribute('src') || '';
+          if (srcAttr === '' || srcAttr === 'undefined' || srcAttr === 'null') {
+            img.src = PHI_MISSING_PHOTO_SVG;
+            return;
+          }
+          const fid = img.dataset.driveId || phiExtractDriveFileId(srcAttr);
+          if (fid) {
+            img.referrerPolicy = 'no-referrer';
+            img.setAttribute('referrerpolicy', 'no-referrer');
+            if (!img.dataset.driveId) img.dataset.driveId = fid;
+            if (!img.dataset.phiHealed) {
+              img.dataset.phiHealed = '1';
+              img.addEventListener('error', () => window.phiHandleImgErr(img));
+              if (srcAttr.includes('drive.google.com/thumbnail?id=')) {
+                img.src = 'https://lh3.googleusercontent.com/d/' + encodeURIComponent(fid) + '=w1200';
+              } else if (img.complete && img.naturalWidth === 0) {
+                window.phiHandleImgErr(img);
+              }
+            }
+          } else if (img.complete && img.naturalWidth === 0 && !srcAttr.startsWith('data:image/svg')) {
+            if (!img.dataset.phiHealed) {
+              img.dataset.phiHealed = '1';
+              window.phiHandleImgErr(img);
+            }
+          }
+        });
+      } catch (_) {}
+    }
+
+    if (typeof window !== 'undefined' && typeof MutationObserver !== 'undefined') {
+      let _phiImgHealTmr = null;
+      const _phiImgObs = new MutationObserver(() => {
+        clearTimeout(_phiImgHealTmr);
+        _phiImgHealTmr = setTimeout(() => phiHealDomImages_(document.body), 90);
+      });
+      window.addEventListener('DOMContentLoaded', () => {
+        phiHealDomImages_(document.body);
+        if (document.body) _phiImgObs.observe(document.body, { childList: true, subtree: true });
+      });
+    }
+
     // ═══ V8.0 NEXT-GEN HYBRID DRIVE MEDIA VAULT & SPLIT-SHARD SYNC ENGINE ═══
     function phiCountMediaStats_(obj) {
       let inlineCount = 0, inlineBytes = 0, driveUrlCount = 0;
       const walk = (v) => {
         if (typeof v === 'string') {
           if (v.length > 30000 && v.startsWith('data:')) { inlineCount++; inlineBytes += v.length; }
-          else if (v.includes('drive.google.com/thumbnail?id=') || v.includes('drive.google.com/file/d/')) { driveUrlCount++; }
+          else if (v.includes('drive.google.com/thumbnail?id=') || v.includes('drive.google.com/file/d/') || v.includes('lh3.googleusercontent.com/d/')) { driveUrlCount++; }
         } else if (Array.isArray(v)) {
           for (let i = 0; i < v.length; i++) walk(v[i]);
         } else if (v && typeof v === 'object') {
@@ -5798,11 +6024,17 @@ function doGet(e) {
         if (typeof onProgress === 'function') onProgress(i + 1, tasks.length, uploaded);
         const res = await phiUploadSingleMediaToDrive_(cfg.url, t.val, t.hint);
         if (res && res.ok && res.url) {
-          t.parent[t.key] = res.url;
+          const reliableUrl = res.id ? ('https://lh3.googleusercontent.com/d/' + res.id + '=w1200') : res.url;
           if (t.parent && typeof t.parent === 'object' && !Array.isArray(t.parent)) {
+            try {
+              if (t.val && t.val.startsWith('data:image/') && !t.parent.localThumb) {
+                t.parent.localThumb = await phiCompressDataUrlForDrive_(t.val, 220, 0.52);
+              }
+            } catch (_) {}
             t.parent.driveFileId = res.id;
-            t.parent.driveViewUrl = res.viewUrl || res.url;
+            t.parent.driveViewUrl = res.viewUrl || reliableUrl;
           }
+          t.parent[t.key] = reliableUrl;
           uploaded++;
         } else if (i === 0 && res && res.unsupported) {
           return { supported: false, uploaded: 0, total: tasks.length };
@@ -5857,7 +6089,8 @@ function doGet(e) {
       if (!cfg.url) { if (!silent) showToast('முதலில் Google Apps Script URL-ஐ உள்ளிட்டுச் சேமிக்கவும்.'); return false; }
       const localRecCount = countStateRecords(state);
       const localUserRecCount = countUserEnteredRecords_(state);
-      if (localRecCount === 0 || localUserRecCount === 0) {
+      const _hasTombstones = state && state._deletedIds && Object.keys(state._deletedIds).length > 0;
+      if ((localRecCount === 0 || localUserRecCount === 0) && !_hasTombstones) {
         if (!silent) {
           showToast('🛡️ பாதுகாப்புத் தடை: இந்தச் சாதனத்தில் புதிய பதிவுகள் இல்லை — முதலில் "📥 Drive-இலிருந்து மீட்டெடு" அழுத்தவும்!');
           updateEpicollectSyncBadge('error', '🛡️ காலியான சாதனத்திலிருந்து Backup தடுக்கப்பட்டது — முதலில் Drive-இலிருந்து மீட்டெடுங்கள்');
@@ -5915,7 +6148,7 @@ function doGet(e) {
         // V8.0 Hybrid Auto-Media Offload: uploads any >30KB inline photos directly to Drive PHI_Smart_Office_Media/ so 10GB+ storage works seamlessly!
         try {
           const mediaCheck = phiCountMediaStats_(state);
-          if (mediaCheck.inlineCount > 0 && mediaCheck.inlineCount <= 12) {
+          if (mediaCheck.inlineCount > 0 && mediaCheck.inlineCount <= 40) {
             updateEpicollectSyncBadge('syncing', `🖼️ ${mediaCheck.inlineCount} படங்கள் Google Drive Media-இல் சேமிக்கப்படுகின்றன...`);
             await phiOffloadMediaBlobsToDrive_(cfg, state);
           }
@@ -10093,7 +10326,7 @@ function doGet(e) {
                 ${rdhsPendingFiles.map((pf, idx) => `
                   <div class="relative bg-white border border-purple-200 rounded-xl p-1.5 shadow-sm flex items-center gap-2">
                     ${pf.dataUrl.startsWith('data:image/')
-                      ? `<img src="${pf.dataUrl}" alt="${escapeHtml(pf.name)}" class="w-16 h-16 object-cover rounded-lg border border-slate-200" />`
+                      ? `<img src="${phiResolvePhotoSrc(pf)}" referrerpolicy="no-referrer" onerror="window.phiHandleImgErr(this)" alt="${escapeHtml(pf.name)}" class="w-16 h-16 object-cover rounded-lg border border-slate-200" />`
                       : `<div class="w-16 h-16 flex items-center justify-center bg-rose-50 text-rose-700 rounded-lg text-xs font-bold">PDF</div>`
                     }
                     <div class="text-left max-w-[140px]">
@@ -12716,7 +12949,7 @@ function doGet(e) {
                   ${d.photos.map((ph, idx) => `
                     <div style="width:236px;border:1px solid #cbd5e1;border-radius:4px;background:#ffffff;padding:3px;text-align:center;">
                       <div style="width:100%;height:142px;overflow:hidden;border-radius:3px;background:#f1f5f9;display:flex;align-items:center;justify-content:center;">
-                        <img src="${ph.dataUrl}" alt="Photo ${idx + 1}" style="max-width:100% !important;max-height:142px !important;width:auto !important;height:auto !important;object-fit:contain;display:block;margin:0 auto;" />
+                        <img src="${phiResolvePhotoSrc(ph)}" referrerpolicy="no-referrer" data-drive-id="${escapeHtml(phiExtractDriveFileId(ph))}" data-local-thumb="${escapeHtml(ph.localThumb || '')}" onerror="window.phiHandleImgErr(this)" alt="Photo ${idx + 1}" style="max-width:100% !important;max-height:142px !important;width:auto !important;height:auto !important;object-fit:contain;display:block;margin:0 auto;" />
                       </div>
                       <div style="font-size:7pt;color:#475569;margin-top:2px;">படம் ${idx + 1}</div>
                     </div>
@@ -13344,7 +13577,7 @@ function doGet(e) {
                   ${d.remarks ? `<p class="text-[11px] text-slate-500">குறிப்பு: ${escapeHtml(d.remarks)}</p>` : ''}
                   ${(d.photos && d.photos.length) ? `
                     <div class="flex flex-wrap gap-2 pt-1.5">
-                      ${d.photos.map((ph, idx) => `<button type="button" data-view-den-photo="${escapeHtml(d.id)}:${idx}" class="group relative rounded-lg overflow-hidden border border-slate-300 w-16 h-16 cursor-pointer"><img src="${ph.dataUrl}" alt="${escapeHtml(ph.name || 'Evidence')}" class="w-full h-full object-cover group-hover:opacity-85" /></button>`).join('')}
+                      ${d.photos.map((ph, idx) => `<button type="button" data-view-den-photo="${escapeHtml(d.id)}:${idx}" class="group relative rounded-lg overflow-hidden border border-slate-300 w-16 h-16 cursor-pointer"><img src="${phiResolvePhotoSrc(ph)}" referrerpolicy="no-referrer" data-drive-id="${escapeHtml(phiExtractDriveFileId(ph))}" data-local-thumb="${escapeHtml(ph.localThumb || '')}" onerror="window.phiHandleImgErr(this)" alt="${escapeHtml(ph.name || 'Evidence')}" class="w-full h-full object-cover group-hover:opacity-85" /></button>`).join('')}
                     </div>
                   ` : ''}
                 </div>
@@ -13799,7 +14032,7 @@ function doGet(e) {
           if (multi) {
             thumbsEl.innerHTML = activeDenPhotoList.map((item, i) => `
               <button type="button" data-den-gal-idx="${i}" class="shrink-0 w-12 h-12 rounded-lg overflow-hidden border-2 cursor-pointer transition ${i === activeDenPhotoIdx ? 'border-indigo-600 ring-2 ring-indigo-300 opacity-100' : 'border-slate-200 opacity-65 hover:opacity-100'}">
-                <img src="${item.dataUrl}" alt="Photo ${i + 1}" class="w-full h-full object-cover" />
+                <img src="${phiResolvePhotoSrc(item)}" referrerpolicy="no-referrer" onerror="window.phiHandleImgErr(this)" alt="Photo ${i + 1}" class="w-full h-full object-cover" />
               </button>
             `).join('');
             thumbsEl.querySelectorAll('[data-den-gal-idx]').forEach(tb => tb.addEventListener('click', () => {
@@ -13887,7 +14120,7 @@ function doGet(e) {
             <div class="space-y-1.5">
               <p class="font-bold text-slate-700">📷 இணைக்கப்பட்ட ஆதாரப் புகைப்படங்கள் (${d.photos.length}):</p>
               <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
-                ${d.photos.map((ph, idx) => `<button type="button" data-den-detail-photo="${idx}" class="rounded-xl overflow-hidden border border-slate-300 cursor-pointer hover:opacity-90 transition"><img src="${ph.dataUrl}" alt="${escapeHtml(ph.name || 'Evidence')}" class="w-full h-32 object-cover" /></button>`).join('')}
+                ${d.photos.map((ph, idx) => `<button type="button" data-den-detail-photo="${idx}" class="rounded-xl overflow-hidden border border-slate-300 cursor-pointer hover:opacity-90 transition"><img src="${phiResolvePhotoSrc(ph)}" referrerpolicy="no-referrer" data-drive-id="${escapeHtml(phiExtractDriveFileId(ph))}" data-local-thumb="${escapeHtml(ph.localThumb || '')}" onerror="window.phiHandleImgErr(this)" alt="${escapeHtml(ph.name || 'Evidence')}" class="w-full h-32 object-cover" /></button>`).join('')}
               </div>
             </div>
           ` : ''}
@@ -13986,7 +14219,7 @@ function doGet(e) {
           if (cntEl) cntEl.textContent = `${pendingDenPhotos.length} படம்(கள்)`;
           prevEl.innerHTML = pendingDenPhotos.map((p, idx) => `
             <div class="relative w-16 h-16 rounded-lg overflow-hidden border border-teal-300">
-              <img src="${p.dataUrl}" alt="${escapeHtml(p.name)}" class="w-full h-full object-cover" />
+              <img src="${phiResolvePhotoSrc(p)}" referrerpolicy="no-referrer" onerror="window.phiHandleImgErr(this)" alt="${escapeHtml(p.name)}" class="w-full h-full object-cover" />
               <button type="button" data-rm-pending-photo="${idx}" class="absolute top-0.5 right-0.5 bg-rose-600 text-white text-[10px] font-bold w-4 h-4 rounded-full flex items-center justify-center cursor-pointer">✕</button>
             </div>
           `).join('');
@@ -14174,7 +14407,7 @@ function doGet(e) {
               <div class="space-y-2">
                 <div class="font-bold text-slate-800">📷 ${escapeHtml(rec.owner || '-')} — ${escapeHtml(rec.premises || '-')} (${rec.photos.length} படங்கள்)</div>
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                  ${rec.photos.map((ph, idx) => `<div class="border border-slate-200 rounded-xl p-1.5 bg-slate-50"><img src="${ph.dataUrl}" alt="Photo ${idx + 1}" class="w-full max-h-64 object-contain rounded-lg bg-white" /><div class="text-[11px] text-center text-slate-600 mt-1">படம் ${idx + 1}</div></div>`).join('')}
+                  ${rec.photos.map((ph, idx) => `<div class="border border-slate-200 rounded-xl p-1.5 bg-slate-50"><img src="${phiResolvePhotoSrc(ph)}" referrerpolicy="no-referrer" data-drive-id="${escapeHtml(phiExtractDriveFileId(ph))}" data-local-thumb="${escapeHtml(ph.localThumb || '')}" onerror="window.phiHandleImgErr(this)" alt="Photo ${idx + 1}" class="w-full max-h-64 object-contain rounded-lg bg-white" /><div class="text-[11px] text-center text-slate-600 mt-1">படம் ${idx + 1}</div></div>`).join('')}
                 </div>
               </div>
             `;
@@ -14385,7 +14618,7 @@ function doGet(e) {
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 ${d.photos.map((ph, i) => `
                   <div class="border border-slate-300 p-2 rounded-lg text-center">
-                    <img src="${ph.dataUrl}" alt="Evidence ${i + 1}" class="w-full max-h-64 object-contain mx-auto" />
+                    <img src="${phiResolvePhotoSrc(ph)}" referrerpolicy="no-referrer" data-drive-id="${escapeHtml(phiExtractDriveFileId(ph))}" data-local-thumb="${escapeHtml(ph.localThumb || '')}" onerror="window.phiHandleImgErr(this)" alt="Evidence ${i + 1}" class="w-full max-h-64 object-contain mx-auto" />
                     <p class="text-[11px] font-semibold mt-1">படம் ${i + 1} (${escapeHtml(d.date || '')})</p>
                   </div>
                 `).join('')}
@@ -14853,7 +15086,7 @@ function doGet(e) {
           <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:10px;">
             ${photos.map((p, i) => `
               <div style="border:1px solid #94a3b8;padding:4px;background:#fff;page-break-inside:avoid;">
-                <img src="${p.watermark ? p.stampedDataUrl : p.rawDataUrl}" alt="VLDCC Photo ${i + 1}" style="width:100%;height:135px;object-fit:cover;display:block;" />
+                <img src="${phiResolvePhotoSrc(p.watermark ? (p.stampedDataUrl || p.rawDataUrl) : (p.rawDataUrl || p.stampedDataUrl), p)}" referrerpolicy="no-referrer" onerror="window.phiHandleImgErr(this)" alt="VLDCC Photo ${i + 1}" style="width:100%;height:135px;object-fit:cover;display:block;" />
                 <div style="font-size:9.5px;margin-top:3px;color:#1e293b;text-align:center;font-weight:700;">${escapeHtml(p.caption || ('படம் ' + (i + 1)))}${p.watermark ? '' : (p.timestamp ? ' (' + escapeHtml(p.timestamp) + ')' : '')}</div>
               </div>
             `).join('')}
@@ -15089,10 +15322,20 @@ function doGet(e) {
       // ---- INNER TAB 2: MINUTES BUILDER ----
       let m = vldcEnsureActiveMeeting();
       if (!m) {
-        m = vldcCreateBlankMeeting({});
-        state.vldcMeetings.unshift(m);
-        vldcActiveMeetingId = m.id;
-        saveState();
+        return `
+          <div class="space-y-4">
+            ${subTabHeader}
+            <div class="bg-white rounded-2xl border-2 border-dashed border-teal-300 p-8 text-center space-y-3 shadow-sm">
+              <div class="text-3xl">📝</div>
+              <h3 class="text-sm sm:text-base font-extrabold text-slate-800">தற்போது VLDCC கூட்டப் பதிவுகள் எதுவும் இல்லை</h3>
+              <p class="text-xs text-slate-500 max-w-md mx-auto">முதலில் "📅 1. VLDCC கூட்டப் பதிவுகள்" பகுதியில் கூட்டத்தைப் பதிவு செய்யவும், அல்லது கீழுள்ள பொத்தானை அழுத்தி புதிய கூட்ட அறிக்கையை உருவாக்கவும்.</p>
+              <div class="flex flex-wrap justify-center gap-2 pt-1">
+                <button type="button" id="vldcCreateNewMinBtn" class="px-4 py-2 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-xs font-extrabold cursor-pointer">➕ புதிய VLDCC கூட்ட அறிக்கை உருவாக்கு</button>
+                <button type="button" data-vldc-inner="register" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold cursor-pointer">📅 கூட்டப் பதிவுகளுக்குச் செல்</button>
+              </div>
+            </div>
+          </div>
+        `;
       }
       const photos = Array.isArray(m.photos) ? m.photos : [];
       const activeAttCount = (m.attendance || []).filter(a => a.checked).length;
@@ -15273,7 +15516,7 @@ function doGet(e) {
                 <div class="space-y-2">
                   ${photos.length ? photos.map((p, idx) => `
                     <div class="bg-slate-50 border border-slate-200 rounded-xl p-2 flex gap-2.5 items-start">
-                      <img src="${p.watermark ? p.stampedDataUrl : p.rawDataUrl}" alt="VLDCC ${idx + 1}" class="w-20 h-16 object-cover rounded-lg border border-slate-300 shrink-0" />
+                      <img src="${phiResolvePhotoSrc(p.watermark ? (p.stampedDataUrl || p.rawDataUrl) : (p.rawDataUrl || p.stampedDataUrl), p)}" referrerpolicy="no-referrer" onerror="window.phiHandleImgErr(this)" alt="VLDCC ${idx + 1}" class="w-20 h-16 object-cover rounded-lg border border-slate-300 shrink-0" />
                       <div class="flex-1 min-w-0 space-y-1">
                         <div class="flex items-center justify-between gap-1">
                           <label class="inline-flex items-center gap-1 text-[10.5px] font-extrabold ${p.watermark ? 'text-teal-800' : 'text-slate-500'} cursor-pointer">
@@ -15433,6 +15676,13 @@ function doGet(e) {
       }
 
       // ---- MINUTES BUILDER EVENTS ----
+      document.getElementById('vldcCreateNewMinBtn')?.addEventListener('click', () => {
+        const nm = vldcCreateBlankMeeting({});
+        state.vldcMeetings.unshift(nm);
+        vldcActiveMeetingId = nm.id;
+        saveState(true);
+        render();
+      });
       const m = vldcEnsureActiveMeeting();
       if (!m) return;
       const refreshA4 = () => {
@@ -17665,7 +17915,7 @@ function doGet(e) {
           <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm space-y-2">
             <h3 class="text-sm font-bold text-slate-800">📅 Timeline (Inspections, Notices, Legal Actions)</h3>
             <div class="space-y-2 text-xs">
-              ${insps.map(i => `<div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200">🍽️ <strong>${escapeHtml(i.visitLabel || 'Inspection')} (${escapeHtml(i.date || '-')})</strong>: ${escapeHtml(i.score)}% (தரம் ${escapeHtml(i.grade)}) — ${escapeHtml(i.action || 'Routine')}${i.beforePhotoData ? `<div class="mt-2 flex flex-wrap gap-2"><img src="${i.beforePhotoData}" alt="Before" class="h-16 rounded-lg border border-slate-300 object-cover" />${i.afterPhotoData ? `<img src="${i.afterPhotoData}" alt="After" class="h-16 rounded-lg border border-emerald-400 object-cover" />` : ''}</div>` : ''}</div>`).join('')}
+              ${insps.map(i => `<div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200">🍽️ <strong>${escapeHtml(i.visitLabel || 'Inspection')} (${escapeHtml(i.date || '-')})</strong>: ${escapeHtml(i.score)}% (தரம் ${escapeHtml(i.grade)}) — ${escapeHtml(i.action || 'Routine')}${i.beforePhotoData ? `<div class="mt-2 flex flex-wrap gap-2"><img src="${phiResolvePhotoSrc(i.beforePhotoData)}" referrerpolicy="no-referrer" onerror="window.phiHandleImgErr(this)" alt="Before" class="h-16 rounded-lg border border-slate-300 object-cover" />${i.afterPhotoData ? `<img src="${phiResolvePhotoSrc(i.afterPhotoData)}" referrerpolicy="no-referrer" onerror="window.phiHandleImgErr(this)" alt="After" class="h-16 rounded-lg border border-emerald-400 object-cover" />` : ''}</div>` : ''}</div>`).join('')}
               ${notices.map(n => `<div class="p-2.5 rounded-xl bg-amber-50 border border-amber-200">📄 <strong>Notice (${escapeHtml(n.issued || '-')})</strong>: ${escapeHtml(n.type)} (${(n.defects || []).length} குறைபாடுகள்) — ${escapeHtml(n.status)}</div>`).join('')}
               ${courts.map(c => `<div class="p-2.5 rounded-xl bg-rose-50 border border-rose-200">⚖️ <strong>Court (${escapeHtml(c.caseNo || 'நிலுவை')})</strong>: ${escapeHtml(c.section)} — Stage: ${escapeHtml(c.stage || c.status)}${c.totalFine ? ` • தண்டப்பணம்: ரூ. ${escapeHtml(c.totalFine)}` : ''}</div>`).join('')}
               ${(!insps.length && !notices.length && !courts.length) ? '<p class="text-slate-400">பதிவுகள் எதுவும் இல்லை.</p>' : ''}
@@ -22672,7 +22922,7 @@ function doGet(e) {
                     <div class="bg-emerald-50/60 p-2 rounded-xl border border-emerald-100"><b>🛏️ விடுதி &amp; கழிவு:</b> ${escapeHtml(ins.dormStatus)}<div class="text-slate-600 mt-0.5">${escapeHtml(ins.waterStatus)} • ${escapeHtml(ins.wasteStatus)}</div></div>
                   </div>
                   ${ins.recommendations ? `<div class="bg-slate-50 p-2 rounded-xl border border-slate-200 text-[11.5px]"><b>📝 பரிந்துரைகள்:</b> ${escapeHtml(ins.recommendations)} ${ins.nextFollowUp ? `<span class="text-indigo-700 font-bold ml-2">(மீளாய்வு: ${escapeHtml(ins.nextFollowUp)})</span>` : ''}</div>` : ''}
-                  ${ins.photo ? `<img src="${ins.photo}" alt="Inspection" class="max-h-36 rounded-xl border border-slate-200 object-cover" />` : ''}
+                  ${ins.photo ? `<img src="${phiResolvePhotoSrc(ins.photo)}" referrerpolicy="no-referrer" onerror="window.phiHandleImgErr(this)" alt="Inspection" class="max-h-36 rounded-xl border border-slate-200 object-cover" />` : ''}
                 </div>
               `).join('') : '<div class="bg-white p-6 rounded-2xl border border-slate-200 text-center text-xs text-slate-500">இன்னும் வளாகப் பரிசோதனை அறிக்கைகள் சேர்க்கப்படவில்லை.</div>'}
             </div>
@@ -23045,7 +23295,7 @@ function doGet(e) {
                 <tr><td style="border:1px solid #444;padding:5px;"><b>5. திண்ம &amp; திரவக் கழிவகற்றல்</b></td><td style="border:1px solid #444;padding:5px;">${escapeHtml(ins.wasteStatus)}</td></tr>
               </table>
               <div style="border:1px solid #444;padding:8px;margin-bottom:12px;"><b>PHI பரிந்துரைகள் &amp; திருத்த நடவடிக்கைகள்:</b><br/>${escapeHtml(ins.recommendations || 'வழக்கமான சுகாதாரத் தரங்களைத் தொடர்ந்து பேணவும்.')}${ins.nextFollowUp ? `<br/><b>அடுத்த மீளாய்வு திகதி:</b> ${escapeHtml(ins.nextFollowUp)}` : ''}</div>
-              ${ins.photo ? `<div style="text-align:center;margin-bottom:10px;"><img src="${ins.photo}" style="max-height:170px;border:1px solid #ccc;border-radius:6px;" /></div>` : ''}
+              ${ins.photo ? `<div style="text-align:center;margin-bottom:10px;"><img src="${phiResolvePhotoSrc(ins.photo)}" referrerpolicy="no-referrer" onerror="window.phiHandleImgErr(this)" style="max-height:170px;border:1px solid #ccc;border-radius:6px;" /></div>` : ''}
               <div style="display:flex;justify-content:space-between;margin-top:26px;font-size:12px;">
                 <div>...............................................<br/><b>அதிபர் / பொறுப்பதிகாரி</b><br/>${escapeHtml(pf.name || 'சான்று பெற்ற பாடசாலை')}</div>
                 <div style="text-align:right;">...............................................<br/><b>${escapeHtml(areaCfg.phiName || 'பொதுச் சுகாதாரப் பரிசோதகர்')}</b><br/>பொதுச் சுகாதாரப் பரிசோதகர் (${escapeHtml(areaCfg.phiRange || '')})</div>
@@ -27294,9 +27544,9 @@ Write a clear, practical, structured action plan in natural Sri Lankan Tamil (ke
             ${vaccImportPreview.length ? `
               <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-1">
                 <div class="bg-white border border-indigo-200 rounded-xl p-2.5"><div class="text-[10px] font-bold text-slate-500">கண்டறியப்பட்ட பதிவுகள்</div><div class="text-lg font-bold text-indigo-900">${vaccImportPreview.length}</div></div>
-                <div class="bg-white border border-teal-200 rounded-xl p-2.5"><div class="text-[10px] font-bold text-slate-500">HPV-1 மொத்தம்</div><div class="text-lg font-bold text-teal-800">${vaccImportPreview.filter(x => x.vaccine === 'HPV-1').reduce((s, x) => s + (Number(x.count) || 0), 0)}</div></div>
-                <div class="bg-white border border-emerald-200 rounded-xl p-2.5"><div class="text-[10px] font-bold text-slate-500">HPV-2 மொத்தம்</div><div class="text-lg font-bold text-emerald-800">${vaccImportPreview.filter(x => x.vaccine === 'HPV-2').reduce((s, x) => s + (Number(x.count) || 0), 0)}</div></div>
-                <div class="bg-white border border-sky-200 rounded-xl p-2.5"><div class="text-[10px] font-bold text-slate-500">aTd மொத்தம்</div><div class="text-lg font-bold text-sky-800">${vaccImportPreview.filter(x => x.vaccine === 'aTd').reduce((s, x) => s + (Number(x.count) || 0), 0)}</div></div>
+                <div class="bg-white border border-teal-200 rounded-xl p-2.5"><div class="text-[10px] font-bold text-slate-500">HPV-1 Total</div><div class="text-lg font-bold text-teal-800">${vaccImportPreview.filter(x => x.vaccine === 'HPV-1').reduce((s, x) => s + (Number(x.count) || 0), 0)}</div></div>
+                <div class="bg-white border border-emerald-200 rounded-xl p-2.5"><div class="text-[10px] font-bold text-slate-500">HPV-2 Total</div><div class="text-lg font-bold text-emerald-800">${vaccImportPreview.filter(x => x.vaccine === 'HPV-2').reduce((s, x) => s + (Number(x.count) || 0), 0)}</div></div>
+                <div class="bg-white border border-sky-200 rounded-xl p-2.5"><div class="text-[10px] font-bold text-slate-500">aTd Total</div><div class="text-lg font-bold text-sky-800">${vaccImportPreview.filter(x => x.vaccine === 'aTd').reduce((s, x) => s + (Number(x.count) || 0), 0)}</div></div>
               </div>
               <div class="overflow-x-auto bg-white rounded-xl border border-indigo-200">
                 <table class="w-full text-[11px] text-left border-collapse">
@@ -32578,7 +32828,7 @@ Write a clear, practical, structured action plan in natural Sri Lankan Tamil (ke
           return isImg
             ? `<div class="relative group border border-slate-200 rounded-lg overflow-hidden bg-white">
                 <a href="${f.dataUrl}" target="_blank" rel="noopener noreferrer" title="${escapeHtml(f.name || 'Image')}">
-                  <img src="${f.dataUrl}" alt="${escapeHtml(f.name || 'Attachment')}" class="w-16 h-16 object-cover" />
+                  <img src="${phiResolvePhotoSrc(f)}" referrerpolicy="no-referrer" onerror="window.phiHandleImgErr(this)" alt="${escapeHtml(f.name || 'Attachment')}" class="w-16 h-16 object-cover" />
                 </a>
                 ${prefixAttr ? `<button type="button" data-${prefixAttr}="${escapeHtml(recId)}" data-fidx="${idx}" class="absolute top-0.5 right-0.5 bg-rose-600 text-white rounded-full w-4 h-4 text-[10px] leading-none flex items-center justify-center cursor-pointer">✕</button>` : ''}
               </div>`
@@ -42799,7 +43049,7 @@ ${curHtml}`;
           const w = window.open('', '_blank');
           if (!w) { showToast('⚠️ Pop-up அனுமதி தேவை.'); return; }
           const isPdf = /pdf/i.test(it.mimeType || it.fileName || '');
-          w.document.write(`<!DOCTYPE html><html><head><meta charset="utf-8"><title>${escapeHtml(it.title || it.fileName)}</title><style>body{margin:0;background:#0f172a;display:flex;flex-direction:column;height:100vh;font-family:sans-serif;color:#fff;}.bar{padding:8px 14px;background:#1e293b;display:flex;justify-content:space-between;align-items:center;font-size:13px;}iframe,img{flex:1;width:100%;height:100%;object-fit:contain;border:none;}</style></head><body><div class="bar"><b>${escapeHtml(it.year)} • ${escapeHtml(it.title || it.fileName)}</b><span>${escapeHtml(it.category || '')}</span></div>${isPdf ? `<iframe src="${it.dataUrl}"></iframe>` : `<img src="${it.dataUrl}" />`}</body></html>`);
+          w.document.write(`<!DOCTYPE html><html><head><meta charset="utf-8"><title>${escapeHtml(it.title || it.fileName)}</title><style>body{margin:0;background:#0f172a;display:flex;flex-direction:column;height:100vh;font-family:sans-serif;color:#fff;}.bar{padding:8px 14px;background:#1e293b;display:flex;justify-content:space-between;align-items:center;font-size:13px;}iframe,img{flex:1;width:100%;height:100%;object-fit:contain;border:none;}</style></head><body><div class="bar"><b>${escapeHtml(it.year)} • ${escapeHtml(it.title || it.fileName)}</b><span>${escapeHtml(it.category || '')}</span></div>${isPdf ? `<iframe src="${it.dataUrl}"></iframe>` : `<img src="${phiResolvePhotoSrc(it)}" referrerpolicy="no-referrer" onerror="window.phiHandleImgErr(this)" />`}</body></html>`);
           w.document.close();
         }));
         container.querySelectorAll('[data-hist-dl]').forEach(b => b.addEventListener('click', () => {
@@ -48916,7 +49166,7 @@ function doPost(e) {
     // =========================================================================
     // PHI SMART OFFICE — AUTOMATIC BOOKMARK / HOME SCREEN LIVE UPDATE ENGINE
     // =========================================================================
-    const PHI_APP_BUILD = '2026.12.15.109';
+    const PHI_APP_BUILD = '2026.12.16.112';
 
     async function clearStaleWebCaches() {
       try {
@@ -52859,6 +53109,7 @@ self.addEventListener('fetch', (e) => {
         inventory: '📦 களஞ்சியப் பொருள்',
         staff: '👥 பணியாளர் பதிவு',
         savedDocuments: '📁 சேமித்த ஆவணம்',
+        vldcMeetings: '🤝 VLDCC கூட்டம்',
         customAiForms: '🤖 AI தனிப்பயன் படிவம்'
       };
       const RECYCLE_SKIP_KEYS = new Set(['recycleBin', 'auditLog', 'syncLog', 'recentModules']);
@@ -52925,7 +53176,11 @@ self.addEventListener('fetch', (e) => {
         state.recycleBin = bin.filter(entry => {
           if (!entry || !entry.expiresAt) return true;
           const exp = new Date(entry.expiresAt).getTime();
-          return isNaN(exp) || exp > now;
+          const keep = isNaN(exp) || exp > now;
+          if (!keep && typeof phiMarkPermanentlyDeleted === 'function') {
+            phiMarkPermanentlyDeleted(entry.data || entry.binId, entry.binId);
+          }
+          return keep;
         });
         return before - state.recycleBin.length;
       }
@@ -53058,7 +53313,14 @@ self.addEventListener('fetch', (e) => {
               const recId = _rbGetItemId(entry.data);
               const exists = recId && state[col].some(x => _rbGetItemId(x) === recId);
               if (!exists) {
-                state[col].unshift(_rbDeepClone(entry.data));
+                const restoredObj = _rbDeepClone(entry.data);
+                restoredObj._updatedAt = Date.now();
+                if (state._deletedIds && typeof state._deletedIds === 'object') {
+                  if (recId) delete state._deletedIds[recId];
+                  if (entry.binId) delete state._deletedIds[entry.binId];
+                  try { if (typeof _phiRecordKey === 'function') delete state._deletedIds[_phiRecordKey(restoredObj)]; } catch (_) {}
+                }
+                state[col].unshift(restoredObj);
               }
               restored++;
             } else {
@@ -53086,15 +53348,39 @@ self.addEventListener('fetch', (e) => {
       window.phiRecyclePermanentDelete = function(binIds) {
         if (!Array.isArray(binIds) || !binIds.length) return;
         const idSet = new Set(binIds);
+        const curBin = _rbEnsureBinState();
+        const toPurge = curBin.filter(e => idSet.has(e.binId));
         _phiRecycleBypass = true;
         try {
-          state.recycleBin = _rbEnsureBinState().filter(e => !idSet.has(e.binId));
+          toPurge.forEach(entry => {
+            if (typeof phiMarkPermanentlyDeleted === 'function') {
+              phiMarkPermanentlyDeleted(entry.data || entry.binId, entry.binId);
+            }
+            // Also ensure it is absent from its source collection
+            if (entry.collection && Array.isArray(state[entry.collection]) && entry.data) {
+              const delId = _rbGetItemId(entry.data);
+              if (delId) {
+                state[entry.collection] = state[entry.collection].filter(x => _rbGetItemId(x) !== delId);
+              }
+            }
+          });
+          state.recycleBin = curBin.filter(e => !idSet.has(e.binId));
+          window.phiRecycleSyncBaseline();
           window.phiRecycleSyncBadges();
           saveState(true);
         } finally {
           _phiRecycleBypass = false;
         }
         renderRecycleModalList();
+        try { render(); } catch (_) {}
+        // Automatically sync permanent deletion to Google Drive so it NEVER comes back!
+        const dCfg = (typeof getSyncCfg === 'function') ? getSyncCfg() : null;
+        if (dCfg && dCfg.url && typeof pushBackupToDrive === 'function') {
+          if (typeof showToast === 'function') showToast(`🗑️ ${toPurge.length} பதிவு நிரந்தரமாக நீக்கப்பட்டது — Google Drive-இலும் அழிக்கப்படுகிறது...`);
+          setTimeout(() => { try { pushBackupToDrive(false, false); } catch (_) {} }, 350);
+        } else {
+          if (typeof showToast === 'function') showToast(`🗑️ ${toPurge.length} பதிவு நிரந்தரமாக நீக்கப்பட்டது!`);
+        }
       };
 
       function _rbFormatRelTime(iso) {
