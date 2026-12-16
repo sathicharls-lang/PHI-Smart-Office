@@ -4825,16 +4825,16 @@ function doGet(e) {
             applyParsedState(merged);
             _phiSaveDirty = true;
             flushStateToStorage(true);
-            if (typeof render === 'function') render();
+            if (typeof safeBackgroundRender === 'function') safeBackgroundRender(); else if (typeof render === 'function') render();
             if (typeof updateSyncStatusUi === 'function') updateSyncStatusUi();
           } else if (idbUserCnt > curUserCnt || idbCnt > curCnt || idbVaccCnt > curVaccCnt) {
             const merged = curUserCnt > 0 ? smartMergeStates(state, parsed) : parsed;
             applyParsedState(merged);
-            if (typeof render === 'function') render();
+            if (typeof safeBackgroundRender === 'function') safeBackgroundRender(); else if (typeof render === 'function') render();
             if (typeof updateSyncStatusUi === 'function') updateSyncStatusUi();
           } else if (flagInIdb && idbTs > curTs) {
             applyParsedState(parsed);
-            if (typeof render === 'function') render();
+            if (typeof safeBackgroundRender === 'function') safeBackgroundRender(); else if (typeof render === 'function') render();
             if (typeof updateSyncStatusUi === 'function') updateSyncStatusUi();
           }
         } catch (e) {
@@ -6467,6 +6467,28 @@ function doGet(e) {
     let _phiPushInFlight = false;
     let _phiPushQueued = false;
 
+    window._phiDeferredBgRender = false;
+    function isPhiEditingModalOpen() {
+      try {
+        const ids = ['denLegalModal', 'printLegalArea', 'denNoticeModal', 'denDetailModal', 'denMasterModal'];
+        for (const id of ids) {
+          const el = document.getElementById(id);
+          if (el && !el.classList.contains('hidden')) return true;
+        }
+        const act = document.activeElement;
+        if (act && act.isContentEditable) return true;
+      } catch (_) {}
+      return false;
+    }
+    function safeBackgroundRender() {
+      if (isPhiEditingModalOpen()) {
+        window._phiDeferredBgRender = true;
+        return;
+      }
+      window._phiDeferredBgRender = false;
+      if (typeof render === 'function') render();
+    }
+
     async function pushBackupToDrive(silent, skipPullFirst = false) {
       const cfg = getSyncCfg();
       if (!cfg.url) { if (!silent) showToast('முதலில் Google Apps Script URL-ஐ உள்ளிட்டுச் சேமிக்கவும்.'); return false; }
@@ -6504,7 +6526,7 @@ function doGet(e) {
               merged = null;
               _phiSaveDirty = true;
               await flushStateToStorage(true);
-              render();
+              safeBackgroundRender();
             } else {
               remote = null;
             }
@@ -6641,7 +6663,7 @@ function doGet(e) {
           cfg.lastPushedToken = syncToken;
           cfg.lastPulledToken = syncToken;
           setSyncCfg(cfg);
-          render();
+          safeBackgroundRender();
           const disCnt = Array.isArray(state.diseases) ? state.diseases.length : 0;
           updateEpicollectSyncBadge('ok', `🟢 அனைத்துப் பதிவுகளும் Google Drive-இல் உறுதியாகச் சேமிக்கப்பட்டன (Verified · ${cfg.lastSync} · நோய்கள்: ${disCnt})`, sizeStr);
           if (!silent) showToast(`✅ Google Drive Backup உறுதியானது! (நோய்கள்: ${disCnt} · மொத்தம்: ${state._syncRecordCount} · ${sizeStr})`);
@@ -6855,7 +6877,7 @@ function doGet(e) {
         const hhCnt = Array.isArray(state.households) ? state.households.length : 0;
         const vacCnt = Array.isArray(state.schoolVaccRecords) ? state.schoolVaccRecords.length : 0;
         if (hasRealChange) {
-          render();
+          safeBackgroundRender();
           updateEpicollectSyncBadge('ok', `🟢 Drive Sync வெற்றி! (நோய்: ${disCnt} · நுளம்பு: ${denCnt} · ஆய்வு: ${hhCnt} · தடுப்பூசி: ${vacCnt})`);
           const devName = parsed._syncDevice ? ` (${parsed._syncDevice})` : '';
           showToast(added > 0
@@ -15332,9 +15354,13 @@ function doGet(e) {
           if (persist) saveState();
           return syncedCount;
         };
+        let _denWitSaveTimer = null;
         document.getElementById('denLegalWitnessesInp')?.addEventListener('input', () => {
-          syncDenWitnessesByDate(document.getElementById('denLegalWitnessesInp').value, true);
+          const v = document.getElementById('denLegalWitnessesInp').value;
+          syncDenWitnessesByDate(v, false);
           renderDenLegalModalBody();
+          clearTimeout(_denWitSaveTimer);
+          _denWitSaveTimer = setTimeout(() => { syncDenWitnessesByDate(v, true); }, 650);
         });
         document.getElementById('denLegalAddWitBtn')?.addEventListener('click', () => {
           const addInp = document.getElementById('denLegalAddWitInp');
@@ -15461,9 +15487,19 @@ function doGet(e) {
         document.getElementById('denLegalJumpPhotos')?.addEventListener('click', () => jumpDenLegalSec('denLegalSecPhotos'));
 
         document.getElementById('denCloseLegalModal').addEventListener('click', () => {
+          if (_denWitSaveTimer) {
+            clearTimeout(_denWitSaveTimer);
+            _denWitSaveTimer = null;
+            const witInp = document.getElementById('denLegalWitnessesInp');
+            if (witInp) syncDenWitnessesByDate(witInp.value, true);
+          }
           setDenLegalDirectEdit(false);
           document.body.style.overflow = '';
           document.getElementById('denLegalModal').classList.add('hidden');
+          if (window._phiDeferredBgRender) {
+            window._phiDeferredBgRender = false;
+            render();
+          }
         });
         document.getElementById('denLegalPrintBtn').addEventListener('click', () => {
           const area = document.getElementById('printMosquitoLegalArea');
@@ -20132,7 +20168,12 @@ function doGet(e) {
           }
           return cnt;
         };
-        document.getElementById('foodLegalWitnessesInp')?.addEventListener('input', () => syncFoodLegalWitnesses(true));
+        let _foodWitSaveTimer = null;
+        document.getElementById('foodLegalWitnessesInp')?.addEventListener('input', () => {
+          syncFoodLegalWitnesses(false);
+          clearTimeout(_foodWitSaveTimer);
+          _foodWitSaveTimer = setTimeout(() => syncFoodLegalWitnesses(true), 650);
+        });
         document.getElementById('foodLegalSaveWitBtn')?.addEventListener('click', () => {
           const cnt = syncFoodLegalWitnesses(true);
           const dtKey = String(printLegalData?.offenceDate || '').trim();
@@ -50071,7 +50112,7 @@ function doPost(e) {
     // =========================================================================
     // PHI SMART OFFICE — AUTOMATIC BOOKMARK / HOME SCREEN LIVE UPDATE ENGINE
     // =========================================================================
-    const PHI_APP_BUILD = '2026.12.16.125';
+    const PHI_APP_BUILD = '2026.12.16.126';
 
     async function clearStaleWebCaches() {
       try {
