@@ -13975,6 +13975,7 @@ function doGet(e) {
                     <button type="button" data-den-detail="${escapeHtml(d.id)}" class="text-[11px] font-bold bg-indigo-600 hover:bg-indigo-700 text-white px-2.5 py-1 rounded-lg cursor-pointer">👁️ முழு விபரம்</button>
                     <button type="button" data-edit-dengue="${escapeHtml(d.id)}" class="text-[11px] font-bold bg-amber-500 hover:bg-amber-600 text-slate-950 px-2.5 py-1 rounded-lg cursor-pointer">✏️ திருத்து</button>
                     <button type="button" data-den-notice-view="${escapeHtml(d.id)}" class="text-[11px] font-bold bg-rose-700 hover:bg-rose-800 text-white px-2.5 py-1 rounded-lg cursor-pointer">🔴 சிறப்பு அறிவித்தல்</button>
+                    ${phiRenderCallBtn(d.phone)}
                     <button type="button" data-den-wa="${escapeHtml(d.id)}" class="text-[11px] font-bold bg-emerald-600 hover:bg-emerald-700 text-white px-2.5 py-1 rounded-lg cursor-pointer">💬 WhatsApp</button>
                     ${renderEpiSyncBadge(d)}
                   <button type="button" data-den-sms="${escapeHtml(d.id)}" class="text-[11px] font-bold bg-sky-600 hover:bg-sky-700 text-white px-2.5 py-1 rounded-lg cursor-pointer">✉️ SMS</button>
@@ -14014,6 +14015,7 @@ function doGet(e) {
                   <div class="border-t border-slate-100 pt-2 flex flex-wrap gap-1.5">
                     <button type="button" data-den-notice-view="${escapeHtml(d.id)}" class="text-[11px] font-bold bg-rose-700 hover:bg-rose-800 text-white px-2.5 py-1 rounded-lg cursor-pointer">🔴 சிறப்பு அறிவித்தல் (Text/Print)</button>
                     <button type="button" data-den-red-img="${escapeHtml(d.id)}" class="text-[11px] font-bold bg-red-900 hover:bg-red-950 text-amber-200 border border-amber-300/40 px-2.5 py-1 rounded-lg cursor-pointer">🖼️ சிவப்பு அறிவித்தல் Image</button>
+                    ${phiRenderCallBtn(d.phone)}
                     <button type="button" data-den-wa="${escapeHtml(d.id)}" class="text-[11px] font-bold bg-emerald-600 hover:bg-emerald-700 text-white px-2.5 py-1 rounded-lg cursor-pointer">💬 WhatsApp</button>
                     <button type="button" data-den-sms="${escapeHtml(d.id)}" class="text-[11px] font-bold bg-sky-600 hover:bg-sky-700 text-white px-2.5 py-1 rounded-lg cursor-pointer">✉️ SMS</button>
                     <button type="button" data-den-extend="${escapeHtml(d.id)}" class="text-[11px] font-bold bg-amber-600 hover:bg-amber-700 text-white px-2.5 py-1 rounded-lg cursor-pointer">⏱️ +14 நாட்கள் நீட்டிப்பு</button>
@@ -14304,7 +14306,7 @@ function doGet(e) {
                 <div class="bg-white border-b border-slate-200 px-3 py-1.5 flex flex-wrap items-center justify-between gap-2 text-[11px] shrink-0">
                   <div class="flex flex-wrap items-center gap-1">
                     <button type="button" id="denLegalJumpPlaint" class="px-2.5 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-800 font-bold cursor-pointer">1️⃣ முறைப்பாட்டுப் பத்திரம்</button>
-                    <button type="button" id="denLegalJumpCharge" class="px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800 font-bold cursor-pointer">2️⃣ குற்றப்பத்திரம்</button>
+                    <button type="button" id="denLegalJumpCharge" class="px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800 font-bold cursor-pointer">2️⃣ குற்றப்பத்திரம் (×2)</button>
                     <button type="button" id="denLegalJumpPhotos" class="px-2.5 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 font-bold cursor-pointer">3️⃣ விளக்கப்படங்கள்</button>
                   </div>
                   <div class="flex items-center gap-2">
@@ -14514,6 +14516,7 @@ function doGet(e) {
             </div>
           ` : ''}
           <div class="pt-2 flex flex-wrap justify-end gap-2 border-t border-slate-200">
+            ${phiRenderCallBtn(d.phone, 'px-3.5 py-1.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold cursor-pointer inline-flex items-center no-underline')}
             <button type="button" id="denDetailLegalBtn" class="px-3.5 py-1.5 rounded-xl bg-purple-700 hover:bg-purple-800 text-white text-xs font-bold cursor-pointer">⚖️ சட்ட நடவடிக்கைக்கு அனுப்பு</button>
             <button type="button" id="denDetailEditBtn" class="px-3.5 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 text-xs font-bold cursor-pointer">✏️ இந்தப் பதிவைத் திருத்து</button>
           </div>
@@ -15097,8 +15100,38 @@ function doGet(e) {
                 <p class="font-bold">${escapeHtml(doc.court)}</p>
               </div>
             </div>
+
+            <div id="denLegalSecCharge2" class="phi-pdf-section border-t-2 border-dashed border-slate-300 pt-6 space-y-4" style="page-break-before: always; break-before: page;">
+              <div class="text-center font-bold">
+                ${SL_STATE_EMBLEM_SVG}
+                <p>இலங்கை சனநாயக சோசலிச குடியரசு</p>
+                <p class="text-sm">${escapeHtml(doc.court)}</p>
+                <p class="mt-1">குற்றப்பத்திரம்</p>
+              </div>
+              <div class="flex justify-between font-semibold">
+                <span>திகதி : ${escapeHtml(doc.plaintDate)}</span>
+                <span>வழக்கு எண் : ${escapeHtml(doc.caseNo)}</span>
+              </div>
+              <div>
+                <p class="font-bold">${escapeHtml(accusedDisplayName)}</p>
+                ${d.nic ? `<p>NIC - ${escapeHtml(d.nic)}</p>` : ''}
+                <p>${escapeHtml(doc.addrLine)}</p>
+              </div>
+              ${chargeSheetBodyHtml}
+              <div class="pt-8">
+                <p>........................................</p>
+                <p class="font-bold">நீதவான்</p>
+                <p class="font-bold">${escapeHtml(doc.court)}</p>
+              </div>
+            </div>
             ${photosHtml}
           `;
+          // Keep Charge Sheet Copy 2 automatically synced when user edits Copy 1 in live Edit Mode
+          const _c1 = document.getElementById('denLegalSecCharge');
+          const _c2 = document.getElementById('denLegalSecCharge2');
+          if (_c1 && _c2) {
+            _c1.addEventListener('input', () => { _c2.innerHTML = _c1.innerHTML; });
+          }
         };
 
         container.querySelectorAll('[data-den-legal-plaint]').forEach(b => b.addEventListener('click', () => {
@@ -18955,6 +18988,42 @@ function doGet(e) {
                   </div>
 
                   <!-- 2. குற்றப்பத்திரம் -->
+                  <div class="phi-pdf-section space-y-3 border-b-2 border-dashed border-slate-300 pb-6" style="page-break-before: always; break-before: page;">
+                    <div class="text-center font-bold">
+                      ${SL_STATE_EMBLEM_SVG}
+                      <div class="phi-legal-subtitle">இலங்கை சனநாயக சோசலிச குடியரசு</div>
+                      <div class="phi-legal-subtitle">${escapeHtml(printLegalData.court || 'நீதவான் நீதிமன்றம், மல்லாகம்')}</div>
+                      <div class="phi-legal-title mt-0.5">குற்றப்பத்திரம்</div>
+                    </div>
+                    <div class="flex justify-between font-semibold">
+                      <span>திகதி :- ${escapeHtml(todayTa)}</span>
+                      <span>வழக்கு இல :- ${printLegalData.caseNo ? escapeHtml(printLegalData.caseNo) : '..............................'}</span>
+                    </div>
+                    <div>
+                      <div class="font-bold">${escapeHtml(formatHonorificName(printLegalData.accused || printLegalData.shop, 'auto'))}</div>
+                      ${printLegalData.nic ? `<div>NIC - ${escapeHtml(printLegalData.nic)}</div>` : ''}
+                      <div>${escapeHtml(printLegalData.place || '')}</div>
+                    </div>
+                    <ol class="list-decimal pl-5 space-y-2 text-justify">
+                      ${offenceItems.map(o => {
+                        const itemActInfo = SRI_LANKA_ACTS[o.act] || defaultActInfo;
+                        const parsedOff = splitLegalOffence(o.raw);
+                        const ref = parsedOff.ref;
+                        const desc = (o.customDesc && o.customDesc.trim()) || parsedOff.desc;
+                        const penStr = getPenalStr(itemActInfo, o.raw);
+                        const refPhrase = ref ? `${escapeHtml(ref)} இனை` : 'உரிய பிரிவினை';
+                        const cleanPlace = String(printLegalData.place || printLegalData.shop || '').trim().replace(/[,.;]+$/, '');
+                        const clauseStem = formatLegalClauseStem(desc);
+                        const cleanPen = String(penStr || '').replace(/குற்றம்$/, 'குற்றமொன்றைப்');
+                        return `<li><strong>${escapeHtml(dt)}</strong> ஆம் திகதியோ அல்லது அதற்கு முன்னரோ பின்னரோ இந்நீதிமன்ற நியாயாதிக்கத்திற்குட்பட்ட <strong>${escapeHtml(cleanPlace)}</strong> எனுமிடத்தில் ${escapeHtml(clauseStem)} ${escapeHtml(itemActInfo.lawRefTa)} ${refPhrase} மீறியமையால் ${escapeHtml(cleanPen)} புரிந்துள்ளீர் என இத்தால் குற்றம் சாட்டப்பட்டுள்ளீர்.</li>`;
+                      }).join('')}
+                    </ol>
+                    <div class="pt-5 font-semibold">
+                      …………………………………<br/>நீதவான்,<br/>${escapeHtml(printLegalData.court || 'நீதவான் நீதிமன்றம், மல்லாகம்')}
+                    </div>
+                  </div>
+
+                  <!-- 2B. குற்றப்பத்திரம் (பிரதி 2) -->
                   <div class="phi-pdf-section space-y-3 border-b-2 border-dashed border-slate-300 pb-6" style="page-break-before: always; break-before: page;">
                     <div class="text-center font-bold">
                       ${SL_STATE_EMBLEM_SVG}
@@ -46863,6 +46932,22 @@ STRICT RULES:
       return '';
     }
 
+    function phiFormatTelHref(raw) {
+      const sl = normalizeSlPhone(raw);
+      if (sl) return sl;
+      const clean = String(raw || '').replace(/[^0-9+]/g, '');
+      return clean.length >= 7 ? clean : '';
+    }
+
+    function phiRenderCallBtn(phone, extraCls = '') {
+      const tel = phiFormatTelHref(phone);
+      const cls = extraCls || 'text-[11px] font-bold bg-teal-600 hover:bg-teal-700 text-white px-2.5 py-1 rounded-lg cursor-pointer inline-flex items-center no-underline';
+      if (tel) {
+        return `<a href="tel:${escapeHtml(tel)}" title="Call ${escapeHtml(tel)}" class="${cls}">📞 Call</a>`;
+      }
+      return `<button type="button" onclick="showToast('⚠️ இந்தப் பதிவில் தொலைபேசி இலக்கம் பதிவாகவில்லை.')" class="text-[11px] font-bold bg-slate-300 text-slate-600 px-2.5 py-1 rounded-lg cursor-pointer inline-flex items-center">📞 Call</button>`;
+    }
+
     function matchBizCategoryFilter(bizTypeRaw, catFilter) {
       if (!catFilter || catFilter === 'ALL') return true;
       const bt = String(bizTypeRaw || '').trim();
@@ -49611,7 +49696,7 @@ function doPost(e) {
     // =========================================================================
     // PHI SMART OFFICE — AUTOMATIC BOOKMARK / HOME SCREEN LIVE UPDATE ENGINE
     // =========================================================================
-    const PHI_APP_BUILD = '2026.12.16.116';
+    const PHI_APP_BUILD = '2026.12.16.118';
 
     async function clearStaleWebCaches() {
       try {
