@@ -14255,8 +14255,8 @@ function doGet(e) {
           </div>
         </div>
 
-        <div id="denLegalModal" class="hidden fixed inset-0 z-50 bg-slate-950/85 flex items-center justify-center p-1 sm:p-2.5">
-          <div class="bg-white rounded-2xl w-[98vw] max-w-[1680px] h-[96vh] flex flex-col overflow-hidden shadow-2xl border border-slate-300">
+        <div id="denLegalModal" class="hidden fixed inset-0 z-[99990] bg-white flex flex-col">
+          <div class="bg-white w-screen h-[100dvh] flex flex-col overflow-hidden">
             <!-- Top Studio Header -->
             <div class="bg-slate-900 text-white px-3 sm:px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 shrink-0">
               <div class="flex items-center gap-2 min-w-0">
@@ -14304,6 +14304,19 @@ function doGet(e) {
                       </div>
                     </div>
                   </div>
+                </div>
+
+                <div class="bg-indigo-50/70 rounded-xl border border-indigo-200 p-2.5 text-xs space-y-2 shadow-sm">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="font-extrabold text-indigo-950 text-[11px]">👥 சாட்சிகள் &amp; சமர்ப்பிப்புகள்</span>
+                    <button type="button" id="denLegalResetWitBtn" class="px-2 py-0.5 rounded-md bg-white hover:bg-indigo-100 border border-indigo-300 text-indigo-900 text-[10px] font-bold cursor-pointer" title="இயல்புநிலை சாட்சிகளை மீட்டமை">↺ இயல்பு</button>
+                  </div>
+                  <div class="flex gap-1">
+                    <input id="denLegalAddWitInp" type="text" placeholder="புதிய சாட்சி / சமர்ப்பிப்பு பெயர்..." class="flex-1 min-w-0 rounded-lg border border-indigo-300 bg-white px-2 py-1 text-[11px]" />
+                    <button type="button" id="denLegalAddWitBtn" class="px-2.5 py-1 rounded-lg bg-indigo-700 hover:bg-indigo-800 text-white text-[11px] font-bold cursor-pointer shrink-0">+ சேர்</button>
+                  </div>
+                  <textarea id="denLegalWitnessesInp" rows="4" placeholder="ஒவ்வொரு வரியிலும் ஒரு சாட்சி அல்லது சமர்ப்பிப்பை உள்ளிடவும்..." class="w-full rounded-lg border border-indigo-300 bg-white p-2 text-[11px] leading-relaxed"></textarea>
+                  <p class="text-[10px] text-indigo-800">ஒவ்வொரு வரியும் நேரடியாக முறைப்பாட்டுப் பத்திரத்தில் இணைக்கப்படும் (💾 பிரிவுகள் சேமி அழுத்தினால் சேமிக்கப்படும்).</p>
                 </div>
 
                 <div id="denQ9570ConfigPanel" class="bg-amber-50/80 rounded-xl border border-amber-200 p-2.5 text-xs space-y-2.5 shadow-sm">
@@ -15148,9 +15161,17 @@ function doGet(e) {
               </div>
               <div class="space-y-0.5">
                 <p class="font-bold">சாட்சிகள் &amp; சமர்ப்பிப்புகள் :</p>
-                <p>1. ${escapeHtml(doc.phiName)}, பொதுச் சுகாதாரப் பரிசோதகர், அச்சுவேலி II</p>
-                <p>2. ${escapeHtml(doc.mohName)}</p>
-                <p>3. நுளம்பு பெருகும் இடங்கள் தொடர்பான விளக்கப்படங்கள் வழக்கோட்டுடன் இணைக்கப்பட்டுள்ளது (${(d.photos && d.photos.length) || 0} படங்கள்)</p>
+                ${(() => {
+                  const defaultWits = [
+                    `1. ${doc.phiName}, பொதுச் சுகாதாரப் பரிசோதகர், அச்சுவேலி II`,
+                    `2. ${doc.mohName}`,
+                    `3. நுளம்பு பெருகும் இடங்கள் தொடர்பான விளக்கப்படங்கள் வழக்கோட்டுடன் இணைக்கப்பட்டுள்ளது (${(d.photos && d.photos.length) || 0} படங்கள்)`
+                  ];
+                  const witEl = document.getElementById('denLegalWitnessesInp');
+                  const rawWit = witEl ? witEl.value.trim() : (d.customWitnesses || '').trim();
+                  const lines = rawWit ? rawWit.split(/\r?\n/).map(s => s.trim()).filter(Boolean) : defaultWits;
+                  return lines.map(ln => `<p>${escapeHtml(ln)}</p>`).join('');
+                })()}
               </div>
             </div>
 
@@ -15222,7 +15243,20 @@ function doGet(e) {
           if (modeSel) modeSel.value = activeLegalCase.quarantineChargeMode || 'multiple';
           const sitesInp = document.getElementById('denQ9570SitesInp');
           if (sitesInp) sitesInp.value = activeLegalCase.quarantineCustomSites || (joinSitesSafe(activeLegalCase.sites, ', ', ''));
+          const witInp = document.getElementById('denLegalWitnessesInp');
+          if (witInp) {
+            const phiNm = (document.getElementById('denLegalPhiInp')?.value || 'ச. சாள்ஸ்').trim();
+            const mohNm = 'சுகாதார வைத்திய அதிகாரி, கோப்பாய்';
+            const phCnt = (activeLegalCase.photos && activeLegalCase.photos.length) || 0;
+            const defWitText = [
+              `1. ${phiNm}, பொதுச் சுகாதாரப் பரிசோதகர், அச்சுவேலி II`,
+              `2. ${mohNm}`,
+              `3. நுளம்பு பெருகும் இடங்கள் தொடர்பான விளக்கப்படங்கள் வழக்கோட்டுடன் இணைக்கப்பட்டுள்ளது (${phCnt} படங்கள்)`
+            ].join('\n');
+            witInp.value = (activeLegalCase.customWitnesses && activeLegalCase.customWitnesses.trim()) ? activeLegalCase.customWitnesses : defWitText;
+          }
           renderDenLegalModalBody();
+          document.body.style.overflow = 'hidden';
           document.getElementById('denLegalModal').classList.remove('hidden');
         }));
 
@@ -15255,13 +15289,53 @@ function doGet(e) {
         });
         document.getElementById('denQ9570ChargeModeSel')?.addEventListener('change', renderDenLegalModalBody);
         document.getElementById('denQ9570SitesInp')?.addEventListener('input', renderDenLegalModalBody);
+        document.getElementById('denLegalWitnessesInp')?.addEventListener('input', () => {
+          if (activeLegalCase) activeLegalCase.customWitnesses = document.getElementById('denLegalWitnessesInp').value;
+          renderDenLegalModalBody();
+        });
+        document.getElementById('denLegalAddWitBtn')?.addEventListener('click', () => {
+          const addInp = document.getElementById('denLegalAddWitInp');
+          const witInp = document.getElementById('denLegalWitnessesInp');
+          const val = (addInp?.value || '').trim();
+          if (!val || !witInp) return;
+          const existing = witInp.value.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+          const nextNum = existing.length + 1;
+          const formatted = /^\d+[.)\s]/.test(val) ? val : `${nextNum}. ${val}`;
+          existing.push(formatted);
+          witInp.value = existing.join('\n');
+          addInp.value = '';
+          if (activeLegalCase) { activeLegalCase.customWitnesses = witInp.value; saveState(); }
+          renderDenLegalModalBody();
+          showToast('👥 புதிய சாட்சி / சமர்ப்பிப்பு இணைக்கப்பட்டு சேமிக்கப்பட்டது!');
+        });
+        document.getElementById('denLegalAddWitInp')?.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') { e.preventDefault(); document.getElementById('denLegalAddWitBtn')?.click(); }
+        });
+        document.getElementById('denLegalResetWitBtn')?.addEventListener('click', () => {
+          if (!activeLegalCase) return;
+          const witInp = document.getElementById('denLegalWitnessesInp');
+          const phiNm = (document.getElementById('denLegalPhiInp')?.value || 'ச. சாள்ஸ்').trim();
+          const phCnt = (activeLegalCase.photos && activeLegalCase.photos.length) || 0;
+          const defWitText = [
+            `1. ${phiNm}, பொதுச் சுகாதாரப் பரிசோதகர், அச்சுவேலி II`,
+            `2. சுகாதார வைத்திய அதிகாரி, கோப்பாய்`,
+            `3. நுளம்பு பெருகும் இடங்கள் தொடர்பான விளக்கப்படங்கள் வழக்கோட்டுடன் இணைக்கப்பட்டுள்ளது (${phCnt} படங்கள்)`
+          ].join('\n');
+          if (witInp) witInp.value = defWitText;
+          delete activeLegalCase.customWitnesses;
+          saveState();
+          renderDenLegalModalBody();
+          showToast('↺ இயல்புநிலை சாட்சிகள் மீட்டமைக்கப்பட்டன!');
+        });
         document.getElementById('denLegalSaveSecsBtn')?.addEventListener('click', () => {
           if (!activeLegalCase) return;
           activeLegalCase.quarantineSections = getSelectedQ9570Codes();
           activeLegalCase.quarantineChargeMode = document.getElementById('denQ9570ChargeModeSel')?.value || 'multiple';
           activeLegalCase.quarantineCustomSites = (document.getElementById('denQ9570SitesInp')?.value || '').trim();
+          const witInp = document.getElementById('denLegalWitnessesInp');
+          if (witInp) activeLegalCase.customWitnesses = witInp.value.trim();
           saveState();
-          showToast('வர்த்தமானி 9570 பிரிவுகள் பதிவில் சேமிக்கப்பட்டன!');
+          showToast('பிரிவுகள் & சாட்சிகள் பதிவில் சேமிக்கப்பட்டன!');
         });
 
         document.getElementById('denLegalActSel').addEventListener('change', renderDenLegalModalBody);
@@ -15331,6 +15405,7 @@ function doGet(e) {
 
         document.getElementById('denCloseLegalModal').addEventListener('click', () => {
           setDenLegalDirectEdit(false);
+          document.body.style.overflow = '';
           document.getElementById('denLegalModal').classList.add('hidden');
         });
         document.getElementById('denLegalPrintBtn').addEventListener('click', () => {
@@ -18987,21 +19062,44 @@ function doGet(e) {
             const dt = printLegalData.offenceDate || getLocalTodayIso();
             const todayTa = getLocalTodayIso();
             return `
-              <div id="printLegalArea" class="bg-white p-6 rounded-2xl border-2 border-slate-800 shadow-lg space-y-6 text-xs sm:text-sm text-slate-900 leading-relaxed">
-                <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-300 pb-3">
-                  <div>
-                    <h3 class="font-bold text-base">இலங்கை சனநாயக சோசலிச குடியரசு</h3>
-                    <p class="text-xs font-bold text-slate-700">${escapeHtml(printLegalData.court || 'நீதவான் நீதிமன்றம், மல்லாகம்')}${uniqueActs.length > 1 ? ` • ${uniqueActs.length} சட்டங்கள் / ${offenceItems.length} குற்றச்சாட்டுகள்` : ''}</p>
+              <div id="printLegalArea" class="fixed inset-0 z-[99990] bg-slate-100 flex flex-col w-screen h-[100dvh] overflow-hidden text-xs sm:text-sm text-slate-900 leading-relaxed">
+                <!-- Full-Screen Studio Top Bar -->
+                <div class="bg-slate-900 text-white px-3 sm:px-5 py-2.5 flex flex-wrap items-center justify-between gap-2 shrink-0 shadow-md">
+                  <div class="flex items-center gap-2 min-w-0">
+                    <button type="button" id="foodLegalToggleSidebarBtn" class="px-2.5 py-1 rounded-lg bg-slate-700 hover:bg-slate-600 text-white text-xs font-bold cursor-pointer shrink-0">◀ சாட்சிகள் மறை</button>
+                    <div class="min-w-0">
+                      <h3 class="font-bold text-xs sm:text-sm truncate">⚖️ உணவுச் சட்டம் — முறைப்பாட்டுப் பத்திரம் &amp; குற்றப்பத்திரம் (×2) (A4)</h3>
+                      <p class="text-[11px] text-slate-300 truncate">${escapeHtml(printLegalData.court || 'நீதவான் நீதிமன்றம், மல்லாகம்')}${uniqueActs.length > 1 ? ` • ${uniqueActs.length} சட்டங்கள் / ${offenceItems.length} குற்றச்சாட்டுகள்` : ''}</p>
+                    </div>
                   </div>
                   <div class="flex flex-wrap gap-1.5">
-                    <button type="button" id="legalPdfBtn" class="px-3 py-1.5 bg-teal-700 text-white rounded-lg text-xs font-semibold cursor-pointer">📥 PDF பதிவிறக்கு</button>
-                    <button type="button" id="doLegalPrintBtn" class="px-3 py-1.5 bg-slate-800 text-white rounded-lg text-xs font-semibold cursor-pointer">🖨️ Print A4</button>
-                    <button type="button" id="legalWordBtn" class="px-3 py-1.5 bg-indigo-700 text-white rounded-lg text-xs font-semibold cursor-pointer">📝 Word (.doc)</button>
-                    <button type="button" id="copyLegalBtn" class="px-3 py-1.5 bg-slate-100 text-slate-800 border border-slate-300 rounded-lg text-xs font-semibold cursor-pointer">📋 Copy</button>
+                    <button type="button" id="legalPdfBtn" class="px-2.5 py-1 bg-teal-600 hover:bg-teal-700 text-white rounded-lg text-xs font-bold cursor-pointer">📥 PDF</button>
+                    <button type="button" id="doLegalPrintBtn" class="px-2.5 py-1 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs font-bold cursor-pointer">🖨️ Print A4</button>
+                    <button type="button" id="legalWordBtn" class="px-2.5 py-1 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-xs font-bold cursor-pointer">📝 Word</button>
+                    <button type="button" id="copyLegalBtn" class="px-2.5 py-1 bg-slate-700 hover:bg-slate-600 text-white rounded-lg text-xs font-bold cursor-pointer">📋 Copy</button>
+                    <button type="button" id="closeFoodLegalFullBtn" class="px-2.5 py-1 bg-rose-700 hover:bg-rose-800 text-white rounded-lg text-xs font-bold cursor-pointer">✕ மூடு</button>
                   </div>
                 </div>
 
-                <div id="printLegalBody" class="space-y-6 not-italic" style="font-style:normal;">
+                <!-- Full-Screen Split Workspace: Left Witnesses Editor | Right Scrollable A4 Preview -->
+                <div class="flex-1 min-h-0 flex flex-col lg:flex-row overflow-hidden">
+                  <aside id="foodLegalSettingsPane" class="w-full lg:w-[340px] xl:w-[380px] shrink-0 bg-slate-50 border-b lg:border-b-0 lg:border-r border-slate-200 overflow-y-auto p-3 space-y-3 max-h-[36vh] lg:max-h-none">
+                    <div class="bg-indigo-50/80 rounded-xl border border-indigo-200 p-3 space-y-2 text-xs shadow-sm">
+                      <div class="flex items-center justify-between gap-2">
+                        <span class="font-extrabold text-indigo-950">👥 சாட்சிகள் &amp; சமர்ப்பிப்புகள்</span>
+                        <button type="button" id="foodLegalSaveWitBtn" class="px-2.5 py-0.5 rounded-md bg-amber-500 hover:bg-amber-600 text-slate-950 text-[11px] font-bold cursor-pointer">💾 சேமி</button>
+                      </div>
+                      <div class="flex gap-1">
+                        <input id="foodLegalAddWitInp" type="text" placeholder="புதிய சாட்சி / சமர்ப்பிப்பு பெயர்..." class="flex-1 min-w-0 rounded-lg border border-indigo-300 bg-white px-2 py-1 text-xs" />
+                        <button type="button" id="foodLegalAddWitBtn" class="px-2.5 py-1 rounded-lg bg-indigo-700 hover:bg-indigo-800 text-white text-xs font-bold cursor-pointer shrink-0">+ சேர்</button>
+                      </div>
+                      <textarea id="foodLegalWitnessesInp" rows="6" placeholder="ஒவ்வொரு வரியிலும் ஒரு சாட்சி அல்லது சமர்ப்பிப்பை உள்ளிடவும்..." class="w-full rounded-lg border border-indigo-300 bg-white p-2 text-xs leading-relaxed">${escapeHtml(printLegalData.witnesses || '1. பொது சுகாதாரப் பரிசோதகர்')}</textarea>
+                      <p class="text-[10.5px] text-indigo-800">இங்கே உள்ளிடும் பெயர்கள் உடனடியாக முறைப்பாட்டுப் பத்திரம், PDF, Print மற்றும் Word ஆவணங்களில் சேரும்.</p>
+                    </div>
+                  </aside>
+
+                  <div class="flex-1 min-w-0 overflow-y-auto p-3 sm:p-6 bg-slate-200/70">
+                    <div id="printLegalBody" class="max-w-[900px] mx-auto bg-white p-5 sm:p-9 rounded-xl shadow-lg border border-slate-300 space-y-6 not-italic" style="font-style:normal;">
                   <!-- 1. முறைப்பாட்டுப் பத்திரம் -->
                   <div class="phi-pdf-section space-y-3 border-b-2 border-dashed border-slate-300 pb-6">
                     <div class="text-center font-bold">
@@ -19054,8 +19152,8 @@ function doGet(e) {
                       }).join('')}
                     </ol>
                     <div class="pt-2">
-                      <p class="font-bold">சாட்சிகள்:</p>
-                      <pre class="whitespace-pre-wrap mt-0.5">${escapeHtml(printLegalData.witnesses || '1. பொது சுகாதாரப் பரிசோதகர்')}</pre>
+                      <p class="font-bold">சாட்சிகள் &amp; சமர்ப்பிப்புகள் :</p>
+                      <pre id="foodLegalWitDisplay" class="whitespace-pre-wrap mt-0.5 font-sans">${escapeHtml(printLegalData.witnesses || '1. பொது சுகாதாரப் பரிசோதகர்')}</pre>
                     </div>
                     <div class="pt-4 text-right font-semibold">
                       <div style="display:inline-block;text-align:center;min-width:190px;">
@@ -19168,6 +19266,8 @@ function doGet(e) {
                       ${printLegalData.totalFine ? `<div><strong>மொத்த தண்டப்பணம்:</strong> ரூ. ${escapeHtml(printLegalData.totalFine)}/=</div>` : ''}
                     </div>
                   ` : ''}
+                    </div>
+                  </div>
                 </div>
               </div>
             `;
@@ -19938,6 +20038,53 @@ function doGet(e) {
         if (copyLegal) copyLegal.addEventListener('click', () => {
           const el = document.getElementById('printLegalBody');
           if (el) copyTextToClipboard(el.innerText, 'தமிழ் முறைப்பாட்டு & குற்றப்பத்திரம் நகலெடுக்கப்பட்டது!');
+        });
+        document.getElementById('closeFoodLegalFullBtn')?.addEventListener('click', () => {
+          printLegalData = null;
+          render();
+        });
+        document.getElementById('foodLegalToggleSidebarBtn')?.addEventListener('click', () => {
+          const pane = document.getElementById('foodLegalSettingsPane');
+          const btn = document.getElementById('foodLegalToggleSidebarBtn');
+          if (!pane || !btn) return;
+          const willHide = !pane.classList.contains('hidden');
+          pane.classList.toggle('hidden', willHide);
+          btn.textContent = willHide ? '👥 சாட்சிகள் காட்டு' : '◀ சாட்சிகள் மறை';
+        });
+        const syncFoodLegalWitnesses = (persist) => {
+          const witInp = document.getElementById('foodLegalWitnessesInp');
+          const witDisp = document.getElementById('foodLegalWitDisplay');
+          if (!witInp) return;
+          const val = witInp.value;
+          if (witDisp) witDisp.textContent = val.trim() || '1. பொது சுகாதாரப் பரிசோதகர்';
+          if (printLegalData) {
+            printLegalData.witnesses = val;
+            const target = (state.foodCourt || []).find(c => c.id === printLegalData.id);
+            if (target) target.witnesses = val;
+            if (persist) saveState();
+          }
+        };
+        document.getElementById('foodLegalWitnessesInp')?.addEventListener('input', () => syncFoodLegalWitnesses(false));
+        document.getElementById('foodLegalSaveWitBtn')?.addEventListener('click', () => {
+          syncFoodLegalWitnesses(true);
+          showToast('👥 சாட்சிகள் & சமர்ப்பிப்புகள் சேமிக்கப்பட்டன!');
+        });
+        document.getElementById('foodLegalAddWitBtn')?.addEventListener('click', () => {
+          const addInp = document.getElementById('foodLegalAddWitInp');
+          const witInp = document.getElementById('foodLegalWitnessesInp');
+          const val = (addInp?.value || '').trim();
+          if (!val || !witInp) return;
+          const existing = witInp.value.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+          const nextNum = existing.length + 1;
+          const formatted = /^\d+[.)\s]/.test(val) ? val : `${nextNum}. ${val}`;
+          existing.push(formatted);
+          witInp.value = existing.join('\n');
+          addInp.value = '';
+          syncFoodLegalWitnesses(true);
+          showToast('👥 புதிய சாட்சி / சமர்ப்பிப்பு இணைக்கப்பட்டு சேமிக்கப்பட்டது!');
+        });
+        document.getElementById('foodLegalAddWitInp')?.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') { e.preventDefault(); document.getElementById('foodLegalAddWitBtn')?.click(); }
         });
         container.querySelectorAll('[data-adv-fc]').forEach(b => b.addEventListener('click', () => {
           state.foodCourt = state.foodCourt.map(c => {
@@ -49850,7 +49997,7 @@ function doPost(e) {
     // =========================================================================
     // PHI SMART OFFICE — AUTOMATIC BOOKMARK / HOME SCREEN LIVE UPDATE ENGINE
     // =========================================================================
-    const PHI_APP_BUILD = '2026.12.16.122';
+    const PHI_APP_BUILD = '2026.12.16.123';
 
     async function clearStaleWebCaches() {
       try {
