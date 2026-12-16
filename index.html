@@ -1051,6 +1051,30 @@
     .grid > div:has(> label + select) > label {
       line-height: 1.25;
     }
+  
+    /* Always-visible ergonomic scrollbars for Legal & A4 Document Studio panes */
+    .phi-visible-scroll {
+      overflow-y: scroll !important;
+      scrollbar-width: auto;
+      scrollbar-color: #475569 #e2e8f0;
+      -webkit-overflow-scrolling: touch;
+    }
+    .phi-visible-scroll::-webkit-scrollbar {
+      width: 12px;
+      height: 12px;
+    }
+    .phi-visible-scroll::-webkit-scrollbar-track {
+      background: #e2e8f0;
+      border-left: 1px solid #cbd5e1;
+    }
+    .phi-visible-scroll::-webkit-scrollbar-thumb {
+      background: #64748b;
+      border-radius: 6px;
+      border: 2px solid #e2e8f0;
+    }
+    .phi-visible-scroll::-webkit-scrollbar-thumb:hover {
+      background: #334155;
+    }
   </style>
 </head>
 <body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col lg:flex-row overflow-x-clip">
@@ -14277,8 +14301,8 @@ function doGet(e) {
           </div>
         </div>
 
-        <div id="denLegalModal" class="hidden fixed inset-0 z-[99990] bg-white flex flex-col">
-          <div class="bg-white w-screen h-[100dvh] flex flex-col overflow-hidden">
+        <div id="denLegalModal" class="hidden fixed inset-0 z-[99990] bg-white flex flex-col overflow-hidden">
+          <div class="bg-white w-full h-full flex flex-col overflow-hidden">
             <!-- Top Studio Header -->
             <div class="bg-slate-900 text-white px-3 sm:px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 shrink-0">
               <div class="flex items-center gap-2 min-w-0">
@@ -14297,7 +14321,7 @@ function doGet(e) {
             <!-- Main Split-Pane Workspace: Left Settings Sidebar | Right Full-Height A4 Document Studio -->
             <div class="flex-1 min-h-0 flex flex-col lg:flex-row overflow-hidden">
               <!-- Left Pane: Compact Scrollable Settings Sidebar -->
-              <aside id="denLegalSettingsPane" class="w-full lg:w-[370px] xl:w-[410px] shrink-0 bg-slate-50 border-b lg:border-b-0 lg:border-r border-slate-200 overflow-y-auto p-3 space-y-3 max-h-[42vh] lg:max-h-none">
+              <aside id="denLegalSettingsPane" class="w-full lg:w-[370px] xl:w-[410px] shrink-0 bg-slate-50 border-b lg:border-b-0 lg:border-r border-slate-200 overflow-y-auto phi-visible-scroll p-3 space-y-3 max-h-[42vh] lg:max-h-none">
                 <div class="bg-white rounded-xl border border-slate-200 p-2.5 space-y-2 text-xs shadow-sm">
                   <div class="text-[11px] font-extrabold text-slate-700">🏛️ வழக்கு &amp; நீதிமன்ற அமைப்புகள்</div>
                   <div>
@@ -14414,7 +14438,7 @@ function doGet(e) {
                 </div>
 
                 <!-- Scrollable Full-Height A4 Sheet Viewport -->
-                <div id="denLegalPreviewScroll" class="flex-1 min-h-0 overflow-y-auto p-3 sm:p-5">
+                <div id="denLegalPreviewScroll" class="flex-1 min-h-0 overflow-y-scroll phi-visible-scroll p-3 sm:p-5">
                   <div id="printMosquitoLegalArea" class="max-w-[210mm] mx-auto p-6 sm:p-8 space-y-8 bg-white text-slate-900 text-[13.5px] leading-relaxed rounded-xl shadow-md border border-slate-300 transition-all"></div>
                 </div>
               </div>
@@ -19155,7 +19179,7 @@ function doGet(e) {
             const dt = printLegalData.offenceDate || getLocalTodayIso();
             const todayTa = getLocalTodayIso();
             return `
-              <div id="printLegalArea" class="fixed inset-0 z-[99990] bg-slate-100 flex flex-col w-screen h-[100dvh] overflow-hidden text-xs sm:text-sm text-slate-900 leading-relaxed">
+              <div id="printLegalArea" class="fixed inset-0 z-[99990] bg-slate-100 flex flex-col w-full h-full overflow-hidden text-xs sm:text-sm text-slate-900 leading-relaxed">
                 <!-- Full-Screen Studio Top Bar -->
                 <div class="bg-slate-900 text-white px-3 sm:px-5 py-2.5 flex flex-wrap items-center justify-between gap-2 shrink-0 shadow-md">
                   <div class="flex items-center gap-2 min-w-0">
@@ -19176,7 +19200,7 @@ function doGet(e) {
 
                 <!-- Full-Screen Split Workspace: Left Witnesses Editor | Right Scrollable A4 Preview -->
                 <div class="flex-1 min-h-0 flex flex-col lg:flex-row overflow-hidden">
-                  <aside id="foodLegalSettingsPane" class="w-full lg:w-[340px] xl:w-[380px] shrink-0 bg-slate-50 border-b lg:border-b-0 lg:border-r border-slate-200 overflow-y-auto p-3 space-y-3 max-h-[36vh] lg:max-h-none">
+                  <aside id="foodLegalSettingsPane" class="w-full lg:w-[340px] xl:w-[380px] shrink-0 bg-slate-50 border-b lg:border-b-0 lg:border-r border-slate-200 overflow-y-auto phi-visible-scroll p-3 space-y-3 max-h-[36vh] lg:max-h-none">
                     <div class="bg-indigo-50/80 rounded-xl border border-indigo-200 p-3 space-y-2 text-xs shadow-sm">
                       <div class="flex items-center justify-between gap-2">
                         <span class="font-extrabold text-indigo-950">👥 சாட்சிகள் மட்டும் (Witnesses)</span>
@@ -19191,7 +19215,7 @@ function doGet(e) {
                     </div>
                   </aside>
 
-                  <div class="flex-1 min-w-0 overflow-y-auto p-3 sm:p-6 bg-slate-200/70">
+                  <div id="foodLegalPreviewScroll" class="flex-1 min-w-0 min-h-0 overflow-y-scroll phi-visible-scroll p-3 sm:p-6 bg-slate-200/70">
                     <div id="printLegalBody" class="max-w-[900px] mx-auto bg-white p-5 sm:p-9 rounded-xl shadow-lg border border-slate-300 space-y-6 not-italic" style="font-style:normal;">
                   <!-- 1. முறைப்பாட்டுப் பத்திரம் -->
                   <div class="phi-pdf-section space-y-3 border-b-2 border-dashed border-slate-300 pb-6">
@@ -50112,7 +50136,7 @@ function doPost(e) {
     // =========================================================================
     // PHI SMART OFFICE — AUTOMATIC BOOKMARK / HOME SCREEN LIVE UPDATE ENGINE
     // =========================================================================
-    const PHI_APP_BUILD = '2026.12.16.126';
+    const PHI_APP_BUILD = '2026.12.16.127';
 
     async function clearStaleWebCaches() {
       try {
