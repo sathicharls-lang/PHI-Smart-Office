@@ -14308,15 +14308,16 @@ function doGet(e) {
 
                 <div class="bg-indigo-50/70 rounded-xl border border-indigo-200 p-2.5 text-xs space-y-2 shadow-sm">
                   <div class="flex items-center justify-between gap-2">
-                    <span class="font-extrabold text-indigo-950 text-[11px]">👥 சாட்சிகள் &amp; சமர்ப்பிப்புகள்</span>
+                    <span class="font-extrabold text-indigo-950 text-[11px]">👥 சாட்சிகள் மட்டும் (Witnesses)</span>
                     <button type="button" id="denLegalResetWitBtn" class="px-2 py-0.5 rounded-md bg-white hover:bg-indigo-100 border border-indigo-300 text-indigo-900 text-[10px] font-bold cursor-pointer" title="இயல்புநிலை சாட்சிகளை மீட்டமை">↺ இயல்பு</button>
                   </div>
                   <div class="flex gap-1">
-                    <input id="denLegalAddWitInp" type="text" placeholder="புதிய சாட்சி / சமர்ப்பிப்பு பெயர்..." class="flex-1 min-w-0 rounded-lg border border-indigo-300 bg-white px-2 py-1 text-[11px]" />
+                    <input id="denLegalAddWitInp" type="text" placeholder="புதிய சாட்சியின் பெயர் &amp; பதவி..." class="flex-1 min-w-0 rounded-lg border border-indigo-300 bg-white px-2 py-1 text-[11px]" />
                     <button type="button" id="denLegalAddWitBtn" class="px-2.5 py-1 rounded-lg bg-indigo-700 hover:bg-indigo-800 text-white text-[11px] font-bold cursor-pointer shrink-0">+ சேர்</button>
                   </div>
-                  <textarea id="denLegalWitnessesInp" rows="4" placeholder="ஒவ்வொரு வரியிலும் ஒரு சாட்சி அல்லது சமர்ப்பிப்பை உள்ளிடவும்..." class="w-full rounded-lg border border-indigo-300 bg-white p-2 text-[11px] leading-relaxed"></textarea>
-                  <p class="text-[10px] text-indigo-800">ஒவ்வொரு வரியும் நேரடியாக முறைப்பாட்டுப் பத்திரத்தில் இணைக்கப்படும் (💾 பிரிவுகள் சேமி அழுத்தினால் சேமிக்கப்படும்).</p>
+                  <textarea id="denLegalWitnessesInp" rows="3" placeholder="ஒவ்வொரு வரியிலும் ஒரு சாட்சியின் பெயரை உள்ளிடவும்..." class="w-full rounded-lg border border-indigo-300 bg-white p-2 text-[11px] leading-relaxed"></textarea>
+                  <p id="denLegalWitDateSyncBadge" class="text-[10px] font-bold text-indigo-900 bg-indigo-100/80 border border-indigo-200 rounded-md px-2 py-1">📅 ஒரே தரிசிப்புத் திகதியில் உள்ள அனைத்து வழக்குகளுக்கும் இந்தச் சாட்சிகள் தானாகப் பொருந்தும்.</p>
+                  <p class="text-[10px] text-indigo-800">🖼️ விளக்கப்படங்கள் (சமர்ப்பிப்பு) பதிவின் பட எண்ணிக்கைக்கு ஏற்பத் தானாகவே இறுதியில் இணைக்கப்படும்.</p>
                 </div>
 
                 <div id="denQ9570ConfigPanel" class="bg-amber-50/80 rounded-xl border border-amber-200 p-2.5 text-xs space-y-2.5 shadow-sm">
@@ -15163,14 +15164,23 @@ function doGet(e) {
                 <p class="font-bold">சாட்சிகள் &amp; சமர்ப்பிப்புகள் :</p>
                 ${(() => {
                   const defaultWits = [
-                    `1. ${doc.phiName}, பொதுச் சுகாதாரப் பரிசோதகர், அச்சுவேலி II`,
-                    `2. ${doc.mohName}`,
-                    `3. நுளம்பு பெருகும் இடங்கள் தொடர்பான விளக்கப்படங்கள் வழக்கோட்டுடன் இணைக்கப்பட்டுள்ளது (${(d.photos && d.photos.length) || 0} படங்கள்)`
+                    `${doc.phiName}, பொதுச் சுகாதாரப் பரிசோதகர், அச்சுவேலி II`,
+                    `${doc.mohName}`
                   ];
                   const witEl = document.getElementById('denLegalWitnessesInp');
                   const rawWit = witEl ? witEl.value.trim() : (d.customWitnesses || '').trim();
-                  const lines = rawWit ? rawWit.split(/\r?\n/).map(s => s.trim()).filter(Boolean) : defaultWits;
-                  return lines.map(ln => `<p>${escapeHtml(ln)}</p>`).join('');
+                  const parsed = rawWit
+                    ? rawWit.split(/\r?\n/).map(s => s.trim()).filter(s => s && !s.includes('நுளம்பு பெருகும் இடங்கள் தொடர்பான விளக்கப்படங்கள்'))
+                    : defaultWits;
+                  const cleanWits = parsed.length ? parsed : defaultWits;
+                  const numberedWits = cleanWits.map((ln, idx) => {
+                    const stripped = ln.replace(/^\d+[.)\s]+/, '').trim();
+                    return `<p>${idx + 1}. ${escapeHtml(stripped)}</p>`;
+                  });
+                  const exNum = cleanWits.length + 1;
+                  const phCount = (d.photos && d.photos.length) || 0;
+                  numberedWits.push(`<p>${exNum}. நுளம்பு பெருகும் இடங்கள் தொடர்பான விளக்கப்படங்கள் வழக்கோட்டுடன் இணைக்கப்பட்டுள்ளது (${phCount} படங்கள்)</p>`);
+                  return numberedWits.join('');
                 })()}
               </div>
             </div>
@@ -15247,13 +15257,28 @@ function doGet(e) {
           if (witInp) {
             const phiNm = (document.getElementById('denLegalPhiInp')?.value || 'ச. சாள்ஸ்').trim();
             const mohNm = 'சுகாதார வைத்திய அதிகாரி, கோப்பாய்';
-            const phCnt = (activeLegalCase.photos && activeLegalCase.photos.length) || 0;
             const defWitText = [
               `1. ${phiNm}, பொதுச் சுகாதாரப் பரிசோதகர், அச்சுவேலி II`,
-              `2. ${mohNm}`,
-              `3. நுளம்பு பெருகும் இடங்கள் தொடர்பான விளக்கப்படங்கள் வழக்கோட்டுடன் இணைக்கப்பட்டுள்ளது (${phCnt} படங்கள்)`
+              `2. ${mohNm}`
             ].join('\n');
-            witInp.value = (activeLegalCase.customWitnesses && activeLegalCase.customWitnesses.trim()) ? activeLegalCase.customWitnesses : defWitText;
+            const caseDateKey = String(activeLegalCase.date || '').trim();
+            const dateMap = (state.denDateWitnesses && typeof state.denDateWitnesses === 'object') ? state.denDateWitnesses : {};
+            const sameDateLegal = caseDateKey
+              ? (state.dengue || []).filter(x => String(x.date || '').trim() === caseDateKey && (String(x.notice || '').includes('Prosecution') || x.legalStatus))
+              : [];
+            const dateSavedRaw = (caseDateKey && dateMap[caseDateKey]) || (sameDateLegal.find(x => x.customWitnesses && x.customWitnesses.trim())?.customWitnesses) || '';
+            const rawSrc = (activeLegalCase.customWitnesses && activeLegalCase.customWitnesses.trim()) ? activeLegalCase.customWitnesses : dateSavedRaw;
+            const savedClean = rawSrc
+              .split(/\r?\n/).map(s => s.trim())
+              .filter(s => s && !s.includes('நுளம்பு பெருகும் இடங்கள் தொடர்பான விளக்கப்படங்கள்'))
+              .join('\n');
+            witInp.value = savedClean || defWitText;
+            const badgeEl = document.getElementById('denLegalWitDateSyncBadge');
+            if (badgeEl) {
+              badgeEl.textContent = caseDateKey
+                ? `📅 ${caseDateKey} தரிசிப்புத் திகதியின் அனைத்து வழக்குகளுக்கும் (${sameDateLegal.length || 1} வழக்குகள்) தானாகப் பொருந்தும்.`
+                : '📅 ஒரே தரிசிப்புத் திகதியில் உள்ள அனைத்து வழக்குகளுக்கும் தானாகப் பொருந்தும்.';
+            }
           }
           renderDenLegalModalBody();
           document.body.style.overflow = 'hidden';
@@ -15289,8 +15314,26 @@ function doGet(e) {
         });
         document.getElementById('denQ9570ChargeModeSel')?.addEventListener('change', renderDenLegalModalBody);
         document.getElementById('denQ9570SitesInp')?.addEventListener('input', renderDenLegalModalBody);
+        const syncDenWitnessesByDate = (witText, persist) => {
+          if (!activeLegalCase) return 0;
+          const cleanText = String(witText || '').trim();
+          activeLegalCase.customWitnesses = cleanText;
+          const dtKey = String(activeLegalCase.date || '').trim();
+          let syncedCount = 1;
+          if (dtKey) {
+            if (!state.denDateWitnesses || typeof state.denDateWitnesses !== 'object') state.denDateWitnesses = {};
+            state.denDateWitnesses[dtKey] = cleanText;
+            const sameDateCases = (state.dengue || []).filter(x =>
+              String(x.date || '').trim() === dtKey && (String(x.notice || '').includes('Prosecution') || x.legalStatus)
+            );
+            sameDateCases.forEach(x => { x.customWitnesses = cleanText; });
+            syncedCount = sameDateCases.length || 1;
+          }
+          if (persist) saveState();
+          return syncedCount;
+        };
         document.getElementById('denLegalWitnessesInp')?.addEventListener('input', () => {
-          if (activeLegalCase) activeLegalCase.customWitnesses = document.getElementById('denLegalWitnessesInp').value;
+          syncDenWitnessesByDate(document.getElementById('denLegalWitnessesInp').value, true);
           renderDenLegalModalBody();
         });
         document.getElementById('denLegalAddWitBtn')?.addEventListener('click', () => {
@@ -15304,9 +15347,12 @@ function doGet(e) {
           existing.push(formatted);
           witInp.value = existing.join('\n');
           addInp.value = '';
-          if (activeLegalCase) { activeLegalCase.customWitnesses = witInp.value; saveState(); }
+          const cnt = syncDenWitnessesByDate(witInp.value, true);
+          const dtKey = String(activeLegalCase?.date || '').trim();
           renderDenLegalModalBody();
-          showToast('👥 புதிய சாட்சி / சமர்ப்பிப்பு இணைக்கப்பட்டு சேமிக்கப்பட்டது!');
+          showToast(dtKey && cnt > 1
+            ? `👥 புதிய சாட்சி ${dtKey} திகதியின் அனைத்து ${cnt} வழக்குகளுக்கும் தானாக இணைக்கப்பட்டது!`
+            : '👥 புதிய சாட்சி இணைக்கப்பட்டு சேமிக்கப்பட்டது!');
         });
         document.getElementById('denLegalAddWitInp')?.addEventListener('keydown', (e) => {
           if (e.key === 'Enter') { e.preventDefault(); document.getElementById('denLegalAddWitBtn')?.click(); }
@@ -15315,17 +15361,25 @@ function doGet(e) {
           if (!activeLegalCase) return;
           const witInp = document.getElementById('denLegalWitnessesInp');
           const phiNm = (document.getElementById('denLegalPhiInp')?.value || 'ச. சாள்ஸ்').trim();
-          const phCnt = (activeLegalCase.photos && activeLegalCase.photos.length) || 0;
           const defWitText = [
             `1. ${phiNm}, பொதுச் சுகாதாரப் பரிசோதகர், அச்சுவேலி II`,
-            `2. சுகாதார வைத்திய அதிகாரி, கோப்பாய்`,
-            `3. நுளம்பு பெருகும் இடங்கள் தொடர்பான விளக்கப்படங்கள் வழக்கோட்டுடன் இணைக்கப்பட்டுள்ளது (${phCnt} படங்கள்)`
+            `2. சுகாதார வைத்திய அதிகாரி, கோப்பாய்`
           ].join('\n');
           if (witInp) witInp.value = defWitText;
-          delete activeLegalCase.customWitnesses;
+          const dtKey = String(activeLegalCase.date || '').trim();
+          if (dtKey && state.denDateWitnesses) delete state.denDateWitnesses[dtKey];
+          if (dtKey) {
+            (state.dengue || []).forEach(x => {
+              if (String(x.date || '').trim() === dtKey && (String(x.notice || '').includes('Prosecution') || x.legalStatus)) {
+                delete x.customWitnesses;
+              }
+            });
+          } else {
+            delete activeLegalCase.customWitnesses;
+          }
           saveState();
           renderDenLegalModalBody();
-          showToast('↺ இயல்புநிலை சாட்சிகள் மீட்டமைக்கப்பட்டன!');
+          showToast(dtKey ? `↺ ${dtKey} திகதி வழக்குகளின் சாட்சிகள் இயல்புநிலைக்கு மீட்டமைக்கப்பட்டன!` : '↺ இயல்புநிலை சாட்சிகள் மீட்டமைக்கப்பட்டன!');
         });
         document.getElementById('denLegalSaveSecsBtn')?.addEventListener('click', () => {
           if (!activeLegalCase) return;
@@ -15333,9 +15387,12 @@ function doGet(e) {
           activeLegalCase.quarantineChargeMode = document.getElementById('denQ9570ChargeModeSel')?.value || 'multiple';
           activeLegalCase.quarantineCustomSites = (document.getElementById('denQ9570SitesInp')?.value || '').trim();
           const witInp = document.getElementById('denLegalWitnessesInp');
-          if (witInp) activeLegalCase.customWitnesses = witInp.value.trim();
+          const cnt = witInp ? syncDenWitnessesByDate(witInp.value, false) : 1;
           saveState();
-          showToast('பிரிவுகள் & சாட்சிகள் பதிவில் சேமிக்கப்பட்டன!');
+          const dtKey = String(activeLegalCase.date || '').trim();
+          showToast(dtKey && cnt > 1
+            ? `பிரிவுகள் & சாட்சிகள் (${dtKey} — ${cnt} வழக்குகள்) சேமிக்கப்பட்டன!`
+            : 'பிரிவுகள் & சாட்சிகள் பதிவில் சேமிக்கப்பட்டன!');
         });
 
         document.getElementById('denLegalActSel').addEventListener('change', renderDenLegalModalBody);
@@ -19086,14 +19143,14 @@ function doGet(e) {
                   <aside id="foodLegalSettingsPane" class="w-full lg:w-[340px] xl:w-[380px] shrink-0 bg-slate-50 border-b lg:border-b-0 lg:border-r border-slate-200 overflow-y-auto p-3 space-y-3 max-h-[36vh] lg:max-h-none">
                     <div class="bg-indigo-50/80 rounded-xl border border-indigo-200 p-3 space-y-2 text-xs shadow-sm">
                       <div class="flex items-center justify-between gap-2">
-                        <span class="font-extrabold text-indigo-950">👥 சாட்சிகள் &amp; சமர்ப்பிப்புகள்</span>
+                        <span class="font-extrabold text-indigo-950">👥 சாட்சிகள் மட்டும் (Witnesses)</span>
                         <button type="button" id="foodLegalSaveWitBtn" class="px-2.5 py-0.5 rounded-md bg-amber-500 hover:bg-amber-600 text-slate-950 text-[11px] font-bold cursor-pointer">💾 சேமி</button>
                       </div>
                       <div class="flex gap-1">
-                        <input id="foodLegalAddWitInp" type="text" placeholder="புதிய சாட்சி / சமர்ப்பிப்பு பெயர்..." class="flex-1 min-w-0 rounded-lg border border-indigo-300 bg-white px-2 py-1 text-xs" />
+                        <input id="foodLegalAddWitInp" type="text" placeholder="புதிய சாட்சியின் பெயர் &amp; பதவி..." class="flex-1 min-w-0 rounded-lg border border-indigo-300 bg-white px-2 py-1 text-xs" />
                         <button type="button" id="foodLegalAddWitBtn" class="px-2.5 py-1 rounded-lg bg-indigo-700 hover:bg-indigo-800 text-white text-xs font-bold cursor-pointer shrink-0">+ சேர்</button>
                       </div>
-                      <textarea id="foodLegalWitnessesInp" rows="6" placeholder="ஒவ்வொரு வரியிலும் ஒரு சாட்சி அல்லது சமர்ப்பிப்பை உள்ளிடவும்..." class="w-full rounded-lg border border-indigo-300 bg-white p-2 text-xs leading-relaxed">${escapeHtml(printLegalData.witnesses || '1. பொது சுகாதாரப் பரிசோதகர்')}</textarea>
+                      <textarea id="foodLegalWitnessesInp" rows="6" placeholder="ஒவ்வொரு வரியிலும் ஒரு சாட்சியின் பெயரை உள்ளிடவும்..." class="w-full rounded-lg border border-indigo-300 bg-white p-2 text-xs leading-relaxed">${escapeHtml(printLegalData.witnesses || '1. பொது சுகாதாரப் பரிசோதகர்')}</textarea>
                       <p class="text-[10.5px] text-indigo-800">இங்கே உள்ளிடும் பெயர்கள் உடனடியாக முறைப்பாட்டுப் பத்திரம், PDF, Print மற்றும் Word ஆவணங்களில் சேரும்.</p>
                     </div>
                   </aside>
@@ -19152,7 +19209,7 @@ function doGet(e) {
                       }).join('')}
                     </ol>
                     <div class="pt-2">
-                      <p class="font-bold">சாட்சிகள் &amp; சமர்ப்பிப்புகள் :</p>
+                      <p class="font-bold">சாட்சிகள் :</p>
                       <pre id="foodLegalWitDisplay" class="whitespace-pre-wrap mt-0.5 font-sans">${escapeHtml(printLegalData.witnesses || '1. பொது சுகாதாரப் பரிசோதகர்')}</pre>
                     </div>
                     <div class="pt-4 text-right font-semibold">
@@ -20054,20 +20111,34 @@ function doGet(e) {
         const syncFoodLegalWitnesses = (persist) => {
           const witInp = document.getElementById('foodLegalWitnessesInp');
           const witDisp = document.getElementById('foodLegalWitDisplay');
-          if (!witInp) return;
+          if (!witInp) return 1;
           const val = witInp.value;
           if (witDisp) witDisp.textContent = val.trim() || '1. பொது சுகாதாரப் பரிசோதகர்';
+          let cnt = 1;
           if (printLegalData) {
             printLegalData.witnesses = val;
-            const target = (state.foodCourt || []).find(c => c.id === printLegalData.id);
-            if (target) target.witnesses = val;
+            const dtKey = String(printLegalData.offenceDate || '').trim();
+            if (dtKey) {
+              if (!state.foodDateWitnesses || typeof state.foodDateWitnesses !== 'object') state.foodDateWitnesses = {};
+              state.foodDateWitnesses[dtKey] = val;
+              const sameDateFood = (state.foodCourt || []).filter(c => String(c.offenceDate || '').trim() === dtKey);
+              sameDateFood.forEach(c => { c.witnesses = val; });
+              cnt = sameDateFood.length || 1;
+            } else {
+              const target = (state.foodCourt || []).find(c => c.id === printLegalData.id);
+              if (target) target.witnesses = val;
+            }
             if (persist) saveState();
           }
+          return cnt;
         };
-        document.getElementById('foodLegalWitnessesInp')?.addEventListener('input', () => syncFoodLegalWitnesses(false));
+        document.getElementById('foodLegalWitnessesInp')?.addEventListener('input', () => syncFoodLegalWitnesses(true));
         document.getElementById('foodLegalSaveWitBtn')?.addEventListener('click', () => {
-          syncFoodLegalWitnesses(true);
-          showToast('👥 சாட்சிகள் & சமர்ப்பிப்புகள் சேமிக்கப்பட்டன!');
+          const cnt = syncFoodLegalWitnesses(true);
+          const dtKey = String(printLegalData?.offenceDate || '').trim();
+          showToast(dtKey && cnt > 1
+            ? `👥 சாட்சிகள் ${dtKey} திகதியின் அனைத்து ${cnt} வழக்குகளுக்கும் சேமிக்கப்பட்டன!`
+            : '👥 சாட்சிகள் சேமிக்கப்பட்டன!');
         });
         document.getElementById('foodLegalAddWitBtn')?.addEventListener('click', () => {
           const addInp = document.getElementById('foodLegalAddWitInp');
@@ -20080,8 +20151,11 @@ function doGet(e) {
           existing.push(formatted);
           witInp.value = existing.join('\n');
           addInp.value = '';
-          syncFoodLegalWitnesses(true);
-          showToast('👥 புதிய சாட்சி / சமர்ப்பிப்பு இணைக்கப்பட்டு சேமிக்கப்பட்டது!');
+          const cnt = syncFoodLegalWitnesses(true);
+          const dtKey = String(printLegalData?.offenceDate || '').trim();
+          showToast(dtKey && cnt > 1
+            ? `👥 புதிய சாட்சி ${dtKey} திகதியின் அனைத்து ${cnt} வழக்குகளுக்கும் தானாக இணைக்கப்பட்டது!`
+            : '👥 புதிய சாட்சி இணைக்கப்பட்டு சேமிக்கப்பட்டது!');
         });
         document.getElementById('foodLegalAddWitInp')?.addEventListener('keydown', (e) => {
           if (e.key === 'Enter') { e.preventDefault(); document.getElementById('foodLegalAddWitBtn')?.click(); }
@@ -49997,7 +50071,7 @@ function doPost(e) {
     // =========================================================================
     // PHI SMART OFFICE — AUTOMATIC BOOKMARK / HOME SCREEN LIVE UPDATE ENGINE
     // =========================================================================
-    const PHI_APP_BUILD = '2026.12.16.123';
+    const PHI_APP_BUILD = '2026.12.16.125';
 
     async function clearStaleWebCaches() {
       try {
