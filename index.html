@@ -5815,6 +5815,32 @@ function doGet(e) {
       return '';
     }
 
+    const _phiDriveMediaMemCache = Object.create(null);
+    const _phiDriveMediaInFlight = Object.create(null);
+
+    async function phiFetchDriveMediaProxy_(fid) {
+      if (!fid) return '';
+      if (_phiDriveMediaMemCache[fid]) return _phiDriveMediaMemCache[fid];
+      if (_phiDriveMediaInFlight[fid]) return _phiDriveMediaInFlight[fid];
+      const cfg = (typeof getSyncCfg === 'function') ? getSyncCfg() : null;
+      if (!cfg || !cfg.url || typeof fetchDriveJsonNoCache !== 'function') return '';
+      const sep = cfg.url.includes('?') ? '&' : '?';
+      const p = (async () => {
+        try {
+          const res = await fetchDriveJsonNoCache(cfg.url + sep + 'action=get_media&id=' + encodeURIComponent(fid));
+          if (res && res.ok && res.dataUrl && String(res.dataUrl).startsWith('data:image/')) {
+            _phiDriveMediaMemCache[fid] = res.dataUrl;
+            return res.dataUrl;
+          }
+        } catch (_) {}
+        return '';
+      })();
+      _phiDriveMediaInFlight[fid] = p;
+      const out = await p;
+      delete _phiDriveMediaInFlight[fid];
+      return out;
+    }
+
     function phiResolvePhotoSrc(ph) {
       if (!ph) return PHI_MISSING_PHOTO_SVG;
       const raw = (typeof ph === 'string') ? ph : (ph.dataUrl || ph.url || ph.driveViewUrl || '');
@@ -5822,6 +5848,7 @@ function doGet(e) {
       if (raw && raw.startsWith('data:image/')) return raw;
       const fid = phiExtractDriveFileId(ph);
       if (fid) {
+        if (_phiDriveMediaMemCache[fid]) return _phiDriveMediaMemCache[fid];
         if (typeof navigator !== 'undefined' && navigator.onLine === false && localThumb) return localThumb;
         return 'https://lh3.googleusercontent.com/d/' + encodeURIComponent(fid) + '=w1200';
       }
@@ -5836,6 +5863,11 @@ function doGet(e) {
       const fid = img.dataset.driveId || phiExtractDriveFileId(img.getAttribute('src') || '');
       const thumb = img.dataset.localThumb || '';
       img.referrerPolicy = 'no-referrer';
+      if (fid && _phiDriveMediaMemCache[fid] && step < 4) {
+        img.dataset.phiErrStep = '4';
+        img.src = _phiDriveMediaMemCache[fid];
+        return;
+      }
       if (fid && step === 0) {
         img.dataset.phiErrStep = '1';
         img.src = 'https://lh3.googleusercontent.com/d/' + encodeURIComponent(fid) + '=w1200';
@@ -5849,6 +5881,23 @@ function doGet(e) {
       if (fid && step === 2) {
         img.dataset.phiErrStep = '3';
         img.src = 'https://drive.google.com/uc?export=view&id=' + encodeURIComponent(fid);
+        return;
+      }
+      if (fid && step === 3) {
+        img.dataset.phiErrStep = '3.5';
+        phiFetchDriveMediaProxy_(fid).then((dUrl) => {
+          if (dUrl) {
+            img.dataset.phiErrStep = '4';
+            img.src = dUrl;
+          } else if (thumb && thumb.startsWith('data:image/')) {
+            img.dataset.phiErrStep = '4';
+            img.src = thumb;
+          } else {
+            img.dataset.phiErrStep = '5';
+            img.onerror = null;
+            img.src = PHI_MISSING_PHOTO_SVG;
+          }
+        });
         return;
       }
       if (thumb && thumb.startsWith('data:image/') && step < 4) {
@@ -5908,6 +5957,99 @@ function doGet(e) {
       });
     }
 
+    // ═══ V8.1.113 PHOTO DIAGNOSTICS, TIME-MACHINE PHOTO RECOVERY & EMPTY-SLOT CLEANUP ═══
+    window.phiInspectDenguePhotos = function() {
+      const list = (state && Array.isArray(state.dengue)) ? state.dengue : [];
+      let total = 0, okBase64 = 0, okDrive = 0, emptyWiped = 0;
+      list.forEach(d => {
+        if (!d || !Array.isArray(d.photos)) return;
+        d.photos.forEach(ph => {
+          total++;
+          const raw = (typeof ph === 'string') ? ph : (ph && (ph.dataUrl || ph.url || ph.driveViewUrl) || '');
+          const fid = phiExtractDriveFileId(ph);
+          const hasThumb = !!(ph && typeof ph === 'object' && ph.localThumb && ph.localThumb.startsWith('data:image/'));
+          if (raw && raw.startsWith('data:image/')) okBase64++;
+          else if (fid || (raw && /^https?:\/\//i.test(raw)) || hasThumb) okDrive++;
+          else emptyWiped++;
+        });
+      });
+      return { total, okBase64, okDrive, emptyWiped };
+    };
+
+    window.phiRecoverPhotosFromTimeMachine = async function() {
+      if (typeof phiListTimeMachineSnapshots !== 'function' || typeof phiGetTimeMachineSnapshot !== 'function') {
+        if (typeof showToast === 'function') showToast('⚠️ Time Machine இந்தச் சாதனத்தில் கிடைக்கவில்லை.');
+        return 0;
+      }
+      const snaps = await phiListTimeMachineSnapshots();
+      if (!snaps || !snaps.length) {
+        if (typeof showToast === 'function') showToast('ℹ️ இந்தச் சாதனத்தில் பழைய Time Machine காப்பகங்கள் இல்லை. படங்களை + படம் சேர் மூலம் இணைக்கலாம்.');
+        return 0;
+      }
+      let recovered = 0;
+      const isValidPh = (ph) => {
+        if (!ph) return false;
+        const raw = (typeof ph === 'string') ? ph : (ph.dataUrl || ph.url || ph.driveViewUrl || '');
+        return (raw && (raw.startsWith('data:image/') || /^https?:\/\//i.test(raw))) || !!phiExtractDriveFileId(ph) || !!(ph.localThumb && ph.localThumb.startsWith('data:image/'));
+      };
+      for (let i = 0; i < snaps.length; i++) {
+        try {
+          const full = await phiGetTimeMachineSnapshot(snaps[i].id);
+          if (!full || !full.json) continue;
+          const oldSt = JSON.parse(full.json);
+          if (!oldSt || !Array.isArray(oldSt.dengue)) continue;
+          const byId = new Map();
+          const bySig = new Map();
+          oldSt.dengue.forEach(od => {
+            if (!od || !Array.isArray(od.photos) || !od.photos.some(isValidPh)) return;
+            if (od.id) byId.set(String(od.id), od);
+            const sig = `${od.date || ''}|${(od.name || '').trim().toLowerCase()}`;
+            if (sig.length > 3) bySig.set(sig, od);
+          });
+          (state.dengue || []).forEach(d => {
+            if (!d || !Array.isArray(d.photos) || !d.photos.length) return;
+            const hasBroken = d.photos.some(p => !isValidPh(p));
+            if (!hasBroken) return;
+            const match = (d.id && byId.get(String(d.id))) || bySig.get(`${d.date || ''}|${(d.name || '').trim().toLowerCase()}`);
+            if (!match || !Array.isArray(match.photos)) return;
+            d.photos = d.photos.map((p, idx) => {
+              if (isValidPh(p)) return p;
+              const cand = match.photos[idx] || match.photos.find(isValidPh);
+              if (cand && isValidPh(cand)) { recovered++; return cand; }
+              return p;
+            });
+          });
+        } catch (_) {}
+      }
+      if (recovered > 0) {
+        saveState(true);
+        render();
+        if (typeof showToast === 'function') showToast(`✅ Time Machine-இலிருந்து ${recovered} படங்கள் வெற்றிகரமாக மீட்டெடுக்கப்பட்டன!`);
+      } else {
+        if (typeof showToast === 'function') showToast('ℹ️ பழைய Time Machine காப்பகங்களிலும் இந்த வெற்றுப் படங்களின் மூலத் தரவு இல்லை. தயவுசெய்து + படம் சேர் மூலம் இணைக்கவும்.');
+      }
+      return recovered;
+    };
+
+    window.phiCleanEmptyDenguePhotos = function() {
+      let removed = 0;
+      (state.dengue || []).forEach(d => {
+        if (!d || !Array.isArray(d.photos)) return;
+        const before = d.photos.length;
+        d.photos = d.photos.filter(ph => {
+          if (!ph) return false;
+          const raw = (typeof ph === 'string') ? ph : (ph.dataUrl || ph.url || ph.driveViewUrl || '');
+          return (raw && (raw.startsWith('data:image/') || /^https?:\/\//i.test(raw))) || !!phiExtractDriveFileId(ph) || !!(ph.localThumb && ph.localThumb.startsWith('data:image/'));
+        });
+        removed += (before - d.photos.length);
+      });
+      if (removed > 0) {
+        saveState(true);
+        render();
+        if (typeof showToast === 'function') showToast(`🧹 ${removed} வெற்றுப் படப் பெட்டிகள் நீக்கப்பட்டன!`);
+      }
+    };
+
     // ═══ V8.0 NEXT-GEN HYBRID DRIVE MEDIA VAULT & SPLIT-SHARD SYNC ENGINE ═══
     function phiCountMediaStats_(obj) {
       let inlineCount = 0, inlineBytes = 0, driveUrlCount = 0;
@@ -5960,10 +6102,14 @@ function doGet(e) {
       const m = base64DataUrl.match(/^data:([^;]+);base64,/);
       const mime = (m && m[1]) ? m[1] : 'image/jpeg';
       const compressed = mime.startsWith('image/') ? await phiCompressDataUrlForDrive_(base64DataUrl) : base64DataUrl;
+      const cfg = (typeof getSyncCfg === 'function') ? getSyncCfg() : null;
+      const postUrl = (cfg && cfg.secretKey && !/[?&]key=/.test(url))
+        ? (url + (url.includes('?') ? '&' : '?') + 'key=' + encodeURIComponent(cfg.secretKey))
+        : url;
       const ctrl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
       const tmr = ctrl ? setTimeout(() => { try { ctrl.abort(); } catch (_) {} }, 30000) : null;
       try {
-        const res = await fetch(url, {
+        const res = await fetch(postUrl, {
           method: 'POST',
           mode: 'cors',
           credentials: 'omit',
@@ -6145,18 +6291,36 @@ function doGet(e) {
         state._syncToken = syncToken;
         state._syncDevice = /iPhone|iPad|Android|Mobile/i.test(navigator.userAgent) ? 'Mobile' : 'Laptop/PC';
         state._syncRecordCount = countStateRecords(state);
-        // V8.0 Hybrid Auto-Media Offload: uploads any >30KB inline photos directly to Drive PHI_Smart_Office_Media/ so 10GB+ storage works seamlessly!
+        // V8.1 Hybrid Auto-Media Offload: uploads ALL >30KB inline photos directly to Drive PHI_Smart_Office_Media/ so NO photo is ever lost!
         try {
           const mediaCheck = phiCountMediaStats_(state);
-          if (mediaCheck.inlineCount > 0 && mediaCheck.inlineCount <= 40) {
+          if (mediaCheck.inlineCount > 0) {
             updateEpicollectSyncBadge('syncing', `🖼️ ${mediaCheck.inlineCount} படங்கள் Google Drive Media-இல் சேமிக்கப்படுகின்றன...`);
             await phiOffloadMediaBlobsToDrive_(cfg, state);
           }
         } catch (_) {}
-        // Safety-net Auto-Lean Cloud Payload: keeps 100% of ALL records/text/GPS/Drive-URLs while stripping any remaining >30KB inline blobs if > 4.5MB
+        // Safe Auto-Compact Fallback (NEVER erases photos to ""): if payload is still > 4.2MB, gently downscale inline images to <=24KB JPEGs!
         let serialized = JSON.stringify(state);
-        if (serialized.length > 4500000) {
-          serialized = serialized.replace(/"data:[^"]{30000,}"/g, '""');
+        if (serialized.length > 4200000) {
+          const shrinkWalk = async (node) => {
+            if (Array.isArray(node)) {
+              for (let i = 0; i < node.length; i++) {
+                if (typeof node[i] === 'string' && node[i].length > 26000 && node[i].startsWith('data:image/')) {
+                  try { node[i] = await phiCompressDataUrlForDrive_(node[i], 480, 0.52); } catch (_) {}
+                } else if (node[i] && typeof node[i] === 'object') await shrinkWalk(node[i]);
+              }
+            } else if (node && typeof node === 'object') {
+              for (const k in node) {
+                if (!Object.prototype.hasOwnProperty.call(node, k)) continue;
+                const v = node[k];
+                if (typeof v === 'string' && v.length > 26000 && v.startsWith('data:image/')) {
+                  try { node[k] = await phiCompressDataUrlForDrive_(v, 480, 0.52); } catch (_) {}
+                } else if (v && typeof v === 'object') await shrinkWalk(v);
+              }
+            }
+          };
+          try { await shrinkWalk(state); } catch (_) {}
+          serialized = JSON.stringify(state);
         }
         const sizeKB = (serialized.length / 1024);
         const sizeStr = sizeKB >= 1024 ? (sizeKB / 1024).toFixed(2) + ' MB' : Math.round(sizeKB) + ' KB';
@@ -13555,6 +13719,20 @@ function doGet(e) {
             </div>
           </div>
 
+          ${(() => {
+            const pStat = (typeof window.phiInspectDenguePhotos === 'function') ? window.phiInspectDenguePhotos() : { emptyWiped: 0 };
+            if (!pStat.emptyWiped) return '';
+            return `<div class="bg-amber-50 border border-amber-300 rounded-2xl p-3 flex flex-wrap items-center justify-between gap-2 text-xs">
+              <div class="text-amber-950 leading-snug">
+                <b>⚠️ பழைய Backup-இல் தரவு காலியான ${pStat.emptyWiped} படப் பெட்டிகள் கண்டறியப்பட்டன</b>
+                <span class="block text-[11px] text-amber-800">முந்தைய பதிப்பின் 4.5MB Backup சுருக்கத்தில் இவற்றின் படத் தரவு காலியாகிவிட்டது (இனி புதிய படங்களுக்கு இது ஒருபோதும் நடக்காது).</span>
+              </div>
+              <div class="flex flex-wrap gap-1.5">
+                <button type="button" onclick="window.phiRecoverPhotosFromTimeMachine()" class="px-2.5 py-1.5 rounded-lg bg-teal-700 hover:bg-teal-800 text-white font-bold cursor-pointer">♻️ Time Machine மீட்டெடு</button>
+                <button type="button" onclick="if(confirm('தரவு இல்லாத ${pStat.emptyWiped} வெற்றுப் படப் பெட்டிகளை மட்டும் நீக்கவா? (பதிவுகள் பாதுகாப்பாக இருக்கும்)')) window.phiCleanEmptyDenguePhotos()" class="px-2.5 py-1.5 rounded-lg bg-slate-700 hover:bg-slate-800 text-white font-bold cursor-pointer">🧹 வெற்றுப் பெட்டிகள் நீக்கு</button>
+              </div>
+            </div>`;
+          })()}
           <div class="space-y-2.5">
             ${!filteredDen.length ? '<div class="bg-white p-6 rounded-2xl border border-slate-200 text-center text-xs text-slate-500">தேடலுக்குப் பொருத்தமான பதிவுகள் எதுவும் இல்லை.</div>' : filteredDen.map(d => `
               <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm space-y-3 overflow-hidden">
@@ -49166,7 +49344,7 @@ function doPost(e) {
     // =========================================================================
     // PHI SMART OFFICE — AUTOMATIC BOOKMARK / HOME SCREEN LIVE UPDATE ENGINE
     // =========================================================================
-    const PHI_APP_BUILD = '2026.12.16.112';
+    const PHI_APP_BUILD = '2026.12.16.113';
 
     async function clearStaleWebCaches() {
       try {
