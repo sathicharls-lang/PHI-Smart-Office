@@ -10258,7 +10258,7 @@ function doGet(e) {
             const exists = state.schoolVaccRecords.some(r =>
               r && (
                 r.id === rec.id ||
-                (norm(r.school) === norm(cohort.school) && String(r.date || '').includes(rec.date) && String(r.vaccine || '').toUpperCase().includes(rec.vaccine))
+                (norm(r.school) === norm(cohort.school) && String(r.year || '') === String(cohort.year) && String(r.date || '').includes(rec.date) && String(r.vaccine || '').toUpperCase().includes(rec.vaccine) && String(r.batch || '') === String(rec.batch || ''))
               )
             );
             if (!exists) {
@@ -10920,7 +10920,7 @@ function doGet(e) {
             const exists = state.schoolVaccRecords.some(r =>
               r && (
                 r.id === rec.id ||
-                (norm(r.school) === norm(cohort.school) && String(r.date || '').includes(rec.date) && String(r.vaccine || '').toLowerCase() === 'atd' && String(r.year || '') === String(cohort.year))
+                (norm(r.school) === norm(cohort.school) && String(r.year || '') === String(cohort.year) && String(r.date || '').includes(rec.date) && String(r.vaccine || '').toLowerCase() === 'atd' && String(r.batch || '') === String(rec.batch || ''))
               )
             );
             if (!exists) {
@@ -10938,6 +10938,33 @@ function doGet(e) {
           state._atdSeedApplied[cohortKey] = true;
           changed = true;
         });
+
+        // One-time backfill for summary rows skipped in Build 163-165 due to cross-year same-date check
+        if (!state._vaccSummaryFix166) {
+          const allCohorts = [
+            ...Object.values(PRELOADED_SARASWATHY_HPV_COHORTS || {}),
+            ...Object.values(PRELOADED_SARASWATHY_ATD_COHORTS || {})
+          ];
+          allCohorts.forEach((cohort, cIdx) => {
+            if (!cohort || !Array.isArray(cohort.summaries)) return;
+            cohort.summaries.forEach((rec, idx) => {
+              if (!rec || (state._deletedIds && state._deletedIds[rec.id])) return;
+              const existsExact = state.schoolVaccRecords.some(r => r && r.id === rec.id);
+              if (!existsExact) {
+                state.schoolVaccRecords.push({
+                  ...rec,
+                  year: cohort.year,
+                  school: cohort.school,
+                  gn: cohort.gn,
+                  _updatedAt: seedBaseTs + 50000 + (cIdx * 100) + idx
+                });
+                changed = true;
+              }
+            });
+          });
+          state._vaccSummaryFix166 = true;
+          changed = true;
+        }
 
         if (changed && typeof saveState === 'function') {
           setTimeout(() => { try { saveState(false); } catch (_) {} }, 280);
@@ -11097,11 +11124,13 @@ function doGet(e) {
               if (!batchExpMap[b]) batchExpMap[b] = {};
               if (!batchExpMap[b][e]) batchExpMap[b][e] = new Set();
               batchExpMap[b][e].add(`${yr} ${grp}`);
+              if (!batchExpMap[b]._firstSchool) batchExpMap[b]._firstSchool = sch;
             }
           });
         });
         Object.entries(batchExpMap).forEach(([b, expObj]) => {
-          const exps = Object.keys(expObj);
+          const firstSch = expObj._firstSchool || 'அச்சுவேலி சரஸ்வதி வித்தியாலயம்';
+          const exps = Object.keys(expObj).filter(k => k !== '_firstSchool');
           if (exps.length > 1) {
             const detailStr = exps.map(e => `${e} (${Array.from(expObj[e]).join(', ')})`).join(' vs ');
             const firstCtx = Array.from(expObj[exps[0]])[0] || '';
@@ -11110,7 +11139,7 @@ function doGet(e) {
             alerts.push({
               severity: 'warn',
               kind: 'batch_exp_conflict',
-              school: 'அச்சுவேலி சரஸ்வதி வித்தியாலயம்', year: firstYr, group: firstGrp, vaccine: firstGrp,
+              school: firstSch, year: firstYr, group: firstGrp, vaccine: firstGrp,
               title: `Batch ${b} — Exp திகதி வித்தியாசம்`,
               detail: `ஒரே Batch (${b}) இல் வெவ்வேறு காலாவதித் திகதிகள்: ${detailStr}`
             });
@@ -11151,7 +11180,8 @@ function doGet(e) {
           <button type="button" data-vacc-audit-jump="${escapeHtml(a.school)}" data-audit-yr="${escapeHtml(a.year)}" data-audit-grp="${escapeHtml(a.group)}" class="px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-slate-700 text-white text-[10.5px] font-bold cursor-pointer shrink-0">🔎 திருத்தச் செல்</button>
         </div>`;
       }).join('');
-      return `<details open class="border-4 ${borderCls} rounded-2xl overflow-hidden shadow-md">
+      const openAttr = window._vaccAuditCollapsed ? '' : 'open';
+      return `<details id="vaccAuditDetails" ${openAttr} class="border-4 ${borderCls} rounded-2xl overflow-hidden shadow-md">
         <summary class="${headCls} px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 cursor-pointer select-none">
           <span class="text-xs sm:text-sm font-extrabold">🚨 தரவுச் சரிபார்ப்பு எச்சரிக்கை — ${urgent.length} வித்தியாசம் / சரிபார்ப்பு கண்டறியப்பட்டது!</span>
           <span class="flex flex-wrap gap-1.5 text-[10.5px] font-extrabold">
@@ -37832,13 +37862,42 @@ Write a clear, practical, structured action plan in natural Sri Lankan Tamil (ke
           vaccInnerTab = b.dataset.vaccInner;
           render();
         }));
-        container.querySelectorAll('[data-vacc-audit-jump]').forEach(b => b.addEventListener('click', () => {
-          vaccNomSchool = b.dataset.vaccAuditJump;
-          vaccNomYear = b.dataset.auditYr || vaccNomYear;
-          vaccNomGroup = b.dataset.auditGrp || 'HPV';
+        const _auditDet = container.querySelector('#vaccAuditDetails');
+        if (_auditDet) {
+          _auditDet.addEventListener('toggle', () => {
+            window._vaccAuditCollapsed = !_auditDet.open;
+          });
+        }
+        container.querySelectorAll('[data-vacc-audit-jump]').forEach(b => b.addEventListener('click', (ev) => {
+          ev.preventDefault();
+          ev.stopPropagation();
+          const targetSchool = b.dataset.vaccAuditJump;
+          const targetYear = b.dataset.auditYr || vaccNomYear;
+          const targetGroup = b.dataset.auditGrp || 'HPV';
+          vaccNomSchool = targetSchool;
+          vaccNomYear = targetYear;
+          vaccNomGroup = targetGroup;
           vaccNomFilter = 'all';
           vaccInnerTab = 'nominal';
+          window._vaccAuditCollapsed = true;
           render();
+          setTimeout(() => {
+            try {
+              const dest = document.querySelector('#vaccNomSchoolSel') || document.querySelector('[data-vacc-inner="nominal"]');
+              if (dest) {
+                dest.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                const card = dest.closest('div.bg-white') || dest.parentElement;
+                if (card) {
+                  card.style.transition = 'box-shadow 0.3s ease';
+                  card.style.boxShadow = '0 0 0 4px #4f46e5';
+                  setTimeout(() => { card.style.boxShadow = ''; }, 1800);
+                }
+              }
+              if (typeof showToast === 'function') {
+                showToast(`🔎 ${targetYear} — ${targetSchool} (${targetGroup}) திறக்கப்பட்டது!`, 'success');
+              }
+            } catch (_) {}
+          }, 80);
         }));
         container.querySelectorAll('[data-open-nom-sch]').forEach(b => b.addEventListener('click', () => {
           vaccNomSchool = b.dataset.openNomSch;
@@ -58994,7 +59053,7 @@ function doPost(e) {
     // =========================================================================
     // PHI SMART OFFICE — AUTOMATIC BOOKMARK / HOME SCREEN LIVE UPDATE ENGINE
     // =========================================================================
-    const PHI_APP_BUILD = '2026.12.18.165';
+    const PHI_APP_BUILD = '2026.12.18.166';
 
     async function clearStaleWebCaches() {
       try {
