@@ -1393,123 +1393,113 @@
           <button type="button" id="closeBackupModalBtn" class="text-xs font-bold bg-teal-800 hover:bg-teal-950 px-2.5 py-1 rounded-lg cursor-pointer">✕ மூடு</button>
         </div>
         <div class="p-4 sm:p-5 space-y-4 text-xs">
-          <!-- 0. Dedicated ICT Control Center Shortcut Banner -->
-          <div class="bg-gradient-to-r from-slate-900 to-teal-950 text-white rounded-2xl p-3.5 border border-teal-700/60 flex flex-wrap items-center justify-between gap-2.5">
+          <!-- 0. Clean Data Safety & Storage Summary (Backup Modal) -->
+          <div class="bg-gradient-to-r from-slate-900 to-teal-950 text-white rounded-2xl p-3.5 border border-teal-700/60 flex flex-wrap items-center justify-between gap-2">
             <div class="space-y-0.5">
-              <div class="text-xs sm:text-sm font-extrabold flex items-center gap-1.5">⚡ ICT கட்டுப்பாட்டு மையம் — தனிப் பிரிவு (Dedicated Module)</div>
-              <div class="text-[11px] text-teal-200">அனைத்து நவீன ICT கருவிகள், களக் கணிப்பிகள், பாதுகாப்பு &amp; தரவுத்தளத் தகவல்கள் இப்போது தனியான பிரிவில் உள்ளன.</div>
+              <div class="text-xs sm:text-sm font-extrabold flex items-center gap-1.5">🛡️ Local-First தரவுப் பாதுகாப்பு இயந்திரம் (Active)</div>
+              <div class="text-[11px] text-teal-200">அனைத்து 17 தொகுதிகளின் தரவுகளும் சாதனத்திலேயே பாதுகாப்பாகவும் Google Drive Sync-க்கு தயாராகவும் உள்ளன.</div>
             </div>
-            <button type="button" id="phiOpenIctCenterFromBackupBtn" onclick="document.getElementById('backupModal')?.classList.add('hidden'); if (typeof activeModule !== 'undefined') { activeModule = 'ict_center'; render(); }" class="px-3.5 py-1.5 rounded-xl bg-emerald-400 hover:bg-emerald-300 text-slate-950 font-extrabold text-xs cursor-pointer shrink-0">⚡ ICT மையம் திற →</button>
+            <button type="button" onclick="if(typeof PhiModernSuite!=='undefined') PhiModernSuite.undoLastChange();" class="px-3 py-1.5 rounded-xl bg-sky-500/30 hover:bg-sky-500/45 border border-sky-300/40 text-sky-100 font-bold text-xs cursor-pointer shrink-0">↩️ Undo</button>
           </div>
           <div id="phiIctDockHost" class="hidden">
           <!-- 0. PhiRecordDB v2 Enterprise Local-First Database Telemetry -->
-          <div id="phiRecordDbHealthCard" class="bg-gradient-to-br from-slate-900 to-teal-950 text-white rounded-2xl p-3.5 sm:p-4 border border-teal-700/60 shadow-sm space-y-2">
+          <div id="phiRecordDbHealthCard" class="bg-gradient-to-br from-slate-900 to-teal-950 text-white rounded-2xl p-4 sm:p-5 border border-teal-700/60 shadow-sm space-y-4">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div class="flex items-center gap-2">
                 <span class="inline-flex h-2.5 w-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
-                <span class="text-xs sm:text-sm font-extrabold tracking-tight">🛡️ PhiRecordDB v2 — நவீன Local-First தரவுத்தள இயந்திரம்</span>
+                <span class="text-xs sm:text-sm font-extrabold tracking-tight">🛡️ தரவுப் பாதுகாப்பு &amp; சேமிப்பக நிலை</span>
               </div>
-              <span id="phiRdbPersistBadge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/50 text-emerald-200">Active</span>
+              <div class="flex items-center gap-2">
+                <button type="button" id="phiUndoLastEditBtn" class="px-2.5 py-1 rounded-lg bg-sky-500/25 hover:bg-sky-500/40 border border-sky-300/40 text-sky-100 text-[11px] font-bold cursor-pointer">↩️ கடைசி மாற்றம் ரத்து (Undo)</button>
+                <span id="phiRdbPersistBadge" class="text-[10px] font-bold px-2.5 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/50 text-emerald-200">பாதுகாப்பானது</span>
+              </div>
             </div>
-            <div id="phiRdbStatsGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-[11px]">
-              <div class="bg-white/10 rounded-xl px-2.5 py-1.5"><div class="text-teal-200 text-[10px]">தனிப்பட்ட பதிவுகள் (Rows)</div><div id="phiRdbRowCnt" class="font-extrabold text-sm">...</div></div>
-              <div class="bg-white/10 rounded-xl px-2.5 py-1.5"><div class="text-teal-200 text-[10px]">Binary Media Blobs</div><div id="phiRdbBlobCnt" class="font-extrabold text-sm">...</div></div>
-              <div class="bg-white/10 rounded-xl px-2.5 py-1.5"><div class="text-teal-200 text-[10px]">WAL பதிவுகள்</div><div id="phiRdbWalCnt" class="font-extrabold text-sm">...</div></div>
-              <div class="bg-white/10 rounded-xl px-2.5 py-1.5"><div class="text-teal-200 text-[10px]">சேமிப்பக அளவு</div><div id="phiRdbQuotaTxt" class="font-extrabold text-sm">...</div></div>
+
+            <div id="phiRdbStatsGrid" class="grid grid-cols-3 gap-2 text-[11px]">
+              <div class="bg-white/10 rounded-xl px-3 py-2"><div class="text-teal-200 text-[10px]">சேமிக்கப்பட்ட பதிவுகள்</div><div id="phiRdbRowCnt" class="font-extrabold text-sm">...</div></div>
+              <div class="bg-white/10 rounded-xl px-3 py-2"><div class="text-teal-200 text-[10px]">சேமிக்கப்பட்ட படங்கள்</div><div id="phiRdbBlobCnt" class="font-extrabold text-sm">...</div></div>
+              <div class="bg-white/10 rounded-xl px-3 py-2"><div class="text-teal-200 text-[10px]">சேமிப்பகப் பயன்பாடு</div><div id="phiRdbQuotaTxt" class="font-extrabold text-sm">...</div></div>
             </div>
-            <div id="phiRdbLayersRow" class="flex flex-wrap gap-1.5 text-[10px] text-teal-100"></div>
-            <div class="pt-1.5 border-t border-white/10 flex flex-wrap items-center justify-between gap-2 text-[10.5px]">
-              <span id="phiSha256SealBadge" class="font-mono text-emerald-200 truncate">🔐 SHA-256 முத்திரை: சரிபார்க்கப்படுகிறது...</span>
-              <input id="phiIctToolFilterInp" type="search" placeholder="🔍 ICT கருவி தேடு (NIC, GPS, QR, Chlorine, BMI...)" class="w-full sm:w-64 rounded-lg bg-white/10 border border-teal-400/40 px-2.5 py-1 text-[11px] text-white placeholder-teal-200/70 focus:outline-none focus:border-emerald-300" />
-              <div id="phiIctToolsContainer" class="flex flex-wrap gap-1.5 w-full">
-                <button type="button" id="phiWakeLockToggleBtn" class="px-2.5 py-1 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 border border-amber-300/40 text-amber-100 font-bold cursor-pointer">🔆 Screen Awake: OFF</button>
-                <button type="button" id="phiUndoLastEditBtn" class="px-2.5 py-1 rounded-lg bg-sky-500/20 hover:bg-sky-500/30 border border-sky-300/40 text-sky-100 font-bold cursor-pointer">↩️ Undo (Ctrl+Z)</button>
-                <button type="button" id="phiRunDiagnosticsBtn" class="px-2.5 py-1 rounded-lg bg-emerald-500/25 hover:bg-emerald-500/35 border border-emerald-300/50 text-white font-bold cursor-pointer">🩺 17-தொகுதி சுய-பரிசோதனை</button>
-                <button type="button" id="phiVoiceBriefBtn" class="px-2.5 py-1 rounded-lg bg-violet-500/25 hover:bg-violet-500/35 border border-violet-300/50 text-violet-100 font-bold cursor-pointer">🔊 இன்றைய சுருக்கம் கேள்</button>
-                <button type="button" id="phiQrPairBtn" class="px-2.5 py-1 rounded-lg bg-cyan-500/25 hover:bg-cyan-500/35 border border-cyan-300/50 text-cyan-100 font-bold cursor-pointer">📱 QR சாதன இணைப்பு</button>
-                <button type="button" id="phiPrivacyBtn" class="px-2.5 py-1 rounded-lg bg-rose-500/25 hover:bg-rose-500/35 border border-rose-300/50 text-rose-100 font-bold cursor-pointer" title="Alt+P">👁️‍🗨️ Privacy Shield</button>
-                <button type="button" id="phiThemeCycleBtn" class="px-2.5 py-1 rounded-lg bg-indigo-500/25 hover:bg-indigo-500/35 border border-indigo-300/50 text-indigo-100 font-bold cursor-pointer" title="Alt+D">🌗 காட்சி: இயல்பு</button>
-                <button type="button" id="phiFontCycleBtn" class="px-2.5 py-1 rounded-lg bg-slate-500/30 hover:bg-slate-500/40 border border-slate-300/40 text-white font-bold cursor-pointer">🔤 எழுத்து: A</button>
-                <button type="button" id="phiWhatsappBriefBtn" class="px-2.5 py-1 rounded-lg bg-green-500/25 hover:bg-green-500/35 border border-green-300/50 text-green-100 font-bold cursor-pointer" title="Alt+W">📋 WhatsApp அறிக்கை</button>
-                <button type="button" id="phiNativeSaveFileBtn" class="px-2.5 py-1 rounded-lg bg-teal-500/25 hover:bg-teal-500/35 border border-teal-300/50 text-teal-100 font-bold cursor-pointer">📂 கோப்புறையில் சேமி</button>
-                <button type="button" id="phiGpsStampBtn" class="px-2.5 py-1 rounded-lg bg-emerald-600/35 hover:bg-emerald-600/50 border border-emerald-300/50 text-emerald-100 font-bold cursor-pointer">📍 உடனடி GPS முத்திரை</button>
-                <button type="button" id="phiBarcodeScanBtn" class="px-2.5 py-1 rounded-lg bg-fuchsia-500/25 hover:bg-fuchsia-500/35 border border-fuchsia-300/50 text-fuchsia-100 font-bold cursor-pointer">📷 QR / Barcode ஸ்கேன்</button>
-                <button type="button" id="phiQuickPinBtn" class="px-2.5 py-1 rounded-lg bg-orange-500/25 hover:bg-orange-500/35 border border-orange-300/50 text-orange-100 font-bold cursor-pointer">🔒 Quick-PIN பூட்டு</button>
-                <button type="button" id="phiExcelCsvBtn" class="px-2.5 py-1 rounded-lg bg-lime-500/25 hover:bg-lime-500/35 border border-lime-300/50 text-lime-100 font-bold cursor-pointer">📊 Excel CSV (தமிழ்)</button>
-                <button type="button" id="phiSpeedBenchBtn" class="px-2.5 py-1 rounded-lg bg-cyan-500/25 hover:bg-cyan-500/35 border border-cyan-300/50 text-cyan-100 font-bold cursor-pointer">⚡ வேகப் பரிசோதனை</button>
-                <label class="px-2.5 py-1 rounded-lg bg-rose-600/35 hover:bg-rose-600/50 border border-rose-300/50 text-rose-100 font-bold cursor-pointer inline-flex items-center">
-                  📸 சான்றுப் புகைப்படம்
+            <!-- Hidden internal telemetry anchors preserved for background compatibility -->
+            <span id="phiRdbWalCnt" class="hidden">0</span>
+            <div id="phiRdbLayersRow" class="hidden"></div>
+            <span id="phiSha256SealBadge" class="hidden"></span>
+
+            <!-- Active Tool Workspace Output (appears right at top when a tool is clicked) -->
+            <div id="phiFieldIctOutput" class="hidden rounded-xl bg-black/45 border border-emerald-400/50 p-3 text-xs text-teal-50 space-y-2"></div>
+            <div id="phiDiagOutput" class="hidden rounded-xl bg-black/30 border border-teal-500/40 p-2.5 text-[11px] text-teal-50 space-y-1"></div>
+
+            <!-- Curated 12 Essential Non-Duplicate Tools Grid -->
+            <div class="pt-2 border-t border-white/10 space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="text-xs font-extrabold text-emerald-200">🧰 அத்தியாவசியக் கள &amp; அலுவலகக் கருவிகள் (12)</span>
+                <input id="phiIctToolFilterInp" type="search" placeholder="🔍 கருவி தேடு (NIC, GPS, கிருமிநாசினி, அவசர...)" class="w-full sm:w-64 rounded-lg bg-white/10 border border-teal-400/40 px-2.5 py-1 text-xs text-white placeholder-teal-200/70 focus:outline-none focus:border-emerald-300" />
+              </div>
+
+              <div id="phiIctToolsContainer" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+                <!-- Group 1: Display & Privacy (4) -->
+                <button type="button" id="phiPrivacyBtn" data-cat="display" class="text-left p-3 rounded-xl bg-white/10 hover:bg-white/15 border border-rose-300/35 transition cursor-pointer space-y-1">
+                  <div class="font-extrabold text-xs text-rose-200">👁️‍🗨️ திரை மறைப்பு (Privacy Shield)</div>
+                  <div class="text-[11px] text-slate-200/90 leading-snug">மற்றவர்கள் அருகில் இருக்கும்போது திரையை உடனே மங்கலாக்கித் தரவைப் பாதுகாக்கும்.</div>
+                </button>
+
+                <button type="button" id="phiThemeCycleBtn" data-cat="display" class="text-left p-3 rounded-xl bg-white/10 hover:bg-white/15 border border-amber-300/35 transition cursor-pointer space-y-1">
+                  <div class="font-extrabold text-xs text-amber-200">🌗 காட்சி: இயல்பு (பகல் / இரவு)</div>
+                  <div class="text-[11px] text-slate-200/90 leading-snug">வெயிலில் தெளிவாகப் பார்க்க அல்லது இரவில் கண்கள் வலிக்காமல் பார்க்கத் திரையை மாற்றும்.</div>
+                </button>
+
+                <button type="button" id="phiFontCycleBtn" data-cat="display" class="text-left p-3 rounded-xl bg-white/10 hover:bg-white/15 border border-sky-300/35 transition cursor-pointer space-y-1">
+                  <div class="font-extrabold text-xs text-sky-200">🔤 எழுத்து அளவு: A (பெரிதாக்கு / சிறிதாக்கு)</div>
+                  <div class="text-[11px] text-slate-200/90 leading-snug">வாசிக்க வசதியாக முழுச் செயலியின் எழுத்து அளவை உடனடியாக மாற்றும்.</div>
+                </button>
+
+                <button type="button" id="phiWakeLockToggleBtn" data-cat="display" class="text-left p-3 rounded-xl bg-white/10 hover:bg-white/15 border border-yellow-300/35 transition cursor-pointer space-y-1">
+                  <div class="font-extrabold text-xs text-yellow-200">🔆 திரை அணையாமல் வை (Screen Awake: OFF)</div>
+                  <div class="text-[11px] text-slate-200/90 leading-snug">களப் பரிசோதனையின் போது தொலைபேசித் திரை தானாக அணையாமல் வைத்திருக்கும்.</div>
+                </button>
+
+                <!-- Group 2: Field Work & Evidence (4) -->
+                <label data-cat="field" class="text-left p-3 rounded-xl bg-white/10 hover:bg-white/15 border border-emerald-300/40 transition cursor-pointer space-y-1 block">
+                  <div class="font-extrabold text-xs text-emerald-200">📸 திகதி–GPS முத்திரைப் புகைப்படம்</div>
+                  <div class="text-[11px] text-slate-200/90 leading-snug">படத்தில் PHI பிரிவு, திகதி, நேரம் &amp; GPS இணைத்து நீதிமன்ற ஆதாரப் படமாகச் சேமிக்கும்.</div>
                   <input id="phiForensicPhotoInp" type="file" accept="image/*" capture="environment" class="hidden" />
                 </label>
-                <button type="button" id="phiVoiceNoteBtn" class="px-2.5 py-1 rounded-lg bg-blue-500/25 hover:bg-blue-500/35 border border-blue-300/50 text-blue-100 font-bold cursor-pointer">🎙️ குரல் குறிப்பு</button>
-                <button type="button" id="phiSignPadBtn" class="px-2.5 py-1 rounded-lg bg-purple-500/25 hover:bg-purple-500/35 border border-purple-300/50 text-purple-100 font-bold cursor-pointer">✍️ டிஜிட்டல் கையொப்பம்</button>
-                <button type="button" id="phiExecPrintBtn" class="px-2.5 py-1 rounded-lg bg-slate-200/20 hover:bg-slate-200/30 border border-slate-300/50 text-white font-bold cursor-pointer">🖨️ A4 சுருக்க அச்சு</button>
-                <button type="button" id="phiDupScanBtn" class="px-2.5 py-1 rounded-lg bg-yellow-500/25 hover:bg-yellow-500/35 border border-yellow-300/50 text-yellow-100 font-bold cursor-pointer">🔍 இரட்டைப் பதிவு சரிபார்ப்பு</button>
-                <button type="button" id="phiIcsReminderBtn" class="px-2.5 py-1 rounded-lg bg-sky-600/35 hover:bg-sky-600/50 border border-sky-300/50 text-sky-100 font-bold cursor-pointer">📅 Calendar நினைவூட்டி (.ics)</button>
-                <button type="button" id="phiGisExportBtn" class="px-2.5 py-1 rounded-lg bg-emerald-500/30 hover:bg-emerald-500/45 border border-emerald-300/50 text-emerald-100 font-bold cursor-pointer">🌍 GIS Map (.geojson)</button>
-                <button type="button" id="phiQuickSmsWaBtn" class="px-2.5 py-1 rounded-lg bg-green-600/35 hover:bg-green-600/50 border border-green-300/50 text-green-100 font-bold cursor-pointer">💬 விரைவு WhatsApp / SMS</button>
-                <button type="button" id="phiTrendPulseBtn" class="px-2.5 py-1 rounded-lg bg-indigo-500/35 hover:bg-indigo-500/50 border border-indigo-300/50 text-indigo-100 font-bold cursor-pointer">📈 17-தொகுதி நுண்ணறிவு</button>
-                <button type="button" id="phiQrAuditCertBtn" class="px-2.5 py-1 rounded-lg bg-amber-500/30 hover:bg-amber-500/45 border border-amber-300/50 text-amber-100 font-bold cursor-pointer">🎫 QR தணிக்கைச் சான்று</button>
-                <button type="button" id="phiLegalCalcBtn" class="px-2.5 py-1 rounded-lg bg-rose-500/30 hover:bg-rose-500/45 border border-rose-300/50 text-rose-100 font-bold cursor-pointer">⚖️ சட்டக் காலக்கெடு கணிப்பான்</button>
-                <button type="button" id="phiOmniSpotlightBtn" class="px-2.5 py-1 rounded-lg bg-teal-400/30 hover:bg-teal-400/45 border border-teal-200/50 text-white font-bold cursor-pointer">🔎 17-தொகுதி அதிவேகத் தேடல்</button>
-                <button type="button" id="phiMohEmailBtn" class="px-2.5 py-1 rounded-lg bg-blue-600/35 hover:bg-blue-600/50 border border-blue-300/50 text-blue-100 font-bold cursor-pointer">📧 MOH மின்னஞ்சல் அறிக்கை</button>
-                <button type="button" id="phiFieldTimerBtn" class="px-2.5 py-1 rounded-lg bg-violet-600/35 hover:bg-violet-600/50 border border-violet-300/50 text-violet-100 font-bold cursor-pointer">⏱️ களப்பணி நேரக்கணிப்பான்</button>
-                <button type="button" id="phiStorageMeterBtn" class="px-2.5 py-1 rounded-lg bg-slate-400/25 hover:bg-slate-400/40 border border-slate-200/40 text-white font-bold cursor-pointer">💾 சேமிப்பகத் திறன் மானி</button>
-                <button type="button" id="phiNicDecodeBtn" class="px-2.5 py-1 rounded-lg bg-emerald-500/30 hover:bg-emerald-500/45 border border-emerald-300/50 text-emerald-100 font-bold cursor-pointer">🪪 இலங்கை NIC கணிப்பான்</button>
-                <button type="button" id="phiChlorineCalcBtn" class="px-2.5 py-1 rounded-lg bg-cyan-600/35 hover:bg-cyan-600/50 border border-cyan-300/50 text-cyan-100 font-bold cursor-pointer">💧 குளோரின் அளவு கணிப்பான்</button>
-                <button type="button" id="phiBmiCalcBtn" class="px-2.5 py-1 rounded-lg bg-pink-500/30 hover:bg-pink-500/45 border border-pink-300/50 text-pink-100 font-bold cursor-pointer">⚖️ உடனடி BMI கணிப்பான்</button>
-                <button type="button" id="phiEmergencyDialBtn" class="px-2.5 py-1 rounded-lg bg-red-600/40 hover:bg-red-600/55 border border-red-300/60 text-white font-bold cursor-pointer">🚨 அவசரத் தொடர்பு எண்கள்</button>
-                <button type="button" id="phiGpsDistBtn" class="px-2.5 py-1 rounded-lg bg-teal-500/30 hover:bg-teal-500/45 border border-teal-300/50 text-teal-100 font-bold cursor-pointer">📏 GPS தூர / Cluster கணிப்பான்</button>
-                <button type="button" id="phiEpiSchedBtn" class="px-2.5 py-1 rounded-lg bg-sky-500/30 hover:bg-sky-500/45 border border-sky-300/50 text-sky-100 font-bold cursor-pointer">💉 EPI தடுப்பூசி அட்டவணை</button>
-                <button type="button" id="phiUnitConvBtn" class="px-2.5 py-1 rounded-lg bg-indigo-500/30 hover:bg-indigo-500/45 border border-indigo-300/50 text-indigo-100 font-bold cursor-pointer">📐 கிணறு / Cold-Chain மாற்றி</button>
-                <button type="button" id="phiCourtChkBtn" class="px-2.5 py-1 rounded-lg bg-amber-600/35 hover:bg-amber-600/50 border border-amber-300/50 text-amber-100 font-bold cursor-pointer">✅ வழக்குத் தயாரிப்புப் பட்டியல்</button>
-                <button type="button" id="phiVcardBtn" class="px-2.5 py-1 rounded-lg bg-emerald-600/35 hover:bg-emerald-600/50 border border-emerald-300/50 text-emerald-100 font-bold cursor-pointer">📇 PHI விசிட்டிங் கார்ட் (.vcf)</button>
-                <button type="button" id="phiFoodGradeBtn" class="px-2.5 py-1 rounded-lg bg-orange-500/30 hover:bg-orange-500/45 border border-orange-300/50 text-orange-100 font-bold cursor-pointer">🍽️ உணவு வளாகத் தரமதிப்பீடு</button>
-                <button type="button" id="phiEntomoIdxBtn" class="px-2.5 py-1 rounded-lg bg-rose-600/35 hover:bg-rose-600/50 border border-rose-300/50 text-rose-100 font-bold cursor-pointer">🦟 HI / CI / BI குறியீடு</button>
-                <button type="button" id="phiSiteSketchBtn" class="px-2.5 py-1 rounded-lg bg-cyan-500/30 hover:bg-cyan-500/45 border border-cyan-300/50 text-cyan-100 font-bold cursor-pointer">🗺️ கள வரைபடப் பலகை</button>
-                <button type="button" id="phiTextCleanerBtn" class="px-2.5 py-1 rounded-lg bg-slate-300/20 hover:bg-slate-300/30 border border-slate-200/40 text-white font-bold cursor-pointer">📝 உரைச் சரிபார்ப்பு</button>
-                <button type="button" id="phiSyncScratchBtn" class="px-2.5 py-1 rounded-lg bg-yellow-500/30 hover:bg-yellow-500/45 border border-yellow-300/50 text-yellow-100 font-bold cursor-pointer">📌 Sync குறிப்புப் பலகை</button>
-                <button type="button" id="phiAudioRecBtn" class="px-2.5 py-1 rounded-lg bg-rose-500/35 hover:bg-rose-500/50 border border-rose-300/50 text-rose-100 font-bold cursor-pointer">🎤 களப்பணி ஒலிப்பதிவு</button>
-                <button type="button" id="phiLawRefBtn" class="px-2.5 py-1 rounded-lg bg-indigo-600/35 hover:bg-indigo-600/50 border border-indigo-300/50 text-indigo-100 font-bold cursor-pointer">📚 சட்டப் பிரிவு வழிகாட்டி</button>
-                <button type="button" id="phiCustomQrBtn" class="px-2.5 py-1 rounded-lg bg-teal-600/35 hover:bg-teal-600/50 border border-teal-300/50 text-teal-100 font-bold cursor-pointer">🔲 தனிப்பயன் QR உருவாக்கி</button>
-                <button type="button" id="phiMileageBtn" class="px-2.5 py-1 rounded-lg bg-sky-600/35 hover:bg-sky-600/50 border border-sky-300/50 text-sky-100 font-bold cursor-pointer">🚗 பயணத் தூரக் கணிப்பான்</button>
-                <button type="button" id="phiAuditReceiptBtn" class="px-2.5 py-1 rounded-lg bg-emerald-500/30 hover:bg-emerald-500/45 border border-emerald-300/50 text-emerald-100 font-bold cursor-pointer">🧾 காப்புப்பிரதி இரசீது</button>
-                <label class="px-2.5 py-1 rounded-lg bg-teal-500/35 hover:bg-teal-500/50 border border-teal-200/50 text-teal-100 font-bold cursor-pointer inline-flex items-center">
-                  🗜️ புகைப்பட அளவு சுருக்கி
-                  <input id="phiPhotoCompInp" type="file" accept="image/*" class="hidden" />
-                </label>
-                <button type="button" id="phiOutbreakCalcBtn" class="px-2.5 py-1 rounded-lg bg-red-500/35 hover:bg-red-500/50 border border-red-300/50 text-red-100 font-bold cursor-pointer">🚨 தொற்றுநோய் எச்சரிக்கை</button>
-                <button type="button" id="phiGlossaryBtn" class="px-2.5 py-1 rounded-lg bg-purple-600/35 hover:bg-purple-600/50 border border-purple-300/50 text-purple-100 font-bold cursor-pointer">📖 PHI கலைச்சொல் அகராதி</button>
-                <button type="button" id="phiRefGenBtn" class="px-2.5 py-1 rounded-lg bg-amber-500/35 hover:bg-amber-500/50 border border-amber-300/50 text-amber-100 font-bold cursor-pointer">🏷️ கோப்பு இலக்க உருவாக்கி</button>
-                <button type="button" id="phiShortcutGuideBtn" class="px-2.5 py-1 rounded-lg bg-slate-500/35 hover:bg-slate-500/50 border border-slate-300/50 text-white font-bold cursor-pointer">⌨️ குறுக்குவழி வழிகாட்டி</button>
-                <button type="button" id="phiCompassBtn" class="px-2.5 py-1 rounded-lg bg-sky-500/35 hover:bg-sky-500/50 border border-sky-300/50 text-sky-100 font-bold cursor-pointer">🧭 டிஜிட்டல் திசைகாட்டி</button>
-                <button type="button" id="phiNoiseMeterBtn" class="px-2.5 py-1 rounded-lg bg-rose-600/35 hover:bg-rose-600/50 border border-rose-300/50 text-rose-100 font-bold cursor-pointer">🔊 ஒலி மாசு அளவி (dB)</button>
-                <button type="button" id="phiSetbackFineBtn" class="px-2.5 py-1 rounded-lg bg-amber-600/35 hover:bg-amber-600/50 border border-amber-300/50 text-amber-100 font-bold cursor-pointer">⚖️ கிணறு–கழிவு & அபராதம்</button>
-                <button type="button" id="phiBeforeAfterBtn" class="px-2.5 py-1 rounded-lg bg-indigo-500/35 hover:bg-indigo-500/50 border border-indigo-300/50 text-indigo-100 font-bold cursor-pointer">🖼️ முன்–பின் பட ஒப்பீடு</button>
-                <button type="button" id="phiDiffToolBtn" class="px-2.5 py-1 rounded-lg bg-emerald-600/35 hover:bg-emerald-600/50 border border-emerald-300/50 text-emerald-100 font-bold cursor-pointer">🔐 ஆவண மாற்றக் கண்டறிவி</button>
-                <button type="button" id="phiHeatIndexBtn" class="px-2.5 py-1 rounded-lg bg-orange-500/35 hover:bg-orange-500/50 border border-orange-300/50 text-orange-100 font-bold cursor-pointer">🌡️ வெப்ப அழுத்தக் கணிப்பி</button>
-                <button type="button" id="phiTorchSosBtn" class="px-2.5 py-1 rounded-lg bg-yellow-500/35 hover:bg-yellow-500/50 border border-yellow-300/50 text-yellow-100 font-bold cursor-pointer">🔦 கள விளக்கு & SOS</button>
-                <button type="button" id="phiDataQualityBtn" class="px-2.5 py-1 rounded-lg bg-cyan-600/35 hover:bg-cyan-600/50 border border-cyan-300/50 text-cyan-100 font-bold cursor-pointer">📊 தரவுத் தர ஆய்வாளர்</button>
-                <button type="button" id="phiPassGenBtn" class="px-2.5 py-1 rounded-lg bg-violet-600/35 hover:bg-violet-600/50 border border-violet-300/50 text-violet-100 font-bold cursor-pointer">🔑 பாதுகாப்பான கடவுச்சொல்</button>
-                <button type="button" id="phiChlorineTimerBtn" class="px-2.5 py-1 rounded-lg bg-teal-600/35 hover:bg-teal-600/50 border border-teal-300/50 text-teal-100 font-bold cursor-pointer">⏱️ குளோரின் / கள டைமர்</button>
-                <button type="button" id="phiSampleLabelBtn" class="px-2.5 py-1 rounded-lg bg-blue-600/35 hover:bg-blue-600/50 border border-blue-300/50 text-blue-100 font-bold cursor-pointer">🧪 மாதிரி லேபிள் உருவாக்கி</button>
-                <button type="button" id="phiDrainSlopeBtn" class="px-2.5 py-1 rounded-lg bg-lime-600/35 hover:bg-lime-600/50 border border-lime-300/50 text-lime-100 font-bold cursor-pointer">📐 வடிகால் சாய்வு அளவி</button>
-                <button type="button" id="phiDisinfectBtn" class="px-2.5 py-1 rounded-lg bg-cyan-500/35 hover:bg-cyan-500/50 border border-cyan-200/50 text-cyan-100 font-bold cursor-pointer">🧴 கிருமிநாசினி கணிப்பி</button>
-                <button type="button" id="phiEpiWeekBtn" class="px-2.5 py-1 rounded-lg bg-fuchsia-600/35 hover:bg-fuchsia-600/50 border border-fuchsia-300/50 text-fuchsia-100 font-bold cursor-pointer">📅 தொற்றுநோய் வாரம் (Epi-Wk)</button>
-                <button type="button" id="phiListCleanBtn" class="px-2.5 py-1 rounded-lg bg-emerald-500/35 hover:bg-emerald-500/50 border border-emerald-200/50 text-emerald-100 font-bold cursor-pointer">📋 பட்டியல் சுத்திகரிப்பி</button>
-              </div>
-            </div>
-            <div id="phiDiagnosticsOutput" class="hidden rounded-xl bg-black/30 border border-teal-500/40 p-2.5 text-[10.5px] text-teal-50 space-y-1"></div>
-            <div id="phiFieldIctOutput" class="hidden rounded-xl bg-black/35 border border-emerald-400/40 p-2.5 text-[11px] text-teal-50 space-y-1.5"></div>
-            <div id="phiQrPairPanel" class="hidden rounded-xl bg-white text-slate-900 border border-cyan-300 p-3 flex flex-col sm:flex-row items-center gap-3">
-              <div id="phiQrImgBox" class="shrink-0 w-36 h-36 rounded-xl border border-slate-200 bg-slate-50 flex items-center justify-center overflow-hidden"></div>
-              <div class="space-y-1.5 text-[11px] flex-1 min-w-0">
-                <div class="font-extrabold text-teal-950">📱 1-Scan Cross-Device Sync QR (iPhone / Android / Laptop)</div>
-                <p class="text-slate-600">உங்கள் மற்றைய தொலைபேசி கமராவால் இந்த QR-ஐ Scan செய்தவுடன் Google Drive Auto-Sync தானாக இணைந்து தரவுகள் உடனே ஒத்திசைக்கப்படும்.</p>
-                <div class="flex flex-wrap gap-1.5 pt-1">
-                  <button type="button" id="phiQrCopyUrlBtn" class="px-2.5 py-1 rounded-lg bg-teal-700 hover:bg-teal-800 text-white font-bold cursor-pointer">📋 இணைப்பு நகலெடு</button>
-                  <button type="button" id="phiQrCloseBtn" class="px-2.5 py-1 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold cursor-pointer">✕ மூடு</button>
-                </div>
+
+                <button type="button" id="phiSiteSketchBtn" data-cat="field" class="text-left p-3 rounded-xl bg-white/10 hover:bg-white/15 border border-teal-300/40 transition cursor-pointer space-y-1">
+                  <div class="font-extrabold text-xs text-teal-200">🗺️ கள வரைபடப் பலகை (Site Sketch)</div>
+                  <div class="text-[11px] text-slate-200/90 leading-snug">நீதிமன்ற வழக்குகளுக்கான வீடு, கிணறு, குடம்பி இடங்களின் வரைபடத்தை வரைந்து PNG ஆகச் சேமிக்கும்.</div>
+                </button>
+
+                <button type="button" id="phiAudioRecBtn" data-cat="field" class="text-left p-3 rounded-xl bg-white/10 hover:bg-white/15 border border-rose-300/40 transition cursor-pointer space-y-1">
+                  <div class="font-extrabold text-xs text-rose-200">🎤 களப்பணி ஒலிப்பதிவு (Voice Memo)</div>
+                  <div class="text-[11px] text-slate-200/90 leading-snug">களப் பரிசோதனைக் குறிப்புகளை இணையமின்றி ஒலிப்பதிவு செய்து கேட்டுப் பதிவிறக்க உதவும்.</div>
+                </button>
+
+                <button type="button" id="phiGpsStampBtn" data-cat="field" class="text-left p-3 rounded-xl bg-white/10 hover:bg-white/15 border border-cyan-300/40 transition cursor-pointer space-y-1">
+                  <div class="font-extrabold text-xs text-cyan-200">📍 உடனடி GPS முத்திரை</div>
+                  <div class="text-[11px] text-slate-200/90 leading-snug">தற்போதைய இடத்தின் துல்லியமான GPS ஆயத்தொலைவுகளை எடுத்து Google Maps இணைப்புடன் நகலெடுக்கும்.</div>
+                </button>
+
+                <!-- Group 3: Daily PHI Utilities (4) -->
+                <button type="button" id="phiNicDecodeBtn" data-cat="util" class="text-left p-3 rounded-xl bg-white/10 hover:bg-white/15 border border-indigo-300/40 transition cursor-pointer space-y-1">
+                  <div class="font-extrabold text-xs text-indigo-200">🪪 இலங்கை NIC விபரக் கணிப்பி</div>
+                  <div class="text-[11px] text-slate-200/90 leading-snug">பழைய (9 இலக்க) அல்லது புதிய (12 இலக்க) NIC-இலிருந்து பிறந்த திகதி, வயது &amp; பாலினத்தைக் காட்டும்.</div>
+                </button>
+
+                <button type="button" id="phiLegalCalcBtn" data-cat="util" class="text-left p-3 rounded-xl bg-white/10 hover:bg-white/15 border border-amber-300/40 transition cursor-pointer space-y-1">
+                  <div class="font-extrabold text-xs text-amber-200">⚖️ சட்டக் காலக்கெடு கணிப்பி</div>
+                  <div class="text-[11px] text-slate-200/90 leading-snug">சிவப்பு அறிவித்தல் (7/14 நாட்கள்) மற்றும் H-411/நீதிமன்றக் காலக்கெடு முடிவுத் திகதியைத் துல்லியமாகக் காட்டும்.</div>
+                </button>
+
+                <button type="button" id="phiDisinfectBtn" data-cat="util" class="text-left p-3 rounded-xl bg-white/10 hover:bg-white/15 border border-cyan-300/40 transition cursor-pointer space-y-1">
+                  <div class="font-extrabold text-xs text-cyan-200">🧴 கிருமிநாசினி / பிளீச் கணிப்பி</div>
+                  <div class="text-[11px] text-slate-200/90 leading-snug">500 / 1,000 / 5,000 ppm கிருமிநாசினிக் கரைசல் தயாரிக்கத் தேவையான பிளீச் / தூள் அளவைக் கணக்கிடும்.</div>
+                </button>
+
+                <button type="button" id="phiEmergencyDialBtn" data-cat="util" class="text-left p-3 rounded-xl bg-white/10 hover:bg-white/15 border border-red-400/50 transition cursor-pointer space-y-1">
+                  <div class="font-extrabold text-xs text-red-200">🚨 அவசரத் தொடர்பு எண்கள்</div>
+                  <div class="text-[11px] text-slate-200/90 leading-snug">1990 சுவசரிய, 119 பொலிஸ், 110 தீயணைப்பு, நச்சுத் தகவல் நிலையத்தை இணையமின்றி உடனே அழைக்கலாம்.</div>
+                </button>
               </div>
             </div>
           </div>
@@ -2932,8 +2922,7 @@ function doGet(e) {
       { id: 'files', num: '13', en: 'Files & Documents', enSub: 'Archive, Edit & Re-download All Docs', ta: 'ஆவணக் காப்பகம்', si: 'ලිපිගොනු සහ ලේඛන', siSub: 'සියලුම ලේඛන සංරක්ෂණය', active: true },
       { id: 'ai', num: '14', en: 'AI-Based Public Health Analytics', enSub: 'Gemini AI Outbreak & Policy Briefs', ta: 'AI பொது சுகாதார பகுப்பாய்வு', si: 'AI මහජන සෞඛ්‍ය විශ්ලේෂණය', siSub: 'ස්මාර්ට් දත්ත විශ්ලේෂණය', active: true },
       { id: 'gis', num: '15', en: 'GIS Mapping', enSub: 'GN Division Risk & Hotspot Map', ta: 'GN பிரிவு அபாய வரைபடம்', si: 'අවදානම් සිතියම්කරණය', siSub: 'ග්‍රාම නිලධාරී වසම් සිතියම', active: true },
-      { id: 'hr', num: '16', en: 'Inventory & HR Management', enSub: 'Stock, Equipment & Staff', ta: 'இருப்பு & பணியாளர் மேலாண்மை', si: 'බඩු තොග සහ කාර්ය මණ්ඩලය', siSub: 'උපකරණ සහ සේවක කළමනාකරණය', active: true },
-      { id: 'ict_center', num: '17', en: 'ICT Control Center', enSub: 'Smart Field & Digital Command Hub', ta: 'ICT கட்டுப்பாட்டு மையம்', si: 'ICT පාලන මධ්‍යස්ථානය', siSub: 'නවීන ඩිජිටල් ක්ෂේත්‍ර මෙවලම්', active: true }
+      { id: 'hr', num: '16', en: 'Inventory & HR Management', enSub: 'Stock, Equipment & Staff', ta: 'இருப்பு & பணியாளர் மேலாண்மை', si: 'බඩු තොග සහ කාර්ය මණ්ඩලය', siSub: 'උපකරණ සහ සේවක කළමනාකරණය', active: true }
     ];
 
     const SAMPLE_GUIDE = {
@@ -52067,83 +52056,478 @@ ${curHtml}`;
       applyActive(activeIdx);
     }
 
-    function renderIctCenterModule(container) {
-      const ictCard = document.getElementById('phiRecordDbHealthCard');
-      const toolsBox = document.getElementById('phiIctToolsContainer');
-      const totalTools = toolsBox ? toolsBox.children.length : 70;
+    // =========================================================================
+    // PHI SMART OFFICE — 17-MODULE MODERNIZATION ENGINE (MODULES 0 THROUGH 16)
+    //   Injects live, zero-bloat, module-specific modern intelligence & actions
+    //   directly inside each of the 17 existing core modules.
+    // =========================================================================
+    function phiRenderModernModuleUpgrades(container, modId) {
+      if (!container || !state) return;
+      try {
+        const old = container.querySelector('#phiMod17SmartBar');
+        if (old) old.remove();
 
-      const CATEGORIES = [
-        { id: 'all', label: '🌐 அனைத்தும்', keys: [] },
-        { id: 'security', label: '🛡️ பாதுகாப்பு & காப்புப்பிரதி', keys: ['aes', 'gzip', 'sha', 'pin', 'blur', 'மறை', 'காப்பு', 'கடவுச்சொல்', 'பாதுகாப்பு', 'மாற்றக்', 'தரவு', 'சேமிப்பக', 'தணிக்கை', 'இரசீது', 'செயல்திறன்', 'undo', 'ரத்து', 'sync', 'ஒத்திசை'] },
-        { id: 'field', label: '📍 கள & GPS கருவிகள்', keys: ['gps', 'திசைகாட்டி', 'ஒலி மாசு', 'விளக்கு', 'sos', 'வடிகால்', 'தூரம்', 'மைலேஜ்', 'geojson', 'புகைப்பட', 'பட', 'வரைபடம்', 'கேமரா', 'மாதிரி லேபிள்', 'cluster', 'கொத்து'] },
-        { id: 'calc', label: '🧮 சுகாதாரக் கணிப்பிகள்', keys: ['குளோரின்', 'bmi', 'தடுப்பூசி', 'epi', 'தொற்றுநோய்', 'h-800', 'hi/ci/bi', 'வெப்ப', 'கிருமிநாசினி', 'கிணறு', 'அபராத', 'டைமர்', 'கடிகார', 'காலக்கெடு', 'nic', 'அடையாள'] },
-        { id: 'court', label: '⚖️ நீதிமன்றம் & ஆவணங்கள்', keys: ['நீதிமன்ற', 'சட்ட', 'அகராதி', 'கோப்பு இலக்க', 'அச்சு', 'whatsapp', 'மின்னஞ்சல்', 'csv', 'excel', 'ics', 'vcard', 'சரிபார்ப்பு', 'எழுத்து', 'பட்டியல்', 'குறிப்பு', 'அவசர'] },
-        { id: 'ui', label: '🎨 திரை, ஒலி & QR', keys: ['தீம்', 'எழுத்துரு', 'awake', 'குரல்', 'ஒலி', 'qr', 'கையொப்பம்', 'குறுக்குவழி', 'தேடு', 'பரிசோதனை', 'பகிர்'] }
-      ];
+        const todayIso = (typeof getLocalTodayIso === 'function') ? getLocalTodayIso() : new Date().toISOString().slice(0, 10);
+        const todayMs = new Date(todayIso + 'T00:00:00').getTime();
+        const daysBetween = (iso) => {
+          if (!iso) return null;
+          const m = String(iso).match(/\d{4}-\d{2}-\d{2}/);
+          if (!m) return null;
+          const t = new Date(m[0] + 'T00:00:00').getTime();
+          if (isNaN(t)) return null;
+          return Math.floor((todayMs - t) / 86400000);
+        };
+        const fmtIso = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+        const addDays = (iso, n) => {
+          const d = new Date(iso + 'T00:00:00');
+          if (isNaN(d.getTime())) return '';
+          d.setDate(d.getDate() + n);
+          return fmtIso(d);
+        };
+        const escTxt = (s) => (typeof escapeHtml === 'function') ? escapeHtml(String(s ?? '')) : String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+        const decodeSlNic = (raw) => {
+          const nic = String(raw || '').trim().toUpperCase();
+          let year = 0, doy = 0;
+          if (/^\d{9}[VX]$/.test(nic)) { year = 1900 + parseInt(nic.slice(0, 2), 10); doy = parseInt(nic.slice(2, 5), 10); }
+          else if (/^\d{12}$/.test(nic)) { year = parseInt(nic.slice(0, 4), 10); doy = parseInt(nic.slice(4, 7), 10); }
+          else return null;
+          const sex = doy > 500 ? 'பெண்' : 'ஆண்';
+          const adjDoy = doy > 500 ? doy - 500 : doy;
+          if (adjDoy < 1 || adjDoy > 366) return null;
+          const months = [31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+          let m = 0, rem = adjDoy;
+          while (m < 12 && rem > months[m]) { rem -= months[m]; m++; }
+          const dob = `${year}-${String(m + 1).padStart(2, '0')}-${String(rem).padStart(2, '0')}`;
+          const age = Math.max(0, new Date().getFullYear() - year);
+          return { dob, age, sex };
+        };
 
-      container.innerHTML = `
-        <div class="space-y-4">
-          <div class="bg-gradient-to-r from-slate-900 via-teal-950 to-slate-900 text-white rounded-2xl p-4 sm:p-5 border border-teal-700/60 shadow-sm">
-            <div class="flex flex-wrap items-center justify-between gap-3">
-              <div>
-                <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-400/20 border border-emerald-300/40 text-emerald-200 text-[11px] font-bold mb-1.5">
-                  ⚡ PHI Smart Office · Dedicated ICT Hub
-                </div>
-                <h2 class="text-lg sm:text-xl font-extrabold tracking-tight">⚡ ICT கட்டுப்பாட்டு மையம் (ICT Control Center)</h2>
-                <p class="text-xs text-teal-200 mt-0.5">களப் பணிகள், சுகாதாரக் கணிப்பிகள், நீதிமன்ற ஆவணங்கள், குரல்/படக் கருவிகள் மற்றும் தரவுப் பாதுகாப்பு அனைத்தும் ஒரே தனிப் பிரிவில்.</p>
-              </div>
-              <div class="flex items-center gap-2">
-                <span class="px-3 py-1.5 rounded-xl bg-white/10 border border-teal-400/40 text-xs font-extrabold text-emerald-200">🧰 ${totalTools} நவீன கருவிகள்</span>
-                <button type="button" id="phiIctOpenBackupBtn" class="px-3 py-1.5 rounded-xl bg-teal-600 hover:bg-teal-500 text-white text-xs font-bold cursor-pointer">💾 Backup &amp; Sync</button>
+        const bar = document.createElement('div');
+        bar.id = 'phiMod17SmartBar';
+        bar.className = 'mb-3 rounded-2xl bg-gradient-to-r from-slate-900 via-teal-950 to-slate-900 text-white border border-teal-700/50 px-3.5 py-2.5 shadow-sm text-xs';
+
+        let htmlBar = '';
+        let afterMount = null;
+
+        // 0. OVERVIEW DASHBOARD — Smart Today Action Feed
+        if (modId === 'dashboard') {
+          const den = Array.isArray(state.dengue) ? state.dengue : [];
+          const redOverdue = den.filter(d => {
+            const n = String(d.notice || '').toLowerCase();
+            if (!n.includes('red') && !n.includes('சிவப்பு')) return false;
+            const age = daysBetween(d.date);
+            return age !== null && age >= 7 && !d.legalAction;
+          }).length;
+          const dis = Array.isArray(state.diseases) ? state.diseases : [];
+          const disPending = dis.filter(x => {
+            const st = String(x.status || '').toLowerCase();
+            return !st.includes('confirm') && !st.includes('உறுதி') && !st.includes('closed') && (daysBetween(x.notifiedDate || x.date) ?? 0) >= 2;
+          }).length;
+          const inv = Array.isArray(state.inventory) ? state.inventory : [];
+          const lowStock = inv.filter(i => Number(i.qty || 0) <= Number(i.minQty || 5)).length;
+          const wells = Array.isArray(state.publicWells) ? state.publicWells : [];
+          const wellDue = wells.filter(w => { const a = daysBetween(w.lastChlorinated); return a === null || a >= 14; }).length;
+          const fp = Array.isArray(state.foodPremises) ? state.foodPremises : [];
+          const licDue = fp.filter(p => { const a = daysBetween(p.licenseExpiry); return a !== null && a >= -30; }).length;
+
+          htmlBar = `
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="font-extrabold text-emerald-300">⚡ இன்றைய முன்னுரிமை நடவடிக்கைகள் (Smart Action Feed)</span>
+              <div class="flex flex-wrap gap-1.5 text-[11px]">
+                <button type="button" data-jump-mod="dengue" class="px-2.5 py-0.5 rounded-full font-bold cursor-pointer ${redOverdue ? 'bg-rose-500/35 border border-rose-300/60 text-rose-100' : 'bg-white/10 text-teal-100'}">🦟 சிவப்பு மீளாய்வு: ${redOverdue}</button>
+                <button type="button" data-jump-mod="disease" class="px-2.5 py-0.5 rounded-full font-bold cursor-pointer ${disPending ? 'bg-amber-500/35 border border-amber-300/60 text-amber-100' : 'bg-white/10 text-teal-100'}">🦠 H-411 நிலுவை: ${disPending}</button>
+                <button type="button" data-jump-mod="food" class="px-2.5 py-0.5 rounded-full font-bold cursor-pointer ${licDue ? 'bg-orange-500/35 border border-orange-300/60 text-orange-100' : 'bg-white/10 text-teal-100'}">🍽️ உரிமம் காலாவதி: ${licDue}</button>
+                <button type="button" data-jump-mod="env" class="px-2.5 py-0.5 rounded-full font-bold cursor-pointer ${wellDue ? 'bg-sky-500/35 border border-sky-300/60 text-sky-100' : 'bg-white/10 text-teal-100'}">💧 கிணறு குளோரின்: ${wellDue}</button>
+                <button type="button" data-jump-mod="hr" class="px-2.5 py-0.5 rounded-full font-bold cursor-pointer ${lowStock ? 'bg-fuchsia-500/35 border border-fuchsia-300/60 text-fuchsia-100' : 'bg-white/10 text-teal-100'}">📦 குறைந்த இருப்பு: ${lowStock}</button>
               </div>
             </div>
-            <div id="phiIctCatBar" class="flex flex-wrap gap-1.5 mt-3 pt-3 border-t border-white/10">
-              ${CATEGORIES.map((c, i) => `
-                <button type="button" data-ict-cat="${c.id}" class="phi-ict-cat-btn px-3 py-1 rounded-full text-xs font-bold cursor-pointer transition-colors ${i === 0 ? 'bg-emerald-400 text-slate-950' : 'bg-white/10 hover:bg-white/20 text-teal-100 border border-white/15'}">${c.label}</button>
-              `).join('')}
-            </div>
-          </div>
-          <div id="phiIctModuleMount" class="space-y-3"></div>
-        </div>
-      `;
-
-      const mount = document.getElementById('phiIctModuleMount');
-      if (mount && ictCard) {
-        mount.appendChild(ictCard);
-      }
-
-      document.getElementById('phiIctOpenBackupBtn')?.addEventListener('click', () => {
-        document.getElementById('openBackupModalBtn')?.click();
-      });
-
-      const applyCatFilter = (catId) => {
-        const cat = CATEGORIES.find(c => c.id === catId) || CATEGORIES[0];
-        const filterInp = document.getElementById('phiIctToolFilterInp');
-        if (filterInp) filterInp.value = '';
-        if (toolsBox) {
-          Array.from(toolsBox.children).forEach(el => {
-            if (cat.id === 'all') {
-              el.classList.remove('hidden');
-              return;
-            }
-            const txt = (el.textContent || '').toLowerCase() + ' ' + (el.id || '').toLowerCase();
-            const match = cat.keys.some(k => txt.includes(k.toLowerCase()));
-            el.classList.toggle('hidden', !match);
-          });
+          `;
+          afterMount = () => {
+            bar.querySelectorAll('[data-jump-mod]').forEach(b => {
+              b.addEventListener('click', () => {
+                activeModule = b.getAttribute('data-jump-mod');
+                render();
+              });
+            });
+          };
         }
-        document.querySelectorAll('.phi-ict-cat-btn').forEach(btn => {
-          const active = btn.getAttribute('data-ict-cat') === cat.id;
-          btn.className = `phi-ict-cat-btn px-3 py-1 rounded-full text-xs font-bold cursor-pointer transition-colors ${active ? 'bg-emerald-400 text-slate-950' : 'bg-white/10 hover:bg-white/20 text-teal-100 border border-white/15'}`;
-        });
-      };
 
-      document.querySelectorAll('.phi-ict-cat-btn').forEach(btn => {
-        btn.addEventListener('click', () => applyCatFilter(btn.getAttribute('data-ict-cat') || 'all'));
-      });
+        // 1. SUMMARY OF ACTIVITIES — Monthly Progress + 1-Tap Clone Previous Day
+        else if (modId === 'summary') {
+          const ym = (typeof diaryMonth !== 'undefined' && diaryMonth) ? diaryMonth : todayIso.slice(0, 7);
+          const daysObj = (state.monthlyDiary && state.monthlyDiary[ym] && state.monthlyDiary[ym].days) || {};
+          const filledDays = Object.keys(daysObj).filter(k => daysObj[k] && (daysObj[k].place || daysObj[k].km || daysObj[k].ot || (daysObj[k].counts && Object.keys(daysObj[k].counts).length))).length;
+          const totalDays = new Date(parseInt(ym.slice(0, 4), 10), parseInt(ym.slice(5, 7), 10), 0).getDate() || 30;
+          const pct = Math.min(100, Math.round((filledDays / 22) * 100));
+          htmlBar = `
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2.5 flex-wrap">
+                <span class="font-extrabold text-emerald-300">📊 ${escTxt(ym)} நாட்குறிப்பு முன்னேற்றம்: ${filledDays}/${totalDays} நாட்கள்</span>
+                <div class="w-28 h-2 rounded-full bg-white/15 overflow-hidden"><div class="h-full bg-emerald-400" style="width:${pct}%"></div></div>
+                <span class="text-[11px] text-teal-200">${pct}% (22 வேலை நாட்கள் இலக்கு)</span>
+              </div>
+              <button type="button" id="phiM1ClonePrevBtn" class="px-2.5 py-1 rounded-lg bg-emerald-400 hover:bg-emerald-300 text-slate-950 font-extrabold text-[11px] cursor-pointer">⚡ முந்தைய நாள் பணி நகலெடு</button>
+            </div>
+          `;
+          afterMount = () => {
+            document.getElementById('phiM1ClonePrevBtn')?.addEventListener('click', () => {
+              const curDay = (typeof diaryDay !== 'undefined') ? parseInt(diaryDay, 10) : parseInt(todayIso.slice(8, 10), 10);
+              let prevKey = null;
+              for (let d = curDay - 1; d >= 1; d--) {
+                if (daysObj[String(d)] || daysObj[d]) { prevKey = daysObj[String(d)] ? String(d) : d; break; }
+              }
+              if (!prevKey) {
+                if (typeof showToast === 'function') showToast('முந்தைய நாள் பதிவு எதுவும் இல்லை.', 'warn');
+                return;
+              }
+              if (!state.monthlyDiary) state.monthlyDiary = {};
+              if (!state.monthlyDiary[ym]) state.monthlyDiary[ym] = { days: {} };
+              if (!state.monthlyDiary[ym].days) state.monthlyDiary[ym].days = {};
+              state.monthlyDiary[ym].days[String(curDay)] = JSON.parse(JSON.stringify(daysObj[prevKey]));
+              if (typeof saveState === 'function') saveState();
+              if (typeof showToast === 'function') showToast(`✅ நாள் ${prevKey} விவரம் நாள் ${curDay}-க்கு நகலெடுக்கப்பட்டது!`, 'success');
+              render();
+            });
+          };
+        }
 
-      // Reset to All when entering module and refresh live DB telemetry
-      applyCatFilter('all');
-      try { if (typeof refreshRecordDbHealthCard === 'function') refreshRecordDbHealthCard(); } catch (_) {}
+        // 2. FOOD SAFETY — Licence Expiry Radar + Grade Distribution
+        else if (modId === 'food') {
+          const fp = Array.isArray(state.foodPremises) ? state.foodPremises : [];
+          const expired = fp.filter(p => { const a = daysBetween(p.licenseExpiry); return a !== null && a > 0; }).length;
+          const soon = fp.filter(p => { const a = daysBetween(p.licenseExpiry); return a !== null && a <= 0 && a >= -30; }).length;
+          const insp = Array.isArray(state.food) ? state.food : [];
+          const gA = insp.filter(x => String(x.grade || '').toUpperCase().startsWith('A')).length;
+          const gB = insp.filter(x => String(x.grade || '').toUpperCase().startsWith('B')).length;
+          const gCD = insp.filter(x => /^[CD]/i.test(String(x.grade || ''))).length;
+          htmlBar = `
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="font-extrabold text-emerald-300">🍽️ உணவுப் பாதுகாப்பு நுண்ணறிவு</span>
+              <div class="flex flex-wrap gap-1.5 text-[11px]">
+                <span class="px-2 py-0.5 rounded-full bg-emerald-500/25 border border-emerald-400/40">Grade A: ${gA}</span>
+                <span class="px-2 py-0.5 rounded-full bg-sky-500/25 border border-sky-400/40">Grade B: ${gB}</span>
+                <span class="px-2 py-0.5 rounded-full bg-amber-500/25 border border-amber-400/40">Grade C/D: ${gCD}</span>
+                <span class="px-2 py-0.5 rounded-full ${expired ? 'bg-rose-500/35 border border-rose-300/60 font-bold' : 'bg-white/10'}">⚠️ உரிமம் காலாவதி: ${expired}</span>
+                <span class="px-2 py-0.5 rounded-full ${soon ? 'bg-amber-500/35 border border-amber-300/60 font-bold' : 'bg-white/10'}">🔔 30 நாளில் முடியும்: ${soon}</span>
+              </div>
+            </div>
+          `;
+        }
+
+        // 3. DISEASE SURVEILLANCE — H-411 SLA Delay Monitor
+        else if (modId === 'disease') {
+          const dis = Array.isArray(state.diseases) ? state.diseases : [];
+          const over48 = dis.filter(x => {
+            const invDone = Boolean(x.investigationDate || x.dateOfInvestigation);
+            const age = daysBetween(x.notifiedDate || x.date);
+            return !invDone && age !== null && age >= 2;
+          });
+          const noGps = dis.filter(x => !x.lat || !x.lng).length;
+          htmlBar = `
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="font-extrabold text-emerald-300">🦠 H-411 விசாரணை SLA கண்காணிப்பு</span>
+              <div class="flex flex-wrap gap-1.5 text-[11px]">
+                <span class="px-2.5 py-0.5 rounded-full bg-white/10">மொத்த நோயாளர்கள்: ${dis.length}</span>
+                <span class="px-2.5 py-0.5 rounded-full ${over48.length ? 'bg-rose-500/35 border border-rose-300/60 font-bold' : 'bg-emerald-500/25'}">⏱️ 48 மணி நேரத் தாமதம்: ${over48.length}</span>
+                <span class="px-2.5 py-0.5 rounded-full ${noGps ? 'bg-amber-500/30 border border-amber-300/50' : 'bg-emerald-500/25'}">📍 GPS இல்லாதவை: ${noGps}</span>
+              </div>
+            </div>
+          `;
+        }
+
+        // 4. MOSQUITO CONTROL — Red Notice Countdown & Repeat Offender Detector
+        else if (modId === 'dengue') {
+          const den = Array.isArray(state.dengue) ? state.dengue : [];
+          const overdue = den.filter(d => {
+            const n = String(d.notice || '').toLowerCase();
+            const age = daysBetween(d.date);
+            return (n.includes('red') || n.includes('சிவப்பு')) && age !== null && age >= 7 && !d.legalAction;
+          });
+          const addrMap = {};
+          den.forEach(d => {
+            const larv = String(d.larvae || '').toLowerCase();
+            if (larv.includes('yes') || larv.includes('ஆம்') || larv.includes('pos') || larv.includes('+')) {
+              const key = String(d.address || d.headName || '').trim().toLowerCase();
+              if (key.length > 3) addrMap[key] = (addrMap[key] || 0) + 1;
+            }
+          });
+          const repeatCount = Object.values(addrMap).filter(v => v >= 2).length;
+          htmlBar = `
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="font-extrabold text-emerald-300">🦟 நுளம்பு கட்டுப்பாடு &amp; சட்ட நடவடிக்கை நுண்ணறிவு</span>
+              <div class="flex flex-wrap gap-1.5 text-[11px]">
+                <span class="px-2.5 py-0.5 rounded-full ${overdue.length ? 'bg-rose-500/35 border border-rose-300/60 font-bold' : 'bg-emerald-500/25'}">🔴 7+ நாள் சிவப்பு மீளாய்வு: ${overdue.length}</span>
+                <span class="px-2.5 py-0.5 rounded-full ${repeatCount ? 'bg-amber-500/35 border border-amber-300/60 font-bold' : 'bg-white/10'}">🚨 மீண்டும் குடம்பி வளவுகள் (Repeat): ${repeatCount}</span>
+              </div>
+            </div>
+          `;
+        }
+
+        // 5. SCHOOL HEALTH — HPV 2nd-Dose 6-Month Due Tracker + Defect Correction %
+        else if (modId === 'school') {
+          const vRecs = Array.isArray(state.schoolVaccRecords) ? state.schoolVaccRecords : [];
+          const hpv1Due = vRecs.filter(r => /hpv.*1|first/i.test(String(r.vaccine || '')) && (daysBetween(r.date) ?? 0) >= 180).length;
+          const refs = Array.isArray(state.schoolReferrals) ? state.schoolReferrals : [];
+          const corr = refs.filter(r => r.defectCorrected || r.sdtCorrected).length;
+          const corrPct = refs.length ? Math.round((corr / refs.length) * 100) : 100;
+          htmlBar = `
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="font-extrabold text-emerald-300">🏫 பாடசாலை சுகாதாரம் &amp; HPV கண்காணிப்பு</span>
+              <div class="flex flex-wrap gap-1.5 text-[11px]">
+                <span class="px-2.5 py-0.5 rounded-full ${hpv1Due ? 'bg-amber-500/35 border border-amber-300/60 font-bold' : 'bg-emerald-500/25'}">💉 HPV 2-ஆம் டோஸ் (6+ மாதம்) நிலுவை: ${hpv1Due}</span>
+                <span class="px-2.5 py-0.5 rounded-full bg-sky-500/25 border border-sky-300/40">✅ குறைபாடு நிவர்த்தி: ${corr}/${refs.length} (${corrPct}%)</span>
+              </div>
+            </div>
+          `;
+        }
+
+        // 6. RABIES CONTROL — Interactive PEP Day 0/3/7/28 Calculator + ARV Renewal
+        else if (modId === 'rabies') {
+          const rabs = Array.isArray(state.rabies) ? state.rabies : [];
+          const arvDue = rabs.filter(r => (daysBetween(r.date || r.arvDate) ?? 0) >= 335).length;
+          htmlBar = `
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="font-extrabold text-emerald-300">🐕 PEP தடுப்பூசி அட்டவணை (Day 0, 3, 7, 28):</span>
+                <input id="phiM6BiteDate" type="date" value="${todayIso}" class="rounded-lg bg-white/10 border border-teal-400/50 px-2 py-0.5 text-[11px] text-white" />
+                <span id="phiM6PepOut" class="text-[11px] font-bold text-amber-200"></span>
+              </div>
+              <span class="px-2.5 py-0.5 rounded-full ${arvDue ? 'bg-amber-500/35 border border-amber-300/60 font-bold' : 'bg-white/10'} text-[11px]">🔔 ஆண்டு ARV புதுப்பிப்பு: ${arvDue}</span>
+            </div>
+          `;
+          afterMount = () => {
+            const upd = () => {
+              const dt = document.getElementById('phiM6BiteDate')?.value || todayIso;
+              const out = document.getElementById('phiM6PepOut');
+              if (out) out.textContent = `D0: ${dt} · D3: ${addDays(dt, 3)} · D7: ${addDays(dt, 7)} · D28: ${addDays(dt, 28)}`;
+            };
+            document.getElementById('phiM6BiteDate')?.addEventListener('change', upd);
+            upd();
+          };
+        }
+
+        // 7. HEALTH SURVEY — Live NIC Auto-Fill Hook + Sanitary Gap Indicators
+        else if (modId === 'household') {
+          const hhs = Array.isArray(state.households) ? state.households : [];
+          const noLat = hhs.filter(h => /இல்லை|none|no/i.test(String(h.latrine || ''))).length;
+          const unprotWell = hhs.filter(h => /பாதுகாப்பற்ற|unprotected/i.test(String(h.waterSource || h.water || ''))).length;
+          htmlBar = `
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="font-extrabold text-emerald-300">👨‍👩‍👧‍👦 சுகநல ஆய்வு ஸ்மார்ட் உதவியாளர் · <span class="text-teal-200 font-normal">NIC இட்டவுடன் பிறந்த திகதி/வயது/பால் தானாகக் காட்டும்</span></span>
+              <div class="flex flex-wrap gap-1.5 text-[11px]">
+                <span id="phiM7NicPreview" class="hidden px-2.5 py-0.5 rounded-full bg-emerald-500/30 border border-emerald-300/50 font-bold"></span>
+                <span class="px-2.5 py-0.5 rounded-full ${noLat ? 'bg-rose-500/35 border border-rose-300/60 font-bold' : 'bg-white/10'}">🚽 மலசலகூடம் இல்லை: ${noLat}</span>
+                <span class="px-2.5 py-0.5 rounded-full ${unprotWell ? 'bg-amber-500/35 border border-amber-300/60 font-bold' : 'bg-white/10'}">💧 பாதுகாப்பற்ற நீர்: ${unprotWell}</span>
+              </div>
+            </div>
+          `;
+          afterMount = () => {
+            const nicInp = document.getElementById('hhNic');
+            const badge = document.getElementById('phiM7NicPreview');
+            if (nicInp && !nicInp.dataset.phiNicBound) {
+              nicInp.dataset.phiNicBound = '1';
+              nicInp.addEventListener('input', () => {
+                const info = decodeSlNic(nicInp.value);
+                if (badge) {
+                  if (info) {
+                    badge.textContent = `🪪 NIC: ${info.dob} (${info.age} வயது · ${info.sex})`;
+                    badge.classList.remove('hidden');
+                  } else {
+                    badge.classList.add('hidden');
+                  }
+                }
+              });
+            }
+          };
+        }
+
+        // 8. FORMS & OFFICE BOARDS (H-510) — Monthly Diary Km & OT Bridge
+        else if (modId === 'h510') {
+          const ym = todayIso.slice(0, 7);
+          const daysObj = (state.monthlyDiary && state.monthlyDiary[ym] && state.monthlyDiary[ym].days) || {};
+          let totKm = 0, totOt = 0;
+          Object.values(daysObj).forEach(d => {
+            if (!d) return;
+            totKm += parseFloat(d.km || 0) || 0;
+            totOt += parseFloat(d.ot || 0) || 0;
+          });
+          htmlBar = `
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="font-extrabold text-emerald-300">📋 H-510 &amp; மாதாந்த கோரிக்கை இணைப்பு (${escTxt(ym)})</span>
+              <div class="flex flex-wrap items-center gap-2 text-[11px]">
+                <span class="px-2.5 py-0.5 rounded-full bg-white/10">🚗 நாட்குறிப்பு தூரம்: <b>${totKm.toFixed(1)} km</b></span>
+                <span class="px-2.5 py-0.5 rounded-full bg-white/10">⏰ நாட்குறிப்பு OT: <b>${totOt.toFixed(1)} மணி</b></span>
+                <button type="button" id="phiM8CopyBridgeBtn" class="px-2.5 py-0.5 rounded-lg bg-emerald-400 text-slate-950 font-extrabold cursor-pointer">📋 விபரம் நகலெடு</button>
+              </div>
+            </div>
+          `;
+          afterMount = () => {
+            document.getElementById('phiM8CopyBridgeBtn')?.addEventListener('click', async () => {
+              const txt = `PHI ${ym} Summary — Total Distance: ${totKm.toFixed(1)} km | Total OT: ${totOt.toFixed(1)} hrs`;
+              try { await navigator.clipboard.writeText(txt); } catch (_) {}
+              if (typeof showToast === 'function') showToast('📋 OT & பயணத் தூர விபரம் நகலெடுக்கப்பட்டது!', 'success');
+            });
+          };
+        }
+
+        // 9. ENVIRONMENTAL HEALTH — Well Chlorination Overdue Radar & Nuisance Status
+        else if (modId === 'env') {
+          const wells = Array.isArray(state.publicWells) ? state.publicWells : [];
+          const w14 = wells.filter(w => { const a = daysBetween(w.lastChlorinated); return a === null || a >= 14; }).length;
+          const envArr = Array.isArray(state.env) ? state.env : [];
+          const pend = envArr.filter(e => !/abated|closed|தீர்வு/i.test(String(e.status || ''))).length;
+          htmlBar = `
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="font-extrabold text-emerald-300">🌿 சுற்றுச்சூழல் &amp; கிணறு குளோரினேஷன் கண்காணிப்பு</span>
+              <div class="flex flex-wrap gap-1.5 text-[11px]">
+                <span class="px-2.5 py-0.5 rounded-full ${w14 ? 'bg-amber-500/35 border border-amber-300/60 font-bold' : 'bg-emerald-500/25'}">💧 14+ நாள் குளோரின் தேவை: ${w14}/${wells.length} கிணறுகள்</span>
+                <span class="px-2.5 py-0.5 rounded-full ${pend ? 'bg-rose-500/30 border border-rose-300/50' : 'bg-white/10'}">⚠️ நிலுவை தொல்லைகள்: ${pend}/${envArr.length}</span>
+              </div>
+            </div>
+          `;
+        }
+
+        // 10. OCCUPATIONAL HEALTH — Factory CEA EPL Expiry Monitor
+        else if (modId === 'occupational') {
+          const facs = Array.isArray(state.occFactories) ? state.occFactories : [];
+          const noEpl = facs.filter(f => !f.epl || /இல்லை|no|expired|காலாவதி/i.test(String(f.epl))).length;
+          htmlBar = `
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="font-extrabold text-emerald-300">🏭 தொழில் சுகாதாரம் &amp; CEA EPL கண்காணிப்பு</span>
+              <div class="flex flex-wrap gap-1.5 text-[11px]">
+                <span class="px-2.5 py-0.5 rounded-full bg-white/10">பதிவு தொழிற்சாலைகள்: ${facs.length}</span>
+                <span class="px-2.5 py-0.5 rounded-full ${noEpl ? 'bg-rose-500/35 border border-rose-300/60 font-bold' : 'bg-emerald-500/25'}">⚠️ EPL இல்லாத / காலாவதி: ${noEpl}</span>
+              </div>
+            </div>
+          `;
+        }
+
+        // 11. BUSINESS ESTABLISHMENTS — Trade Licence Renewal Tracker
+        else if (modId === 'businesses') {
+          const biz = Array.isArray(state.businessEstablishments) ? state.businessEstablishments : [];
+          const unlic = biz.filter(b => /இல்லை|pending|expired|no|நிலுவை/i.test(String(b.license || b.status || ''))).length;
+          htmlBar = `
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="font-extrabold text-emerald-300">🏪 வியாபார அனுமதிப்பத்திர புதுப்பிப்பு கண்காணிப்பு</span>
+              <div class="flex flex-wrap gap-1.5 text-[11px]">
+                <span class="px-2.5 py-0.5 rounded-full bg-white/10">மொத்த நிலையங்கள்: ${biz.length}</span>
+                <span class="px-2.5 py-0.5 rounded-full ${unlic ? 'bg-amber-500/35 border border-amber-300/60 font-bold' : 'bg-emerald-500/25'}">🔔 உரிமம் புதுப்பிப்பு நிலுவை: ${unlic}</span>
+              </div>
+            </div>
+          `;
+        }
+
+        // 12. NCD MANAGEMENT — Participation & Gender Ratio Progress
+        else if (modId === 'ncd') {
+          const ncds = Array.isArray(state.ncd) ? state.ncd : [];
+          let males = 0, females = 0;
+          ncds.forEach(n => { males += parseInt(n.male || n.males || 0, 10) || 0; females += parseInt(n.female || n.females || 0, 10) || 0; });
+          const tot = males + females;
+          const fPct = tot ? Math.round((females / tot) * 100) : 0;
+          htmlBar = `
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="font-extrabold text-emerald-300">❤️ NCD &amp; சுகநலக் கல்விப் பங்கேற்பு நுண்ணறிவு</span>
+              <div class="flex flex-wrap gap-1.5 text-[11px]">
+                <span class="px-2.5 py-0.5 rounded-full bg-white/10">நிகழ்வுகள்: ${ncds.length}</span>
+                <span class="px-2.5 py-0.5 rounded-full bg-sky-500/25">ஆண்: ${males}</span>
+                <span class="px-2.5 py-0.5 rounded-full bg-pink-500/25">பெண்: ${females} (${fPct}%)</span>
+              </div>
+            </div>
+          `;
+        }
+
+        // 13. FILES & DOCUMENTS — Pinned / Favorite Quick-Access Strip
+        else if (modId === 'files') {
+          const docs = Array.isArray(state.savedDocuments) ? state.savedDocuments : [];
+          if (!Array.isArray(state._pinnedDocIds)) state._pinnedDocIds = [];
+          const pinned = docs.filter(d => state._pinnedDocIds.includes(d.id));
+          htmlBar = `
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="font-extrabold text-emerald-300">⭐ முக்கிய ஆவணங்கள் (Pinned: ${pinned.length}) · மொத்தம் ${docs.length}</span>
+              <div class="flex flex-wrap gap-1.5 text-[11px]">
+                ${pinned.length
+                  ? pinned.slice(0, 5).map(d => `<span class="px-2.5 py-0.5 rounded-full bg-amber-400/25 border border-amber-300/50 text-amber-100 font-bold">⭐ ${escTxt((d.title || d.name || 'Document').slice(0, 26))}</span>`).join('')
+                  : '<span class="text-teal-200">அதிகம் பயன்படுத்தும் ஆவணங்களைப் பின்தொடர கீழே உள்ள பட்டியலிலிருந்து தேர்ந்தெடுக்கவும்.</span>'}
+              </div>
+            </div>
+          `;
+        }
+
+        // 14. AI ANALYTICS — 1-Tap MOH Monthly Conference Talking Points
+        else if (modId === 'ai') {
+          htmlBar = `
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="font-extrabold text-emerald-300">🎤 MOH மாதாந்த மாநாட்டுப் பேச்சுக் குறிப்புகள் (1-Tap Conference Brief)</span>
+              <button type="button" id="phiM14ConfBtn" class="px-3 py-1 rounded-lg bg-emerald-400 hover:bg-emerald-300 text-slate-950 font-extrabold text-[11px] cursor-pointer">📋 மாநாட்டுச் சுருக்கம் நகலெடு</button>
+            </div>
+          `;
+          afterMount = () => {
+            document.getElementById('phiM14ConfBtn')?.addEventListener('click', async () => {
+              const brief = [
+                `📋 PHI மாதாந்த மாநாட்டுச் சுருக்கம் — Atchuvely-2 (${todayIso})`,
+                `• தொற்றுநோய் (H-411): ${(state.diseases || []).length} பதிவுகள்`,
+                `• நுளம்புத் தரிசிப்பு (Act 11/2007): ${(state.dengue || []).length} வளவுகள்`,
+                `• உணவுப் பாதுகாப்பு (H-800): ${(state.foodPremises || []).length} நிலையங்கள் · ${(state.food || []).length} பரிசோதனைகள்`,
+                `• பாடசாலை சுகாதாரம்: ${(state.schoolVaccRecords || []).length} தடுப்பூசிப் பதிவுகள் · ${(state.schoolSmiH456Records || []).length} H-456 பதிவுகள்`,
+                `• வெறிநாய்க்கடி கட்டுப்பாடு: ${(state.rabies || []).length} பதிவுகள்`,
+                `• சுகநல ஆய்வு: ${(state.households || []).length} குடும்பங்கள்`,
+                `• சுற்றுச்சூழல் & பொதுக் கிணறுகள்: ${(state.env || []).length} பதிவுகள் · ${(state.publicWells || []).length} கிணறுகள்`,
+                `• வியாபார நிலையங்கள்: ${(state.businessEstablishments || []).length} நிலையங்கள்`
+              ].join('\n');
+              try { await navigator.clipboard.writeText(brief); } catch (_) {}
+              if (typeof showToast === 'function') showToast('🎤 MOH மாநாட்டுப் பேச்சுக் குறிப்புகள் நகலெடுக்கப்பட்டன!', 'success');
+            });
+          };
+        }
+
+        // 15. GIS MAPPING — 7/30/90-Day Hotspot Pulse & Missing-GPS Counter
+        else if (modId === 'gis') {
+          const dis = Array.isArray(state.diseases) ? state.diseases : [];
+          const den = Array.isArray(state.dengue) ? state.dengue : [];
+          const d7 = dis.filter(x => { const a = daysBetween(x.notifiedDate || x.date); return a !== null && a <= 7; }).length;
+          const d30 = dis.filter(x => { const a = daysBetween(x.notifiedDate || x.date); return a !== null && a <= 30; }).length;
+          const d90 = dis.filter(x => { const a = daysBetween(x.notifiedDate || x.date); return a !== null && a <= 90; }).length;
+          const noGps = dis.filter(x => !x.lat || !x.lng).length + den.filter(x => !x.lat || !x.lng).length;
+          htmlBar = `
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="font-extrabold text-emerald-300">🗺️ காலவாரியான நோய் பரவல் (Time-Window Pulse)</span>
+              <div class="flex flex-wrap gap-1.5 text-[11px]">
+                <span class="px-2.5 py-0.5 rounded-full bg-rose-500/30 border border-rose-300/50">கடந்த 7 நாள்: ${d7}</span>
+                <span class="px-2.5 py-0.5 rounded-full bg-amber-500/30 border border-amber-300/50">30 நாள்: ${d30}</span>
+                <span class="px-2.5 py-0.5 rounded-full bg-sky-500/30 border border-sky-300/50">90 நாள்: ${d90}</span>
+                <span class="px-2.5 py-0.5 rounded-full ${noGps ? 'bg-fuchsia-500/30 border border-fuchsia-300/50 font-bold' : 'bg-emerald-500/25'}">📍 GPS இல்லாதவை: ${noGps}</span>
+              </div>
+            </div>
+          `;
+        }
+
+        // 16. INVENTORY & HR — Low-Stock & Expiry Requisition Helper
+        else if (modId === 'hr') {
+          const inv = Array.isArray(state.inventory) ? state.inventory : [];
+          const lowItems = inv.filter(i => Number(i.qty || 0) <= Number(i.minQty || 5));
+          htmlBar = `
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="font-extrabold text-emerald-300">📦 இருப்பு எச்சரிக்கை (Low-Stock Monitor): ${lowItems.length} பொருட்கள் குறைவு</span>
+              ${lowItems.length ? '<button type="button" id="phiM16ReqBtn" class="px-3 py-1 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-[11px] cursor-pointer">📋 MOH கோரிக்கைப் பட்டியல் நகலெடு</button>' : '<span class="text-[11px] text-emerald-200 font-bold">✅ அனைத்துப் பொருட்களும் போதுமான அளவில் உள்ளன</span>'}
+            </div>
+          `;
+          afterMount = () => {
+            document.getElementById('phiM16ReqBtn')?.addEventListener('click', async () => {
+              const txt = `📦 PHI Store Requisition (${todayIso}):\n` + lowItems.map((i, idx) => `${idx + 1}. ${i.name || i.item} — இருப்பு: ${i.qty || 0} (குறைந்தபட்சம்: ${i.minQty || 5})`).join('\n');
+              try { await navigator.clipboard.writeText(txt); } catch (_) {}
+              if (typeof showToast === 'function') showToast('📦 MOH கோரிக்கைப் பட்டியல் நகலெடுக்கப்பட்டது!', 'success');
+            });
+          };
+        }
+
+        if (htmlBar) {
+          bar.innerHTML = htmlBar;
+          container.insertBefore(bar, container.firstChild);
+          if (typeof afterMount === 'function') afterMount();
+        }
+      } catch (e) {
+        console.warn('phiRenderModernModuleUpgrades skipped:', e);
+      }
     }
 
     function render() {
@@ -52174,7 +52558,6 @@ ${curHtml}`;
         else if (mod.id === 'h510') renderH510Module(container);
         else if (mod.id === 'files') renderFilesModule(container);
         else if (mod.id === 'businesses') renderBusinessesModule(container);
-        else if (mod.id === 'ict_center') renderIctCenterModule(container);
       } catch (err) {
         console.error('Module render error:', mod.id, err);
         container.innerHTML = `<div class="bg-rose-50 border border-rose-200 rounded-2xl p-5 space-y-2 text-xs text-rose-900"><div class="font-bold text-sm">⚠️ இந்தப் பகுதியை ஏற்றுவதில் சிறிய பிழை ஏற்பட்டது</div><div>${escapeHtml(err && err.message ? err.message : String(err))}</div><button type="button" onclick="render()" class="px-3 py-1.5 rounded-lg bg-teal-700 text-white font-semibold cursor-pointer">🔄 மீண்டும் ஏற்றுக</button></div>`;
@@ -52182,6 +52565,7 @@ ${curHtml}`;
 
       // ═══ UNIVERSAL SMART FOCUS WORKSPACE & FULLSCREEN GIS MAP ENGINE (ALL 17 MODULES) ═══
       try { phiApplySmartWorkspace(container, mod.id); } catch (e) {}
+      try { phiRenderModernModuleUpgrades(container, mod.id); } catch (e) {}
       try { phiUpgradeAllMaps(container); } catch (e) {}
       try { if (typeof window.phiV6OnRender === 'function') window.phiV6OnRender(container, mod.id); } catch (e) {}
 
@@ -56927,7 +57311,7 @@ function doPost(e) {
     // =========================================================================
     // PHI SMART OFFICE — AUTOMATIC BOOKMARK / HOME SCREEN LIVE UPDATE ENGINE
     // =========================================================================
-    const PHI_APP_BUILD = '2026.12.17.153';
+    const PHI_APP_BUILD = '2026.12.17.155';
 
     async function clearStaleWebCaches() {
       try {
