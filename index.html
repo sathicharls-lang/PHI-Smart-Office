@@ -1103,7 +1103,46 @@
     html.phi-font-xl { font-size: 116%; }
     @keyframes phiFadeIn { from { opacity: 0.72; } to { opacity: 1; } }
     ::view-transition-new(root) { animation: 140ms ease-out both phiFadeIn; }
-  </style>
+  
+  /* === PHI Build 170: Clean Full-Screen Vaccination Nominal Register === */
+  .phi-vacc-fs-overlay {
+    position: fixed !important;
+    inset: 0 !important;
+    z-index: 99990 !important;
+    background: #f8fafc !important;
+    display: flex !important;
+    flex-direction: column !important;
+    padding: 12px 16px !important;
+    overflow: hidden !important;
+    margin: 0 !important;
+    border-radius: 0 !important;
+    border: none !important;
+  }
+  .phi-vacc-fs-overlay .phi-vacc-fs-scroll {
+    flex: 1 1 auto !important;
+    overflow: auto !important;
+    border-radius: 14px !important;
+    border: 1px solid #cbd5e1 !important;
+    background: #ffffff !important;
+  }
+  .phi-vacc-fs-overlay table thead th {
+    position: sticky !important;
+    top: 0 !important;
+    z-index: 5 !important;
+    background: #eef2ff !important;
+    box-shadow: 0 1px 0 #cbd5e1 !important;
+  }
+  .phi-vacc-fs-overlay table tbody tr:nth-child(even) {
+    background: #f8fafc;
+  }
+  .phi-vacc-fs-overlay table tbody tr:hover {
+    background: #eef2ff !important;
+  }
+  @media print {
+    .phi-vacc-fs-overlay { position: static !important; overflow: visible !important; }
+  }
+
+</style>
 </head>
 <body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col lg:flex-row overflow-x-clip">
   <div id="phiPrivacyOverlayBanner" class="hidden fixed inset-x-0 top-16 z-[9999] items-center justify-center px-4 pointer-events-auto">
@@ -10296,6 +10335,128 @@ function doGet(e) {
           { id: "vr-nadaraja-2022-hpv2-20251031-8", vaccine: "HPV-2", date: "2025-10-31", count: 1, batch: "", exp: "" }
         ]
       }
+,
+      nadaraja_hpv_2023: {
+        school: "ஆவரங்கால் நடராஜா ராமலிங்க வித்தியாலயம்",
+        gn: "J/277 Avarangal West",
+        year: "2023",
+        students: [
+          { id: "vst-nadaraja-2023-hpv-6-01", serial: "01", cls: "6", name: "சி. லக்சயா", age: "11", sex: "F", d1Date: "2024-07-16", d1Batch: "G0076A", d1Exp: "2026-07-06", d2Date: "2025-06-05", d2Batch: "Y014539", d2Exp: "2027-05-19" },
+          { id: "vst-nadaraja-2023-hpv-6-02", serial: "02", cls: "6", name: "அ. தன்சிகா", age: "11", sex: "F", d1Date: "2024-11-11", d1Batch: "G0076A", d1Exp: "2026-07-06", d2Date: "2025-06-05", d2Batch: "Y014539", d2Exp: "2027-05-19" },
+          { id: "vst-nadaraja-2023-hpv-6-03", serial: "03", cls: "6", name: "மோ. வர்ஷா", age: "11", sex: "F", d1Date: "2024-07-16", d1Batch: "G0076A", d1Exp: "2026-07-06", d2Date: "2025-06-05", d2Batch: "Y014539", d2Exp: "2027-05-19" },
+          { id: "vst-nadaraja-2023-hpv-6-04", serial: "04", cls: "6", name: "க. கவாஸ்நயா", age: "11", sex: "F", d1Date: "2024-07-16", d1Batch: "G0076A", d1Exp: "2026-07-06", d2Date: "2025-06-05", d2Batch: "Y014539", d2Exp: "2027-05-19" },
+          { id: "vst-nadaraja-2023-hpv-6-05", serial: "05", cls: "6", name: "த. லிஷானியா", age: "11", sex: "F", d1Date: "2024-07-16", d1Batch: "G0076A", d1Exp: "2026-07-06", d2Date: "2025-06-05", d2Batch: "Y014539", d2Exp: "2027-05-19" },
+          { id: "vst-nadaraja-2023-hpv-6-06", serial: "06", cls: "6", name: "தி. யனுஷ்கா", age: "11", sex: "F", d1Date: "2024-11-11", d1Batch: "G0076A", d1Exp: "2026-07-06", d2Date: "2025-06-05", d2Batch: "Y014539", d2Exp: "2027-05-19" },
+          { id: "vst-nadaraja-2023-hpv-6-07", serial: "07", cls: "6", name: "பா. கேசிகா", age: "11", sex: "F", d1Date: "2024-07-16", d1Batch: "G0076A", d1Exp: "2026-07-06", d2Date: "2025-06-05", d2Batch: "Y014539", d2Exp: "2027-05-19" },
+          { id: "vst-nadaraja-2023-hpv-6-08", serial: "08", cls: "6", name: "டி. டினுஸ்ரா", age: "11", sex: "F", d1Date: "2024-07-16", d1Batch: "G0076A", d1Exp: "2026-07-06", d2Date: "2025-06-05", d2Batch: "Y014539", d2Exp: "2027-05-19" },
+          { id: "vst-nadaraja-2023-hpv-6-09", serial: "09", cls: "6", name: "நா. ஹன்சிகா", age: "11", sex: "F", d1Date: "2024-07-16", d1Batch: "G0076A", d1Exp: "2026-07-06", d2Date: "2025-06-05", d2Batch: "Y014539", d2Exp: "2027-05-19" },
+          { id: "vst-nadaraja-2023-hpv-6-10", serial: "10", cls: "6", name: "உ. ஜோதிகா", age: "11", sex: "F", d1Date: "2024-07-16", d1Batch: "G0076A", d1Exp: "2026-07-06", d2Date: "2025-10-31", d2Batch: "Z007928", d2Exp: "2026-12-17" },
+          { id: "vst-nadaraja-2023-hpv-6-11", serial: "11", cls: "6", name: "இ. சந்நியா", age: "11", sex: "F", d1Date: "2024-07-16", d1Batch: "G0076A", d1Exp: "2026-07-06", d2Date: "2025-06-05", d2Batch: "Y014539", d2Exp: "2027-05-19" },
+          { id: "vst-nadaraja-2023-hpv-6-12", serial: "12", cls: "6", name: "ஜெ. டிலுக்கிகா", age: "11", sex: "F", d1Date: "2024-07-16", d1Batch: "G0076A", d1Exp: "2026-07-06", d2Date: "2025-06-05", d2Batch: "Y014539", d2Exp: "2027-05-19" },
+          { id: "vst-nadaraja-2023-hpv-6-13", serial: "13", cls: "6", name: "க. சாதனா", age: "11", sex: "F", d1Date: "2024-07-16", d1Batch: "G0076A", d1Exp: "2026-07-06", d2Date: "2025-10-31", d2Batch: "Z007928", d2Exp: "2026-12-17" },
+          { id: "vst-nadaraja-2023-hpv-6-14", serial: "14", cls: "6", name: "சி. பிருத்திகா", age: "11", sex: "F", d1Date: "2024-07-16", d1Batch: "G0076A", d1Exp: "2026-07-06", d2Date: "2025-06-05", d2Batch: "Y014539", d2Exp: "2027-05-19" },
+          { id: "vst-nadaraja-2023-hpv-6-15", serial: "15", cls: "6", name: "சி. கிசானி", age: "11", sex: "F", d1Date: "2024-07-16", d1Batch: "G0076A", d1Exp: "2026-07-06", d2Date: "2025-10-31", d2Batch: "Z007928", d2Exp: "2026-12-17" },
+          { id: "vst-nadaraja-2023-hpv-6-16", serial: "16", cls: "6", name: "ஜெ. சன்சிகா", age: "11", sex: "F", d1Date: "2024-07-16", d1Batch: "G0076A", d1Exp: "2026-07-06", d2Date: "2025-06-05", d2Batch: "Y014539", d2Exp: "2027-05-19" },
+          { id: "vst-nadaraja-2023-hpv-6-17", serial: "17", cls: "6", name: "R. ஹருணிகா", age: "11", sex: "F", d1Date: "2024-11-11", d1Batch: "G0076A", d1Exp: "2026-07-06", d2Date: "2025-06-05", d2Batch: "Y014539", d2Exp: "2027-05-19" },
+          { id: "vst-nadaraja-2023-hpv-6-18", serial: "18", cls: "6", name: "V. பிரணவி", age: "11", sex: "F", d1Date: "2025-10-31", d1Batch: "Z007928", d1Exp: "2026-12-17", d2Date: "2026-05-16", d2Batch: "Z013221", d2Exp: "2027-12-14" }
+        ],
+        summaries: [
+          { id: "vr-nadaraja-2023-hpv1-20240716-1", vaccine: "HPV-1", date: "2024-07-16", count: 14, batch: "G0076A", exp: "2026-07-06" },
+          { id: "vr-nadaraja-2023-hpv1-20241111-2", vaccine: "HPV-1", date: "2024-11-11", count: 3, batch: "G0076A", exp: "2026-07-06" },
+          { id: "vr-nadaraja-2023-hpv1-20251031-3", vaccine: "HPV-1", date: "2025-10-31", count: 1, batch: "Z007928", exp: "2026-12-17" },
+          { id: "vr-nadaraja-2023-hpv2-20250605-4", vaccine: "HPV-2", date: "2025-06-05", count: 14, batch: "Y014539", exp: "2027-05-19" },
+          { id: "vr-nadaraja-2023-hpv2-20251031-5", vaccine: "HPV-2", date: "2025-10-31", count: 3, batch: "Z007928", exp: "2026-12-17" },
+          { id: "vr-nadaraja-2023-hpv2-20260516-6", vaccine: "HPV-2", date: "2026-05-16", count: 1, batch: "Z013221", exp: "2027-12-14" }
+        ]
+      },
+      nadaraja_hpv_2024: {
+        school: "ஆவரங்கால் நடராஜா ராமலிங்க வித்தியாலயம்",
+        gn: "J/277 Avarangal West",
+        year: "2024",
+        students: [
+          { id: "vst-nadaraja-2024-hpv-6a-01", serial: "6A-01", cls: "6A", name: "T. பவசாயினி", age: "11", sex: "F", d1Date: "2024-07-27", d1Batch: "G0076A", d1Exp: "2026-07-06", d2Date: "2025-06-05", d2Batch: "Y014539", d2Exp: "2026-05-19" },
+          { id: "vst-nadaraja-2024-hpv-6a-02", serial: "6A-02", cls: "6A", name: "ஸ்ரீ. மகிஷா", age: "11", sex: "F", d1Date: "2024-07-27", d1Batch: "G0076A", d1Exp: "2026-07-06", d2Date: "2025-06-05", d2Batch: "Y014539", d2Exp: "2026-05-19" },
+          { id: "vst-nadaraja-2024-hpv-6a-03", serial: "6A-03", cls: "6A", name: "வி. ஷஸ்மிதா", age: "11", sex: "F", d1Date: "2024-07-16", d1Batch: "G0076A", d1Exp: "2026-07-06", d2Date: "2025-06-05", d2Batch: "Y014539", d2Exp: "2026-05-19" },
+          { id: "vst-nadaraja-2024-hpv-6a-04", serial: "6A-04", cls: "6A", name: "ச. சைந்தவி", age: "11", sex: "F", d1Date: "2024-07-27", d1Batch: "G0076A", d1Exp: "2026-07-06", d2Date: "2025-06-05", d2Batch: "Y014539", d2Exp: "2026-05-19" },
+          { id: "vst-nadaraja-2024-hpv-6a-05", serial: "6A-05", cls: "6A", name: "ச. மேனுஜா", age: "11", sex: "F", d1Date: "2024-07-16", d1Batch: "G0076A", d1Exp: "2026-07-06", d2Date: "2025-06-05", d2Batch: "Y014539", d2Exp: "2026-05-19" },
+          { id: "vst-nadaraja-2024-hpv-6a-06", serial: "6A-06", cls: "6A", name: "மோ. லசுனா", age: "11", sex: "F", d1Date: "2024-08-03", d1Batch: "G0076A", d1Exp: "2026-07-06", d2Date: "2025-06-05", d2Batch: "Y014539", d2Exp: "2026-05-19" },
+          { id: "vst-nadaraja-2024-hpv-6a-07", serial: "6A-07", cls: "6A", name: "நி. நிலைக்ஷா", age: "11", sex: "F", d1Date: "2024-07-16", d1Batch: "G0076A", d1Exp: "2026-07-06", d2Date: "2025-06-05", d2Batch: "Y014539", d2Exp: "2026-05-19" },
+          { id: "vst-nadaraja-2024-hpv-6a-08", serial: "6A-08", cls: "6A", name: "கே. தனுஸ்கா", age: "11", sex: "F", d1Date: "2024-07-16", d1Batch: "G0076A", d1Exp: "2026-07-06", d2Date: "2026-04-21", d2Batch: "Z007928", d2Exp: "2026-12-17" },
+          { id: "vst-nadaraja-2024-hpv-6a-09", serial: "6A-09", cls: "6A", name: "சு. சுஜீபா", age: "11", sex: "F", d1Date: "2024-07-16", d1Batch: "G0076A", d1Exp: "2026-07-06", d2Date: "2025-06-05", d2Batch: "Y014539", d2Exp: "2026-05-19" },
+          { id: "vst-nadaraja-2024-hpv-6a-10", serial: "6A-10", cls: "6A", name: "அ. கிசாயினி", age: "11", sex: "F", d1Date: "2024-08-03", d1Batch: "G0076A", d1Exp: "2026-07-06", d2Date: "2025-10-31", d2Batch: "Z007928", d2Exp: "2026-12-17" },
+          { id: "vst-nadaraja-2024-hpv-6a-11", serial: "6A-11", cls: "6A", name: "கு. சரண்யா", age: "11", sex: "F", d1Date: "2024-07-16", d1Batch: "G0076A", d1Exp: "2026-07-06", d2Date: "2025-06-05", d2Batch: "Y014539", d2Exp: "2026-05-19" },
+          { id: "vst-nadaraja-2024-hpv-6a-12", serial: "6A-12", cls: "6A", name: "மோ. சஞ்சீவி", age: "11", sex: "F", d1Date: "2024-07-16", d1Batch: "G0076A", d1Exp: "2026-07-06", d2Date: "2025-06-05", d2Batch: "Y014539", d2Exp: "2026-05-19" },
+          { id: "vst-nadaraja-2024-hpv-6a-13", serial: "6A-13", cls: "6A", name: "க. ஜெருஷாஏஞ்சல்", age: "11", sex: "F", d1Date: "2024-07-16", d1Batch: "G0076A", d1Exp: "2026-07-06", d2Date: "2025-06-05", d2Batch: "Y014539", d2Exp: "2026-05-19" },
+          { id: "vst-nadaraja-2024-hpv-6b-01", serial: "6B-01", cls: "6B", name: "நி. கஸ்மிதா", age: "11", sex: "F", d1Date: "2024-07-27", d1Batch: "G0076A", d1Exp: "2026-07-06", d2Date: "2025-06-05", d2Batch: "Y014539", d2Exp: "2027-05-19" },
+          { id: "vst-nadaraja-2024-hpv-6b-02", serial: "6B-02", cls: "6B", name: "மோ. சஸ்விகா", age: "11", sex: "F", d1Date: "2024-07-16", d1Batch: "G0076A", d1Exp: "2026-07-06", d2Date: "2025-06-05", d2Batch: "Y014539", d2Exp: "2027-05-19" },
+          { id: "vst-nadaraja-2024-hpv-6b-03", serial: "6B-03", cls: "6B", name: "ந. நஸ்மிதா", age: "11", sex: "F", d1Date: "2024-07-16", d1Batch: "G0076A", d1Exp: "2026-07-06", d2Date: "2025-10-31", d2Batch: "Z007928", d2Exp: "2026-12-17" },
+          { id: "vst-nadaraja-2024-hpv-6b-04", serial: "6B-04", cls: "6B", name: "கு. தர்ணா", age: "11", sex: "F", d1Date: "2024-07-27", d1Batch: "G0076A", d1Exp: "2026-07-06", d2Date: "2025-06-05", d2Batch: "Y014539", d2Exp: "2027-05-19" },
+          { id: "vst-nadaraja-2024-hpv-6b-05", serial: "6B-05", cls: "6B", name: "செ. அட்சயா", age: "11", sex: "F", d1Date: "2024-07-16", d1Batch: "G0076A", d1Exp: "2026-07-06", d2Date: "2025-06-05", d2Batch: "Y014539", d2Exp: "2027-05-19" },
+          { id: "vst-nadaraja-2024-hpv-6b-06", serial: "6B-06", cls: "6B", name: "ப. திவ்யா", age: "11", sex: "F", d1Date: "2024-07-16", d1Batch: "G0076A", d1Exp: "2026-07-06", d2Date: "2025-06-05", d2Batch: "Y014539", d2Exp: "2027-05-19" },
+          { id: "vst-nadaraja-2024-hpv-6b-07", serial: "6B-07", cls: "6B", name: "பா. வினோ", age: "11", sex: "F", d1Date: "2024-07-16", d1Batch: "G0076A", d1Exp: "2026-07-06", d2Date: "2025-06-05", d2Batch: "Y014539", d2Exp: "2027-05-19" },
+          { id: "vst-nadaraja-2024-hpv-6b-08", serial: "6B-08", cls: "6B", name: "அ. கிசாலினி", age: "11", sex: "F", d1Date: "2024-07-16", d1Batch: "G0076A", d1Exp: "2026-07-06", d2Date: "2025-10-31", d2Batch: "Z007928", d2Exp: "2026-12-17" },
+          { id: "vst-nadaraja-2024-hpv-6b-09", serial: "6B-09", cls: "6B", name: "சு. டினுக்ஷிகா", age: "11", sex: "F", d1Date: "2024-07-16", d1Batch: "G0076A", d1Exp: "2026-07-06", d2Date: "2025-06-05", d2Batch: "Y014539", d2Exp: "2027-05-19" },
+          { id: "vst-nadaraja-2024-hpv-6b-10", serial: "6B-10", cls: "6B", name: "ம. சயந்தினி", age: "11", sex: "F", d1Date: "2024-07-16", d1Batch: "G0076A", d1Exp: "2026-07-06", d2Date: "2025-06-05", d2Batch: "Y014539", d2Exp: "2027-05-19" }
+        ],
+        summaries: [
+          { id: "vr-nadaraja-2024-hpv1-20240716-1", vaccine: "HPV-1", date: "2024-07-16", count: 16, batch: "G0076A", exp: "2026-07-06" },
+          { id: "vr-nadaraja-2024-hpv1-20240727-2", vaccine: "HPV-1", date: "2024-07-27", count: 5, batch: "G0076A", exp: "2026-07-06" },
+          { id: "vr-nadaraja-2024-hpv1-20240803-3", vaccine: "HPV-1", date: "2024-08-03", count: 2, batch: "G0076A", exp: "2026-07-06" },
+          { id: "vr-nadaraja-2024-hpv2-20250605-4", vaccine: "HPV-2", date: "2025-06-05", count: 11, batch: "Y014539", exp: "2026-05-19" },
+          { id: "vr-nadaraja-2024-hpv2-20250605-5", vaccine: "HPV-2", date: "2025-06-05", count: 8, batch: "Y014539", exp: "2027-05-19" },
+          { id: "vr-nadaraja-2024-hpv2-20251031-6", vaccine: "HPV-2", date: "2025-10-31", count: 3, batch: "Z007928", exp: "2026-12-17" },
+          { id: "vr-nadaraja-2024-hpv2-20260421-7", vaccine: "HPV-2", date: "2026-04-21", count: 1, batch: "Z007928", exp: "2026-12-17" }
+        ]
+      },
+      nadaraja_hpv_2025: {
+        school: "ஆவரங்கால் நடராஜா ராமலிங்க வித்தியாலயம்",
+        gn: "J/277 Avarangal West",
+        year: "2025",
+        students: [
+          { id: "vst-nadaraja-2025-hpv-6-01", serial: "01", cls: "6", name: "அ. சநாதனி", age: "11", sex: "F", d1Date: "2025-10-31", d1Batch: "G0110A", d1Exp: "2027-10", d2Date: "2026-04-30", d2Batch: "Z008484", d2Exp: "2026-12-17" },
+          { id: "vst-nadaraja-2025-hpv-6-02", serial: "02", cls: "6", name: "த. அஸ்ரியா", age: "11", sex: "F", d1Date: "2026-04-21", d1Batch: "G0110A", d1Exp: "2027-10", d2Date: "", d2Batch: "", d2Exp: "" },
+          { id: "vst-nadaraja-2025-hpv-6-03", serial: "03", cls: "6", name: "நி. ஜஸ்ரியா", age: "11", sex: "F", d1Date: "2025-06-05", d1Batch: "Y014539", d1Exp: "2027-05-19", d2Date: "2026-04-21", d2Batch: "G0110A", d2Exp: "2027-10" },
+          { id: "vst-nadaraja-2025-hpv-6-04", serial: "04", cls: "6", name: "சு. நிலக்ஷா", age: "11", sex: "F", d1Date: "2025-06-05", d1Batch: "Y014539", d1Exp: "2027-05-19", d2Date: "2026-04-21", d2Batch: "G0110A", d2Exp: "2027-10" },
+          { id: "vst-nadaraja-2025-hpv-6-05", serial: "05", cls: "6", name: "சு. லத்மிகா", age: "11", sex: "F", d1Date: "2025-06-05", d1Batch: "Y014539", d1Exp: "2027-05-19", d2Date: "2026-04-21", d2Batch: "G0110A", d2Exp: "2027-10" },
+          { id: "vst-nadaraja-2025-hpv-6-06", serial: "06", cls: "6", name: "யோ. அனுஷ்கா", age: "11", sex: "F", d1Date: "2025-06-05", d1Batch: "Y014539", d1Exp: "2027-05-19", d2Date: "2026-04-30", d2Batch: "Z008484", d2Exp: "2026-12-17" },
+          { id: "vst-nadaraja-2025-hpv-6-07", serial: "07", cls: "6", name: "ர. ஆர்த்திகா", age: "11", sex: "F", d1Date: "2025-06-05", d1Batch: "Y014539", d1Exp: "2027-05-19", d2Date: "2026-04-30", d2Batch: "Z008484", d2Exp: "2026-12-17" },
+          { id: "vst-nadaraja-2025-hpv-6-08", serial: "08", cls: "6", name: "ச. கிருத்திகா", age: "11", sex: "F", d1Date: "2025-10-31", d1Batch: "G0110A", d1Exp: "2027-10", d2Date: "2026-04-30", d2Batch: "Z008484", d2Exp: "2026-12-17" },
+          { id: "vst-nadaraja-2025-hpv-6-09", serial: "09", cls: "6", name: "சு. மதுசனா", age: "11", sex: "F", d1Date: "2025-06-05", d1Batch: "Y014539", d1Exp: "2027-05-19", d2Date: "2026-04-21", d2Batch: "G0110A", d2Exp: "2027-10" },
+          { id: "vst-nadaraja-2025-hpv-6-10", serial: "10", cls: "6", name: "சி. சினோஜினி", age: "11", sex: "F", d1Date: "2025-06-05", d1Batch: "Y014539", d1Exp: "2027-05-19", d2Date: "2026-04-21", d2Batch: "G0110A", d2Exp: "2027-10" },
+          { id: "vst-nadaraja-2025-hpv-6-11", serial: "11", cls: "6", name: "ஜெ. ஜென்சிகா", age: "11", sex: "F", d1Date: "2026-04-21", d1Batch: "G0110A", d1Exp: "2027-10", d2Date: "", d2Batch: "", d2Exp: "" },
+          { id: "vst-nadaraja-2025-hpv-6-12", serial: "12", cls: "6", name: "P. நறுமுகை", age: "12", sex: "F", d1Date: "2025-11-01", d1Batch: "G0110A", d1Exp: "2027-10", d2Date: "2026-04-30", d2Batch: "Z008484", d2Exp: "2026-12-17" }
+        ],
+        summaries: [
+          { id: "vr-nadaraja-2025-hpv1-20250605-1", vaccine: "HPV-1", date: "2025-06-05", count: 7, batch: "Y014539", exp: "2027-05-19" },
+          { id: "vr-nadaraja-2025-hpv1-20251031-2", vaccine: "HPV-1", date: "2025-10-31", count: 2, batch: "G0110A", exp: "2027-10" },
+          { id: "vr-nadaraja-2025-hpv1-20251101-3", vaccine: "HPV-1", date: "2025-11-01", count: 1, batch: "G0110A", exp: "2027-10" },
+          { id: "vr-nadaraja-2025-hpv1-20260421-4", vaccine: "HPV-1", date: "2026-04-21", count: 2, batch: "G0110A", exp: "2027-10" },
+          { id: "vr-nadaraja-2025-hpv2-20260421-5", vaccine: "HPV-2", date: "2026-04-21", count: 5, batch: "G0110A", exp: "2027-10" },
+          { id: "vr-nadaraja-2025-hpv2-20260430-6", vaccine: "HPV-2", date: "2026-04-30", count: 5, batch: "Z008484", exp: "2026-12-17" }
+        ]
+      },
+      nadaraja_hpv_2026: {
+        school: "ஆவரங்கால் நடராஜா ராமலிங்க வித்தியாலயம்",
+        gn: "J/277 Avarangal West",
+        year: "2026",
+        students: [
+          { id: "vst-nadaraja-2026-hpv-06-01", serial: "01", cls: "06", name: "ச. கபிஷனா", age: "11", sex: "F", d1Date: "2026-04-30", d1Batch: "Z008484", d1Exp: "2027-12-17", d2Date: "", d2Batch: "", d2Exp: "" },
+          { id: "vst-nadaraja-2026-hpv-06-02", serial: "02", cls: "06", name: "கு. கிஷானா", age: "11", sex: "F", d1Date: "2026-06-19", d1Batch: "Z013221", d1Exp: "2027-12-14", d2Date: "", d2Batch: "", d2Exp: "" },
+          { id: "vst-nadaraja-2026-hpv-06-03", serial: "03", cls: "06", name: "சி. மிதுசனா", age: "11", sex: "F", d1Date: "2026-06-19", d1Batch: "Z013221", d1Exp: "2027-12-14", d2Date: "", d2Batch: "", d2Exp: "" },
+          { id: "vst-nadaraja-2026-hpv-06-04", serial: "04", cls: "06", name: "சி. சாக்ஷி", age: "11", sex: "F", d1Date: "2026-06-19", d1Batch: "Z013221", d1Exp: "2027-12-14", d2Date: "", d2Batch: "", d2Exp: "" },
+          { id: "vst-nadaraja-2026-hpv-06-05", serial: "05", cls: "06", name: "யு. அபிர்சா", age: "11", sex: "F", d1Date: "2026-06-19", d1Batch: "Z013221", d1Exp: "2027-12-14", d2Date: "", d2Batch: "", d2Exp: "" },
+          { id: "vst-nadaraja-2026-hpv-06-06", serial: "06", cls: "06", name: "ஞா. மிதுஷா", age: "11", sex: "F", d1Date: "2026-06-19", d1Batch: "Z013221", d1Exp: "2027-12-14", d2Date: "", d2Batch: "", d2Exp: "" },
+          { id: "vst-nadaraja-2026-hpv-06-07", serial: "07", cls: "06", name: "சு. யன்சிகா", age: "11", sex: "F", d1Date: "2026-06-19", d1Batch: "Z013221", d1Exp: "2027-12-14", d2Date: "", d2Batch: "", d2Exp: "" },
+          { id: "vst-nadaraja-2026-hpv-06-08", serial: "08", cls: "06", name: "ற. அனுஸ்மிகா", age: "11", sex: "F", d1Date: "2026-06-24", d1Batch: "Z013221", d1Exp: "2027-12-14", d2Date: "", d2Batch: "", d2Exp: "", gapNote: "HPV first dose done at Vallalai clinic" },
+          { id: "vst-nadaraja-2026-hpv-06-09", serial: "09", cls: "06", name: "பா. பவிஷ்ணா", age: "11", sex: "F", d1Date: "2026-06-19", d1Batch: "Z013221", d1Exp: "2027-12-14", d2Date: "", d2Batch: "", d2Exp: "" },
+          { id: "vst-nadaraja-2026-hpv-06-10", serial: "10", cls: "06", name: "த. ஜெரோமி", age: "11", sex: "F", d1Date: "2026-06-19", d1Batch: "Z013221", d1Exp: "2027-12-14", d2Date: "", d2Batch: "", d2Exp: "" }
+        ],
+        summaries: [
+          { id: "vr-nadaraja-2026-hpv1-20260430-1", vaccine: "HPV-1", date: "2026-04-30", count: 1, batch: "Z008484", exp: "2027-12-17" },
+          { id: "vr-nadaraja-2026-hpv1-20260619-2", vaccine: "HPV-1", date: "2026-06-19", count: 8, batch: "Z013221", exp: "2027-12-14" },
+          { id: "vr-nadaraja-2026-hpv1-20260624-3", vaccine: "HPV-1", date: "2026-06-24", count: 1, batch: "Z013221", exp: "2027-12-14" }
+        ]
+      }
     };
 
     function ensurePreloadedSaraswathyHpv2020_() {
@@ -11129,6 +11290,219 @@ function doGet(e) {
           { id: "vr-nadaraja-2022-atd-20221003-2", vaccine: "aTd", date: "2022-10-03", count: 2, batch: "2339L072C", exp: "2022-11" },
           { id: "vr-nadaraja-2022-atd-20230615-3", vaccine: "aTd", date: "2023-06-15", count: 1, batch: "2332L004A", exp: "2025-02" },
           { id: "vr-nadaraja-2022-atd-20250612-4", vaccine: "aTd", date: "2025-06-12", count: 1, batch: "2332L004A", exp: "2025-02" }
+        ]
+      }
+,
+      nadaraja_atd_2023: {
+        school: "ஆவரங்கால் நடராஜா ராமலிங்க வித்தியாலயம்",
+        gn: "J/277 Avarangal West",
+        year: "2023",
+        students: [
+          { id: "vst-nadaraja-2023-atd-7a-01", serial: "7A-01", cls: "7A", name: "ர. துவாரகா", age: "12", sex: "F", d1Date: "2023-06-15", d1Batch: "2332L004A", d1Exp: "2025-02" },
+          { id: "vst-nadaraja-2023-atd-7a-02", serial: "7A-02", cls: "7A", name: "அ. தஸ்மிகா", age: "12", sex: "F", d1Date: "2023-06-15", d1Batch: "2332L004A", d1Exp: "2025-02" },
+          { id: "vst-nadaraja-2023-atd-7a-03", serial: "7A-03", cls: "7A", name: "சி. பவீனா", age: "12", sex: "F", d1Date: "2023-06-15", d1Batch: "2332L004A", d1Exp: "2025-02" },
+          { id: "vst-nadaraja-2023-atd-7a-04", serial: "7A-04", cls: "7A", name: "த. ரிஷானா", age: "12", sex: "F", d1Date: "2023-06-15", d1Batch: "2332L004A", d1Exp: "2025-02" },
+          { id: "vst-nadaraja-2023-atd-7a-05", serial: "7A-05", cls: "7A", name: "க. சானுஜா", age: "12", sex: "F", d1Date: "2023-06-15", d1Batch: "2332L004A", d1Exp: "2025-02" },
+          { id: "vst-nadaraja-2023-atd-7a-06", serial: "7A-06", cls: "7A", name: "க. பவதாரணி", age: "12", sex: "F", d1Date: "2023-06-15", d1Batch: "2332L004A", d1Exp: "2025-02" },
+          { id: "vst-nadaraja-2023-atd-7a-07", serial: "7A-07", cls: "7A", name: "வி. தனர்சிகா", age: "12", sex: "F", d1Date: "2023-06-15", d1Batch: "2332L004A", d1Exp: "2025-02" },
+          { id: "vst-nadaraja-2023-atd-7a-08", serial: "7A-08", cls: "7A", name: "ஜா. ஜான்சியா", age: "12", sex: "F", d1Date: "2023-08-29", d1Batch: "2332L004A", d1Exp: "2025-02" },
+          { id: "vst-nadaraja-2023-atd-7a-09", serial: "7A-09", cls: "7A", name: "ம. கஜானன்", age: "12", sex: "M", d1Date: "2023-06-15", d1Batch: "2332L004A", d1Exp: "2025-02" },
+          { id: "vst-nadaraja-2023-atd-7a-10", serial: "7A-10", cls: "7A", name: "ஸ்ரீ. லோகிஷன்", age: "12", sex: "M", d1Date: "2023-06-15", d1Batch: "2332L004A", d1Exp: "2025-02" },
+          { id: "vst-nadaraja-2023-atd-7a-11", serial: "7A-11", cls: "7A", name: "ஸ்ரீ. தர்சிகன்", age: "12", sex: "M", d1Date: "2023-06-15", d1Batch: "2332L004A", d1Exp: "2025-02" },
+          { id: "vst-nadaraja-2023-atd-7a-12", serial: "7A-12", cls: "7A", name: "ப. பதுஷன்", age: "12", sex: "M", d1Date: "2023-06-15", d1Batch: "2332L004A", d1Exp: "2025-02" },
+          { id: "vst-nadaraja-2023-atd-7a-13", serial: "7A-13", cls: "7A", name: "ரா. மானுஜன்", age: "12", sex: "M", d1Date: "2023-06-15", d1Batch: "2332L004A", d1Exp: "2025-02" },
+          { id: "vst-nadaraja-2023-atd-7a-14", serial: "7A-14", cls: "7A", name: "கே. தனுசிகன்", age: "12", sex: "M", d1Date: "2023-06-15", d1Batch: "2332L004A", d1Exp: "2025-02" },
+          { id: "vst-nadaraja-2023-atd-7a-15", serial: "7A-15", cls: "7A", name: "ம. கிருத்திகன்", age: "12", sex: "M", d1Date: "2023-06-15", d1Batch: "2332L004A", d1Exp: "2025-02" },
+          { id: "vst-nadaraja-2023-atd-7a-16", serial: "7A-16", cls: "7A", name: "கோ. பரிஷாந்", age: "12", sex: "M", d1Date: "2023-06-15", d1Batch: "2332L004A", d1Exp: "2025-02" },
+          { id: "vst-nadaraja-2023-atd-7a-17", serial: "7A-17", cls: "7A", name: "த. சஜிந்தன்", age: "12", sex: "M", d1Date: "2023-06-15", d1Batch: "2332L004A", d1Exp: "2025-02" },
+          { id: "vst-nadaraja-2023-atd-7a-18", serial: "7A-18", cls: "7A", name: "பி. வர்ணராம்", age: "12", sex: "M", d1Date: "2023-06-15", d1Batch: "2332L004A", d1Exp: "2025-02" },
+          { id: "vst-nadaraja-2023-atd-7a-19", serial: "7A-19", cls: "7A", name: "மே. குமரன்", age: "12", sex: "M", d1Date: "2023-06-15", d1Batch: "2332L004A", d1Exp: "2025-02" },
+          { id: "vst-nadaraja-2023-atd-7a-20", serial: "7A-20", cls: "7A", name: "S. அர்ஜுன்", age: "12", sex: "M", d1Date: "2023-06-15", d1Batch: "2332L004A", d1Exp: "2025-02" },
+          { id: "vst-nadaraja-2023-atd-7a-21", serial: "7A-21", cls: "7A", name: "தி. கஸ்மிதா", age: "12", sex: "M", d1Date: "2023-06-15", d1Batch: "2332L004A", d1Exp: "2025-02" },
+          { id: "vst-nadaraja-2023-atd-7a-22", serial: "7A-22", cls: "7A", name: "பு. றோசன்", age: "12", sex: "M", d1Date: "2023-06-15", d1Batch: "2332L004A", d1Exp: "2025-02" },
+          { id: "vst-nadaraja-2023-atd-7b-01", serial: "7B-01", cls: "7B", name: "வி. லேன்சன்", age: "12", sex: "M", d1Date: "2023-06-15", d1Batch: "2332L004A", d1Exp: "2025-02" },
+          { id: "vst-nadaraja-2023-atd-7b-02", serial: "7B-02", cls: "7B", name: "அ. அஸ்மியன்", age: "12", sex: "M", d1Date: "2023-06-15", d1Batch: "2332L004A", d1Exp: "2025-02" },
+          { id: "vst-nadaraja-2023-atd-7b-03", serial: "7B-03", cls: "7B", name: "நி. நிஷானன்", age: "12", sex: "M", d1Date: "2023-06-15", d1Batch: "2332L004A", d1Exp: "2025-02" },
+          { id: "vst-nadaraja-2023-atd-7b-04", serial: "7B-04", cls: "7B", name: "சு. சிவஷாந்", age: "12", sex: "M", d1Date: "2023-06-15", d1Batch: "2332L004A", d1Exp: "2025-02" },
+          { id: "vst-nadaraja-2023-atd-7b-05", serial: "7B-05", cls: "7B", name: "ஜெ. பிரியங்கன்", age: "12", sex: "M", d1Date: "2023-08-29", d1Batch: "2332L004A", d1Exp: "2025-02" },
+          { id: "vst-nadaraja-2023-atd-7b-06", serial: "7B-06", cls: "7B", name: "ம. கிஷோக்", age: "12", sex: "M", d1Date: "2023-06-15", d1Batch: "2332L004A", d1Exp: "2025-02" },
+          { id: "vst-nadaraja-2023-atd-7b-07", serial: "7B-07", cls: "7B", name: "அ. ஜதுர்ஜன்", age: "12", sex: "M", d1Date: "2023-06-15", d1Batch: "2332L004A", d1Exp: "2025-02" },
+          { id: "vst-nadaraja-2023-atd-7b-08", serial: "7B-08", cls: "7B", name: "ஜெ. சபீசன்", age: "12", sex: "M", d1Date: "2023-06-15", d1Batch: "2332L004A", d1Exp: "2025-02" },
+          { id: "vst-nadaraja-2023-atd-7b-09", serial: "7B-09", cls: "7B", name: "வி. பாமிசன்", age: "12", sex: "M", d1Date: "2023-06-15", d1Batch: "2332L004A", d1Exp: "2025-02" },
+          { id: "vst-nadaraja-2023-atd-7b-10", serial: "7B-10", cls: "7B", name: "வி. வினீத்", age: "12", sex: "M", d1Date: "2023-06-15", d1Batch: "2332L004A", d1Exp: "2025-02" },
+          { id: "vst-nadaraja-2023-atd-7b-11", serial: "7B-11", cls: "7B", name: "பி. கவின்", age: "12", sex: "M", d1Date: "2023-06-15", d1Batch: "2332L004A", d1Exp: "2025-02" },
+          { id: "vst-nadaraja-2023-atd-7b-12", serial: "7B-12", cls: "7B", name: "சி. பிரவீனா", age: "12", sex: "F", d1Date: "2023-06-15", d1Batch: "2332L004A", d1Exp: "2025-02" },
+          { id: "vst-nadaraja-2023-atd-7b-13", serial: "7B-13", cls: "7B", name: "இ. ஹாருதிகா", age: "12", sex: "F", d1Date: "2023-08-05", d1Batch: "2332L004A", d1Exp: "2025-02" },
+          { id: "vst-nadaraja-2023-atd-7b-14", serial: "7B-14", cls: "7B", name: "சு. சம்பூரணி", age: "12", sex: "F", d1Date: "2023-06-15", d1Batch: "2332L004A", d1Exp: "2025-02" },
+          { id: "vst-nadaraja-2023-atd-7b-15", serial: "7B-15", cls: "7B", name: "ஷ. கனிஸ்ரிகா", age: "12", sex: "F", d1Date: "2023-06-15", d1Batch: "2332L004A", d1Exp: "2025-02" },
+          { id: "vst-nadaraja-2023-atd-7b-16", serial: "7B-16", cls: "7B", name: "பி. நதிஷா", age: "12", sex: "F", d1Date: "2023-06-15", d1Batch: "2332L004A", d1Exp: "2025-02" },
+          { id: "vst-nadaraja-2023-atd-7b-17", serial: "7B-17", cls: "7B", name: "ப. அபீஷா", age: "12", sex: "F", d1Date: "2023-06-15", d1Batch: "2332L004A", d1Exp: "2025-02" },
+          { id: "vst-nadaraja-2023-atd-7b-18", serial: "7B-18", cls: "7B", name: "சி. தனுசிகா", age: "12", sex: "F", d1Date: "2023-06-15", d1Batch: "2332L004A", d1Exp: "2025-02" },
+          { id: "vst-nadaraja-2023-atd-7b-19", serial: "7B-19", cls: "7B", name: "க. அபீனா", age: "12", sex: "F", d1Date: "2023-06-15", d1Batch: "2332L004A", d1Exp: "2025-02" },
+          { id: "vst-nadaraja-2023-atd-7b-20", serial: "7B-20", cls: "7B", name: "ப. பானுஷா", age: "12", sex: "F", d1Date: "2023-06-15", d1Batch: "2332L004A", d1Exp: "2025-02" },
+          { id: "vst-nadaraja-2023-atd-7b-21", serial: "7B-21", cls: "7B", name: "வ. சாத்விகாஸ்ரீ", age: "12", sex: "F", d1Date: "2023-06-15", d1Batch: "2332L004A", d1Exp: "2025-02" }
+        ],
+        summaries: [
+          { id: "vr-nadaraja-2023-atd-20230615-1", vaccine: "aTd", date: "2023-06-15", count: 40, batch: "2332L004A", exp: "2025-02" },
+          { id: "vr-nadaraja-2023-atd-20230805-2", vaccine: "aTd", date: "2023-08-05", count: 1, batch: "2332L004A", exp: "2025-02" },
+          { id: "vr-nadaraja-2023-atd-20230829-3", vaccine: "aTd", date: "2023-08-29", count: 2, batch: "2332L004A", exp: "2025-02" }
+        ]
+      },
+      nadaraja_atd_2024: {
+        school: "ஆவரங்கால் நடராஜா ராமலிங்க வித்தியாலயம்",
+        gn: "J/277 Avarangal West",
+        year: "2024",
+        students: [
+          { id: "vst-nadaraja-2024-atd-07-01", serial: "01", cls: "07", name: "த. ஜானுசன்", age: "12", sex: "M", d1Date: "2024-04-29", d1Batch: "2333L027A", d1Exp: "2026-07" },
+          { id: "vst-nadaraja-2024-atd-07-02", serial: "02", cls: "07", name: "செ. கம்சரன்", age: "12", sex: "M", d1Date: "2024-04-29", d1Batch: "2333L027A", d1Exp: "2026-07" },
+          { id: "vst-nadaraja-2024-atd-07-03", serial: "03", cls: "07", name: "இ. லஜிதரன்", age: "12", sex: "M", d1Date: "2024-04-29", d1Batch: "2333L027A", d1Exp: "2026-07" },
+          { id: "vst-nadaraja-2024-atd-07-04", serial: "04", cls: "07", name: "ஜெ. கவினசன்", age: "12", sex: "M", d1Date: "2024-04-29", d1Batch: "2333L027A", d1Exp: "2026-07" },
+          { id: "vst-nadaraja-2024-atd-07-05", serial: "05", cls: "07", name: "சி. ஷருஜன்", age: "12", sex: "M", d1Date: "2024-04-29", d1Batch: "2333L027A", d1Exp: "2026-07" },
+          { id: "vst-nadaraja-2024-atd-07-06", serial: "06", cls: "07", name: "ச. கேதாரன்", age: "12", sex: "M", d1Date: "2024-04-29", d1Batch: "2333L027A", d1Exp: "2026-07" },
+          { id: "vst-nadaraja-2024-atd-07-07", serial: "07", cls: "07", name: "சி. நிஜானன்", age: "12", sex: "M", d1Date: "2024-07-16", d1Batch: "2333L027A", d1Exp: "2026-06" },
+          { id: "vst-nadaraja-2024-atd-07-08", serial: "08", cls: "07", name: "ஜெ. டினோஜன்", age: "12", sex: "M", d1Date: "2024-04-29", d1Batch: "2333L027A", d1Exp: "2026-07" },
+          { id: "vst-nadaraja-2024-atd-07-09", serial: "09", cls: "07", name: "செ. சஜீகன்", age: "12", sex: "M", d1Date: "2024-11-11", d1Batch: "2333L027A", d1Exp: "2026-06" },
+          { id: "vst-nadaraja-2024-atd-07-10", serial: "10", cls: "07", name: "ற. சஞ்சய்", age: "12", sex: "M", d1Date: "2024-04-29", d1Batch: "2333L027A", d1Exp: "2026-07" },
+          { id: "vst-nadaraja-2024-atd-07-11", serial: "11", cls: "07", name: "ர. ரேணுஷன்", age: "12", sex: "M", d1Date: "2024-07-08", d1Batch: "2333L027A", d1Exp: "2026-06" },
+          { id: "vst-nadaraja-2024-atd-07-12", serial: "12", cls: "07", name: "சி. ஷிபான்", age: "12", sex: "M", d1Date: "2024-04-29", d1Batch: "2333L027A", d1Exp: "2026-07" },
+          { id: "vst-nadaraja-2024-atd-07-13", serial: "13", cls: "07", name: "வி. டனுசிகன்", age: "12", sex: "M", d1Date: "2024-04-29", d1Batch: "2333L027A", d1Exp: "2026-07" },
+          { id: "vst-nadaraja-2024-atd-07-14", serial: "14", cls: "07", name: "பா. கவிஸ்", age: "12", sex: "M", d1Date: "2024-04-29", d1Batch: "2333L027A", d1Exp: "2026-07" },
+          { id: "vst-nadaraja-2024-atd-07-15", serial: "15", cls: "07", name: "சி. நுஷான்", age: "12", sex: "M", d1Date: "2024-04-29", d1Batch: "2333L027A", d1Exp: "2026-07" },
+          { id: "vst-nadaraja-2024-atd-07-16", serial: "16", cls: "07", name: "வி. விதுசன்", age: "12", sex: "M", d1Date: "2024-04-29", d1Batch: "2333L027A", d1Exp: "2026-07" },
+          { id: "vst-nadaraja-2024-atd-07-17", serial: "17", cls: "07", name: "சி. லக்சயா", age: "12", sex: "F", d1Date: "2024-04-29", d1Batch: "2333L027A", d1Exp: "2026-07" },
+          { id: "vst-nadaraja-2024-atd-07-18", serial: "18", cls: "07", name: "அ. தன்சிகா", age: "12", sex: "F", d1Date: "2024-04-29", d1Batch: "2333L027A", d1Exp: "2026-07" },
+          { id: "vst-nadaraja-2024-atd-07-19", serial: "19", cls: "07", name: "மோ. வர்ஷா", age: "12", sex: "F", d1Date: "2024-11-11", d1Batch: "2333L027A", d1Exp: "2026-06" },
+          { id: "vst-nadaraja-2024-atd-07-20", serial: "20", cls: "07", name: "க. கவாஸ்நயா", age: "12", sex: "F", d1Date: "2024-04-29", d1Batch: "2333L027A", d1Exp: "2026-07" },
+          { id: "vst-nadaraja-2024-atd-07-21", serial: "21", cls: "07", name: "த. லிஷானியா", age: "12", sex: "F", d1Date: "2024-04-29", d1Batch: "2333L027A", d1Exp: "2026-07" },
+          { id: "vst-nadaraja-2024-atd-07-22", serial: "22", cls: "07", name: "தி. யனுஷ்கா", age: "12", sex: "F", d1Date: "2024-08-08", d1Batch: "2333L027A", d1Exp: "2026-06" },
+          { id: "vst-nadaraja-2024-atd-07-23", serial: "23", cls: "07", name: "பா. கேசிகா", age: "12", sex: "F", d1Date: "2024-04-29", d1Batch: "2333L027A", d1Exp: "2026-07" },
+          { id: "vst-nadaraja-2024-atd-07-24", serial: "24", cls: "07", name: "பி. டினுஸ்ரா", age: "12", sex: "F", d1Date: "2024-04-29", d1Batch: "2333L027A", d1Exp: "2026-07" },
+          { id: "vst-nadaraja-2024-atd-07-25", serial: "25", cls: "07", name: "நா. ஹன்சிகா", age: "12", sex: "F", d1Date: "2024-04-29", d1Batch: "2333L027A", d1Exp: "2026-07" },
+          { id: "vst-nadaraja-2024-atd-07-26", serial: "26", cls: "07", name: "உ. ஜோதிகா", age: "12", sex: "F", d1Date: "2024-04-29", d1Batch: "2333L027A", d1Exp: "2026-07" },
+          { id: "vst-nadaraja-2024-atd-07-27", serial: "27", cls: "07", name: "இ. சந்நியா", age: "12", sex: "F", d1Date: "2024-04-29", d1Batch: "2333L027A", d1Exp: "2026-07" },
+          { id: "vst-nadaraja-2024-atd-07-28", serial: "28", cls: "07", name: "ஜெ. டிலுக்சிகா", age: "12", sex: "F", d1Date: "2024-04-29", d1Batch: "2333L027A", d1Exp: "2026-07" },
+          { id: "vst-nadaraja-2024-atd-07-29", serial: "29", cls: "07", name: "க. சாதனா", age: "12", sex: "F", d1Date: "2024-11-11", d1Batch: "2333L027A", d1Exp: "2026-06" },
+          { id: "vst-nadaraja-2024-atd-07-30", serial: "30", cls: "07", name: "சி. பிரீத்திகா", age: "12", sex: "F", d1Date: "2024-04-29", d1Batch: "2333L027A", d1Exp: "2026-07" },
+          { id: "vst-nadaraja-2024-atd-07-31", serial: "31", cls: "07", name: "சி. கிசானி", age: "12", sex: "F", d1Date: "2024-04-29", d1Batch: "2333L027A", d1Exp: "2026-07" },
+          { id: "vst-nadaraja-2024-atd-07-32", serial: "32", cls: "07", name: "ஜெ. சன்சிகா", age: "12", sex: "F", d1Date: "2024-04-29", d1Batch: "2333L027A", d1Exp: "2026-07" },
+          { id: "vst-nadaraja-2024-atd-07-33", serial: "33", cls: "07", name: "ர . ஹருணிகா", age: "12", sex: "F", d1Date: "2024-08-03", d1Batch: "2333L027A", d1Exp: "2026-06" },
+          { id: "vst-nadaraja-2024-atd-07-34", serial: "34", cls: "07", name: "J. கிருத்திஸ்", age: "12", sex: "M", d1Date: "2024-04-29", d1Batch: "2333L027A", d1Exp: "2026-07" }
+        ],
+        summaries: [
+          { id: "vr-nadaraja-2024-atd-20240429-1", vaccine: "aTd", date: "2024-04-29", count: 27, batch: "2333L027A", exp: "2026-07" },
+          { id: "vr-nadaraja-2024-atd-20240708-2", vaccine: "aTd", date: "2024-07-08", count: 1, batch: "2333L027A", exp: "2026-06" },
+          { id: "vr-nadaraja-2024-atd-20240716-3", vaccine: "aTd", date: "2024-07-16", count: 1, batch: "2333L027A", exp: "2026-06" },
+          { id: "vr-nadaraja-2024-atd-20240803-4", vaccine: "aTd", date: "2024-08-03", count: 1, batch: "2333L027A", exp: "2026-06" },
+          { id: "vr-nadaraja-2024-atd-20240808-5", vaccine: "aTd", date: "2024-08-08", count: 1, batch: "2333L027A", exp: "2026-06" },
+          { id: "vr-nadaraja-2024-atd-20241111-6", vaccine: "aTd", date: "2024-11-11", count: 3, batch: "2333L027A", exp: "2026-06" }
+        ]
+      },
+      nadaraja_atd_2025: {
+        school: "ஆவரங்கால் நடராஜா ராமலிங்க வித்தியாலயம்",
+        gn: "J/277 Avarangal West",
+        year: "2025",
+        students: [
+          { id: "vst-nadaraja-2025-atd-7a-01", serial: "7A-01", cls: "7A", name: "ச. பிரணவதர்சன்", age: "12", sex: "M", d1Date: "2025-06-05", d1Batch: "23331030A", d1Exp: "2026-07" },
+          { id: "vst-nadaraja-2025-atd-7a-02", serial: "7A-02", cls: "7A", name: "சி. அனுசாயினன்", age: "12", sex: "M", d1Date: "2025-06-05", d1Batch: "23331030A", d1Exp: "2026-07" },
+          { id: "vst-nadaraja-2025-atd-7a-03", serial: "7A-03", cls: "7A", name: "நி. லக்ஷ்யன்", age: "12", sex: "M", d1Date: "2025-06-05", d1Batch: "23331030A", d1Exp: "2026-07" },
+          { id: "vst-nadaraja-2025-atd-7a-04", serial: "7A-04", cls: "7A", name: "ஜெ. யஸ்வின்", age: "12", sex: "M", d1Date: "2025-06-05", d1Batch: "23331030A", d1Exp: "2026-07" },
+          { id: "vst-nadaraja-2025-atd-7a-05", serial: "7A-05", cls: "7A", name: "க. கயலவன்", age: "12", sex: "M", d1Date: "2025-06-05", d1Batch: "23331030A", d1Exp: "2026-07" },
+          { id: "vst-nadaraja-2025-atd-7a-06", serial: "7A-06", cls: "7A", name: "ம. அஸ்வின்", age: "12", sex: "M", d1Date: "2025-06-05", d1Batch: "23331030A", d1Exp: "2026-07" },
+          { id: "vst-nadaraja-2025-atd-7a-07", serial: "7A-07", cls: "7A", name: "மை. தமிழவன்", age: "12", sex: "M", d1Date: "2025-07-25", d1Batch: "23331030A", d1Exp: "2026-07" },
+          { id: "vst-nadaraja-2025-atd-7a-08", serial: "7A-08", cls: "7A", name: "பி. மதிவாணன்", age: "12", sex: "M", d1Date: "2025-06-05", d1Batch: "23331030A", d1Exp: "2026-07" },
+          { id: "vst-nadaraja-2025-atd-7a-09", serial: "7A-09", cls: "7A", name: "பு. அக்ஷ்யன்", age: "12", sex: "M", d1Date: "2025-06-05", d1Batch: "23331030A", d1Exp: "2026-07" },
+          { id: "vst-nadaraja-2025-atd-7a-10", serial: "7A-10", cls: "7A", name: "ஜெ. ஜஸ்வின்", age: "12", sex: "M", d1Date: "2025-06-05", d1Batch: "23331030A", d1Exp: "2026-07" },
+          { id: "vst-nadaraja-2025-atd-7a-11", serial: "7A-11", cls: "7A", name: "ந. பானுஷன்", age: "12", sex: "M", d1Date: "2025-06-05", d1Batch: "23331030A", d1Exp: "2026-07" },
+          { id: "vst-nadaraja-2025-atd-7a-12", serial: "7A-12", cls: "7A", name: "பி. சஜீத்", age: "12", sex: "M", d1Date: "2025-06-05", d1Batch: "23331030A", d1Exp: "2026-07" },
+          { id: "vst-nadaraja-2025-atd-7a-13", serial: "7A-13", cls: "7A", name: "கு. றோஷன்", age: "14", sex: "M", d1Date: "2025-06-05", d1Batch: "23331030A", d1Exp: "2026-07" },
+          { id: "vst-nadaraja-2025-atd-7a-14", serial: "7A-14", cls: "7A", name: "தீ. பவசாயினி", age: "12", sex: "F", d1Date: "2025-10-31", d1Batch: "23331030A", d1Exp: "2026-07" },
+          { id: "vst-nadaraja-2025-atd-7a-15", serial: "7A-15", cls: "7A", name: "ஸ்ரீ. மகிஷா", age: "12", sex: "F", d1Date: "2025-07-25", d1Batch: "23331030A", d1Exp: "2026-07" },
+          { id: "vst-nadaraja-2025-atd-7a-16", serial: "7A-16", cls: "7A", name: "வி. ஷஸ்மிதா", age: "12", sex: "F", d1Date: "2025-07-25", d1Batch: "23331030A", d1Exp: "2026-07" },
+          { id: "vst-nadaraja-2025-atd-7a-17", serial: "7A-17", cls: "7A", name: "ச. சைந்தவி", age: "12", sex: "F", d1Date: "2025-07-25", d1Batch: "23331030A", d1Exp: "2026-07" },
+          { id: "vst-nadaraja-2025-atd-7a-18", serial: "7A-18", cls: "7A", name: "ச. மேனுஜா", age: "12", sex: "F", d1Date: "2025-07-25", d1Batch: "23331030A", d1Exp: "2026-07" },
+          { id: "vst-nadaraja-2025-atd-7a-19", serial: "7A-19", cls: "7A", name: "மோ. லசானா", age: "12", sex: "F", d1Date: "2025-07-25", d1Batch: "23331030A", d1Exp: "2026-07" },
+          { id: "vst-nadaraja-2025-atd-7a-20", serial: "7A-20", cls: "7A", name: "நி. நிலைக்ஷா", age: "12", sex: "F", d1Date: "2025-07-25", d1Batch: "23331030A", d1Exp: "2026-07" },
+          { id: "vst-nadaraja-2025-atd-7a-21", serial: "7A-21", cls: "7A", name: "கே. தனுஸ்கா", age: "12", sex: "F", d1Date: "2025-08-06", d1Batch: "23331030A", d1Exp: "2026-07" },
+          { id: "vst-nadaraja-2025-atd-7a-22", serial: "7A-22", cls: "7A", name: "சு. சுஜீபா", age: "12", sex: "F", d1Date: "2025-07-25", d1Batch: "23331030A", d1Exp: "2026-07" },
+          { id: "vst-nadaraja-2025-atd-7a-23", serial: "7A-23", cls: "7A", name: "அ. கிசாயினி", age: "12", sex: "F", d1Date: "2025-07-25", d1Batch: "23331030A", d1Exp: "2026-07" },
+          { id: "vst-nadaraja-2025-atd-7a-24", serial: "7A-24", cls: "7A", name: "இ. சரண்யா", age: "11", sex: "F", d1Date: "2025-07-25", d1Batch: "23331030A", d1Exp: "2026-07" },
+          { id: "vst-nadaraja-2025-atd-7a-25", serial: "7A-25", cls: "7A", name: "யோ. சஞ்சீவி", age: "12", sex: "F", d1Date: "2025-07-25", d1Batch: "23331030A", d1Exp: "2026-07" },
+          { id: "vst-nadaraja-2025-atd-7a-26", serial: "7A-26", cls: "7A", name: "க. ஜெருஷா ஏஞ்சல்", age: "12", sex: "F", d1Date: "2025-08-06", d1Batch: "23331030A", d1Exp: "2026-07" },
+          { id: "vst-nadaraja-2025-atd-7b-01", serial: "7B-01", cls: "7B", name: "ம. லதீபன்", age: "11", sex: "M", d1Date: "2025-12-17", d1Batch: "23331030A", d1Exp: "2026-07" },
+          { id: "vst-nadaraja-2025-atd-7b-02", serial: "7B-02", cls: "7B", name: "வி. வானுஜன்", age: "12", sex: "M", d1Date: "2025-06-05", d1Batch: "23331030A", d1Exp: "2026-07" },
+          { id: "vst-nadaraja-2025-atd-7b-03", serial: "7B-03", cls: "7B", name: "க. முதல்வன்", age: "12", sex: "M", d1Date: "2025-06-05", d1Batch: "23331030A", d1Exp: "2026-07" },
+          { id: "vst-nadaraja-2025-atd-7b-04", serial: "7B-04", cls: "7B", name: "சு. அபிசன்", age: "12", sex: "M", d1Date: "2025-06-05", d1Batch: "23331030A", d1Exp: "2026-07" },
+          { id: "vst-nadaraja-2025-atd-7b-05", serial: "7B-05", cls: "7B", name: "வ. மிதுனாஸ்", age: "12", sex: "M", d1Date: "2025-06-05", d1Batch: "23331030A", d1Exp: "2026-07" },
+          { id: "vst-nadaraja-2025-atd-7b-06", serial: "7B-06", cls: "7B", name: "ச. திபிஷன்", age: "12", sex: "M", d1Date: "2025-06-05", d1Batch: "23331030A", d1Exp: "2026-07" },
+          { id: "vst-nadaraja-2025-atd-7b-07", serial: "7B-07", cls: "7B", name: "ர. சஸ்வின்", age: "12", sex: "M", d1Date: "2025-06-05", d1Batch: "23331030A", d1Exp: "2026-07" },
+          { id: "vst-nadaraja-2025-atd-7b-08", serial: "7B-08", cls: "7B", name: "ச. அஸ்வின்", age: "12", sex: "M", d1Date: "2025-06-05", d1Batch: "23331030A", d1Exp: "2026-07" },
+          { id: "vst-nadaraja-2025-atd-7b-09", serial: "7B-09", cls: "7B", name: "ம. அஸ்வின்", age: "12", sex: "M", d1Date: "2025-06-05", d1Batch: "23331030A", d1Exp: "2026-07" },
+          { id: "vst-nadaraja-2025-atd-7b-10", serial: "7B-10", cls: "7B", name: "பு. அஜேஸ்கரன்", age: "12", sex: "M", d1Date: "2025-06-05", d1Batch: "23331030A", d1Exp: "2026-07" },
+          { id: "vst-nadaraja-2025-atd-7b-11", serial: "7B-11", cls: "7B", name: "ஜெ. யஸ்மின்", age: "12", sex: "M", d1Date: "2025-06-05", d1Batch: "23331030A", d1Exp: "2026-07" },
+          { id: "vst-nadaraja-2025-atd-7b-12", serial: "7B-12", cls: "7B", name: "தி. றிமாஸ்", age: "12", sex: "M", d1Date: "2025-06-05", d1Batch: "23331030A", d1Exp: "2026-07" },
+          { id: "vst-nadaraja-2025-atd-7b-13", serial: "7B-13", cls: "7B", name: "ந. ராஹித்", age: "11", sex: "M", d1Date: "2025-06-05", d1Batch: "23331030A", d1Exp: "2026-07" },
+          { id: "vst-nadaraja-2025-atd-7b-14", serial: "7B-14", cls: "7B", name: "செ. சங்கீர்த்தனன்", age: "12", sex: "M", d1Date: "2025-07-25", d1Batch: "23331030A", d1Exp: "2026-07" },
+          { id: "vst-nadaraja-2025-atd-7b-15", serial: "7B-15", cls: "7B", name: "பி. தஜீபன்", age: "12", sex: "M", d1Date: "2025-06-05", d1Batch: "23331030A", d1Exp: "2026-07" },
+          { id: "vst-nadaraja-2025-atd-7b-16", serial: "7B-16", cls: "7B", name: "வி. கமில்ரன்", age: "12", sex: "M", d1Date: "2025-06-05", d1Batch: "23331030A", d1Exp: "2026-07" },
+          { id: "vst-nadaraja-2025-atd-7b-17", serial: "7B-17", cls: "7B", name: "கி. கஸ்மிதா", age: "14", sex: "F", d1Date: "2025-07-25", d1Batch: "23331030A", d1Exp: "2026-07" },
+          { id: "vst-nadaraja-2025-atd-7b-18", serial: "7B-18", cls: "7B", name: "மோ. சஸ்விகா", age: "12", sex: "F", d1Date: "2025-07-25", d1Batch: "23331030A", d1Exp: "2026-07" },
+          { id: "vst-nadaraja-2025-atd-7b-19", serial: "7B-19", cls: "7B", name: "ந. றஸ்மியா", age: "12", sex: "F", d1Date: "2025-07-25", d1Batch: "23331030A", d1Exp: "2026-07" },
+          { id: "vst-nadaraja-2025-atd-7b-20", serial: "7B-20", cls: "7B", name: "கு. தர்ணகா", age: "12", sex: "F", d1Date: "2025-07-25", d1Batch: "23331030A", d1Exp: "2026-07" },
+          { id: "vst-nadaraja-2025-atd-7b-21", serial: "7B-21", cls: "7B", name: "செ. அட்சயா", age: "12", sex: "F", d1Date: "2025-07-25", d1Batch: "23331030A", d1Exp: "2026-07" },
+          { id: "vst-nadaraja-2025-atd-7b-22", serial: "7B-22", cls: "7B", name: "ப. திவ்யா", age: "12", sex: "F", d1Date: "2025-07-25", d1Batch: "23331030A", d1Exp: "2026-07" },
+          { id: "vst-nadaraja-2025-atd-7b-23", serial: "7B-23", cls: "7B", name: "பி. வினுஷா", age: "12", sex: "F", d1Date: "2025-08-06", d1Batch: "23331030A", d1Exp: "2026-07", gapNote: "aTd done at Puttur clinic" },
+          { id: "vst-nadaraja-2025-atd-7b-24", serial: "7B-24", cls: "7B", name: "அ. கிசாலினி", age: "12", sex: "F", d1Date: "2025-07-25", d1Batch: "23331030A", d1Exp: "2026-07" },
+          { id: "vst-nadaraja-2025-atd-7b-25", serial: "7B-25", cls: "7B", name: "சு. டிலுக்ஷிகா", age: "12", sex: "F", d1Date: "2025-07-25", d1Batch: "23331030A", d1Exp: "2026-07" },
+          { id: "vst-nadaraja-2025-atd-7b-26", serial: "7B-26", cls: "7B", name: "ம. சயந்தினி", age: "12", sex: "F", d1Date: "2025-07-25", d1Batch: "23331030A", d1Exp: "2026-07" }
+        ],
+        summaries: [
+          { id: "vr-nadaraja-2025-atd-20250605-1", vaccine: "aTd", date: "2025-06-05", count: 26, batch: "23331030A", exp: "2026-07" },
+          { id: "vr-nadaraja-2025-atd-20250725-2", vaccine: "aTd", date: "2025-07-25", count: 21, batch: "23331030A", exp: "2026-07" },
+          { id: "vr-nadaraja-2025-atd-20250806-3", vaccine: "aTd", date: "2025-08-06", count: 3, batch: "23331030A", exp: "2026-07" },
+          { id: "vr-nadaraja-2025-atd-20251031-4", vaccine: "aTd", date: "2025-10-31", count: 1, batch: "23331030A", exp: "2026-07" },
+          { id: "vr-nadaraja-2025-atd-20251217-5", vaccine: "aTd", date: "2025-12-17", count: 1, batch: "23331030A", exp: "2026-07" }
+        ]
+      },
+      nadaraja_atd_2026: {
+        school: "ஆவரங்கால் நடராஜா ராமலிங்க வித்தியாலயம்",
+        gn: "J/277 Avarangal West",
+        year: "2026",
+        students: [
+          { id: "vst-nadaraja-2026-atd-07-01", serial: "01", cls: "07", name: "மோ. பாவிசன்", age: "12", sex: "M", d1Date: "2026-03-20", d1Batch: "233310230A", d1Exp: "2026-07" },
+          { id: "vst-nadaraja-2026-atd-07-02", serial: "02", cls: "07", name: "க. லகான்", age: "12", sex: "M", d1Date: "2026-03-20", d1Batch: "233310230A", d1Exp: "2026-07" },
+          { id: "vst-nadaraja-2026-atd-07-03", serial: "03", cls: "07", name: "க. கிஷான்", age: "12", sex: "M", d1Date: "2026-03-20", d1Batch: "233310230A", d1Exp: "2026-07" },
+          { id: "vst-nadaraja-2026-atd-07-04", serial: "04", cls: "07", name: "மேகா. ஆருஷன்", age: "12", sex: "M", d1Date: "2026-03-20", d1Batch: "233310230A", d1Exp: "2026-07" },
+          { id: "vst-nadaraja-2026-atd-07-05", serial: "05", cls: "07", name: "வ. ஹபிஷனன்", age: "12", sex: "M", d1Date: "2026-03-20", d1Batch: "233310230A", d1Exp: "2026-07" },
+          { id: "vst-nadaraja-2026-atd-07-06", serial: "06", cls: "07", name: "சு. டினோஜன்", age: "12", sex: "M", d1Date: "2026-03-20", d1Batch: "233310230A", d1Exp: "2026-07" },
+          { id: "vst-nadaraja-2026-atd-07-07", serial: "07", cls: "07", name: "நி. நிஷோத்", age: "12", sex: "M", d1Date: "2026-03-20", d1Batch: "233310230A", d1Exp: "2026-07" },
+          { id: "vst-nadaraja-2026-atd-07-08", serial: "08", cls: "07", name: "மு. சஸ்மிகன்", age: "12", sex: "M", d1Date: "2026-04-10", d1Batch: "233310230A", d1Exp: "2026-07" },
+          { id: "vst-nadaraja-2026-atd-07-09", serial: "09", cls: "07", name: "த. விதுஷ்", age: "12", sex: "M", d1Date: "2026-03-20", d1Batch: "233310230A", d1Exp: "2026-07" },
+          { id: "vst-nadaraja-2026-atd-07-10", serial: "10", cls: "07", name: "த. வினுஷ்", age: "12", sex: "M", d1Date: "2026-03-20", d1Batch: "233310230A", d1Exp: "2026-07" },
+          { id: "vst-nadaraja-2026-atd-07-11", serial: "11", cls: "07", name: "கா. ஷகித்", age: "12", sex: "M", d1Date: "2026-03-20", d1Batch: "233310230A", d1Exp: "2026-07" },
+          { id: "vst-nadaraja-2026-atd-07-12", serial: "12", cls: "07", name: "பி. அக்ஷ்யன்", age: "12", sex: "M", d1Date: "2026-04-21", d1Batch: "233310230A", d1Exp: "2026-07" },
+          { id: "vst-nadaraja-2026-atd-07-13", serial: "13", cls: "07", name: "ச. லக்ஸ்மன்", age: "12", sex: "M", d1Date: "2026-03-20", d1Batch: "233310230A", d1Exp: "2026-07" },
+          { id: "vst-nadaraja-2026-atd-07-14", serial: "14", cls: "07", name: "சி. அகிஷன்", age: "12", sex: "M", d1Date: "2026-03-20", d1Batch: "233310230A", d1Exp: "2026-07" },
+          { id: "vst-nadaraja-2026-atd-07-15", serial: "15", cls: "07", name: "சு. கஸ்மீரன்", age: "12", sex: "M", d1Date: "2026-03-20", d1Batch: "233310230A", d1Exp: "2026-07" },
+          { id: "vst-nadaraja-2026-atd-07-16", serial: "16", cls: "07", name: "சி. ஜஸ்மிகன்", age: "12", sex: "M", d1Date: "2026-03-20", d1Batch: "233310230A", d1Exp: "2026-07" },
+          { id: "vst-nadaraja-2026-atd-07-17", serial: "17", cls: "07", name: "ற. சுபமின்", age: "12", sex: "M", d1Date: "2026-03-20", d1Batch: "233310230A", d1Exp: "2026-07" },
+          { id: "vst-nadaraja-2026-atd-07-18", serial: "18", cls: "07", name: "ப. நிசான்", age: "12", sex: "M", d1Date: "2026-04-21", d1Batch: "233310230A", d1Exp: "2026-07" },
+          { id: "vst-nadaraja-2026-atd-07-19", serial: "19", cls: "07", name: "ஜெ. ஜஸ்வின்", age: "12", sex: "M", d1Date: "2026-04-21", d1Batch: "233310230A", d1Exp: "2026-07" },
+          { id: "vst-nadaraja-2026-atd-07-20", serial: "20", cls: "07", name: "அ. சநாதனி", age: "12", sex: "F", d1Date: "2026-04-10", d1Batch: "233310230A", d1Exp: "2026-07" },
+          { id: "vst-nadaraja-2026-atd-07-21", serial: "21", cls: "07", name: "த. அஸ்ரியா", age: "12", sex: "F", d1Date: "2026-03-20", d1Batch: "233310230A", d1Exp: "2026-07" },
+          { id: "vst-nadaraja-2026-atd-07-22", serial: "22", cls: "07", name: "நி. ஜஸ்ரியா", age: "12", sex: "F", d1Date: "2026-04-10", d1Batch: "233310230A", d1Exp: "2026-07" },
+          { id: "vst-nadaraja-2026-atd-07-23", serial: "23", cls: "07", name: "சு. நிலக்ஷா", age: "12", sex: "F", d1Date: "2026-03-20", d1Batch: "233310230A", d1Exp: "2026-07" },
+          { id: "vst-nadaraja-2026-atd-07-24", serial: "24", cls: "07", name: "சு. லத்மிகா", age: "12", sex: "F", d1Date: "2026-03-20", d1Batch: "233310230A", d1Exp: "2026-07" },
+          { id: "vst-nadaraja-2026-atd-07-25", serial: "25", cls: "07", name: "யோ. அனுஷ்கா", age: "12", sex: "F", d1Date: "2026-04-21", d1Batch: "233310230A", d1Exp: "2026-07" },
+          { id: "vst-nadaraja-2026-atd-07-26", serial: "26", cls: "07", name: "ர. ஆர்த்திகா", age: "12", sex: "F", d1Date: "2026-03-20", d1Batch: "233310230A", d1Exp: "2026-07" },
+          { id: "vst-nadaraja-2026-atd-07-27", serial: "27", cls: "07", name: "ச. கிருத்திகா", age: "12", sex: "F", d1Date: "2026-04-10", d1Batch: "233310230A", d1Exp: "2026-07" },
+          { id: "vst-nadaraja-2026-atd-07-28", serial: "28", cls: "07", name: "சு. மதுசனா", age: "12", sex: "F", d1Date: "2026-03-20", d1Batch: "233310230A", d1Exp: "2026-07" },
+          { id: "vst-nadaraja-2026-atd-07-29", serial: "29", cls: "07", name: "சி. சினோஜினி", age: "12", sex: "F", d1Date: "2026-03-20", d1Batch: "233310230A", d1Exp: "2026-07" },
+          { id: "vst-nadaraja-2026-atd-07-30", serial: "30", cls: "07", name: "ஜெ. ஜென்சிகா", age: "12", sex: "F", d1Date: "2026-04-10", d1Batch: "233310230A", d1Exp: "2026-07" }
+        ],
+        summaries: [
+          { id: "vr-nadaraja-2026-atd-20260320-1", vaccine: "aTd", date: "2026-03-20", count: 21, batch: "233310230A", exp: "2026-07" },
+          { id: "vr-nadaraja-2026-atd-20260410-2", vaccine: "aTd", date: "2026-04-10", count: 5, batch: "233310230A", exp: "2026-07" },
+          { id: "vr-nadaraja-2026-atd-20260421-3", vaccine: "aTd", date: "2026-04-21", count: 4, batch: "233310230A", exp: "2026-07" }
         ]
       }
     };
@@ -36367,10 +36741,16 @@ Write a clear, practical, structured action plan in natural Sri Lankan Tamil (ke
           const nomStus = allVaccStus.filter(s => s.school === vaccNomSchool && String(s.year) === String(vaccNomYear) && s.vaccineGroup === vaccNomGroup);
           const nomTgtObj = (state.schoolVaccTargets || []).find(x => resolveVaccSchoolName(x.school, VACC_SCHOOLS) === vaccNomSchool && String(x.year || '2026') === String(vaccNomYear)) || { hpvTarget: 0, atdTarget: 0 };
           const nomTarget = vaccNomGroup === 'aTd' ? (Number(nomTgtObj.atdTarget) || 0) : (Number(nomTgtObj.hpvTarget) || 0);
-          const nomLocal = nomStus.filter(s => !s.isTransferIn);
+          const nomLocal = nomStus.filter(s => !s.isTransferIn && !s.excludeFromTarget && s.d1Source !== 'external');
           const nomTi = nomStus.filter(s => s.isTransferIn);
+          const nomExtCount = nomStus.filter(s => s.d1Source === 'external' || s.d2Source === 'external' || s.excludeFromTarget || s.extSchool).length;
           const nomD1Done = nomLocal.filter(s => !!s.d1Date).length;
-          const nomD2Done = nomStus.filter(s => !!s.d2Date).length;
+          const nomD2Done = nomStus.filter(s => !!s.d2Date && !s.excludeFromTarget && s.d2Source !== 'external').length;
+          const nomClassMap = {};
+          nomStus.forEach(s => { const c = String(s.cls || '').trim() || '-'; nomClassMap[c] = (nomClassMap[c] || 0) + 1; });
+          const nomClasses = Object.keys(nomClassMap).sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+          if (window._vaccNomClassFilter && window._vaccNomClassFilter !== 'all' && !nomClassMap[window._vaccNomClassFilter]) window._vaccNomClassFilter = 'all';
+          const activeClsFlt = window._vaccNomClassFilter || 'all';
           const nomGaps = nomStus.filter(s => !!s.gapStatus);
           const nomTo = nomStus.filter(s => s.gapStatus === 'transfer_out');
           const gapCounts = {};
@@ -36380,12 +36760,19 @@ Write a clear, practical, structured action plan in natural Sri Lankan Tamil (ke
           const legD1Tot = legRecs.filter(r => normalizeVaccType(r.vaccine) === (vaccNomGroup === 'aTd' ? 'aTd' : 'HPV-1')).reduce((s, r) => s + (Number(r.count) || 0), 0);
           const legD2Tot = legRecs.filter(r => normalizeVaccType(r.vaccine) === 'HPV-2').reduce((s, r) => s + (Number(r.count) || 0), 0);
 
+          const nomQ = String(window._vaccNomSearch || '').trim().toLowerCase();
           const shownStus = nomStus.filter(s => {
-            if (vaccNomFilter === 'done') return vaccNomGroup === 'aTd' ? !!s.d1Date : (!!s.d1Date && !!s.d2Date);
-            if (vaccNomFilter === 'gap') return !!s.gapStatus;
-            if (vaccNomFilter === 'transfer') return s.isTransferIn || s.gapStatus === 'transfer_out';
+            if (activeClsFlt !== 'all' && (String(s.cls || '').trim() || '-') !== activeClsFlt) return false;
+            if (vaccNomFilter === 'done') { if (!(vaccNomGroup === 'aTd' ? !!s.d1Date : (!!s.d1Date && !!s.d2Date))) return false; }
+            else if (vaccNomFilter === 'gap') { if (!s.gapStatus) return false; }
+            else if (vaccNomFilter === 'transfer') { if (!(s.isTransferIn || s.gapStatus === 'transfer_out')) return false; }
+            if (nomQ) {
+              const hay = [s.name, s.serial, s.cls, s.d1Batch, s.d2Batch, s.d1Date, s.d2Date, s.gapNote, s.prevSchool, s.toSchool].join(' ').toLowerCase();
+              if (!hay.includes(nomQ)) return false;
+            }
             return true;
           });
+          const isVaccFs = !!window._vaccNomFullScreen;
 
           const editStu = vaccNomEditReasonId ? nomStus.find(x => x.id === vaccNomEditReasonId) : null;
           const memoStu = vaccNomPhiMemoId ? nomStus.find(x => x.id === vaccNomPhiMemoId) : null;
@@ -36397,9 +36784,10 @@ Write a clear, practical, structured action plan in natural Sri Lankan Tamil (ke
                   <h3 class="text-sm font-bold text-indigo-950">👩‍🎓 மாணவர் பெயர் வாரியான தடுப்பூசிப் பதிவேடு</h3>
                   <p class="text-xs text-slate-600">பாடசாலை, ஆண்டு &amp; தடுப்பூசி வாரியாக மாணவர்களைப் பதிந்து, போடப்படாத காரணங்கள் மற்றும் இடமாற்றங்களைக் கண்காணிக்கவும்.</p>
                 </div>
-                <div class="flex flex-wrap gap-1.5">
-                  <button type="button" id="vaccNomPdfBtn" class="px-3 py-1.5 rounded-xl bg-rose-700 hover:bg-rose-800 text-white text-xs font-bold cursor-pointer">📥 பதிவேடு PDF (A4)</button>
-                  <button type="button" id="vaccNomPrintBtn" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold cursor-pointer">🖨️ A4 அச்சிடு</button>
+                <div class="flex flex-wrap gap-1.5 items-center">
+                  <button type="button" id="vaccNomFullScreenBtn" class="px-3.5 py-1.5 rounded-xl ${isVaccFs ? 'bg-rose-600 hover:bg-rose-700' : 'bg-indigo-700 hover:bg-indigo-800'} text-white text-xs font-extrabold cursor-pointer shadow-sm">${isVaccFs ? '✕ முழுத் திரை மூடு (Esc)' : '🖥️ முழுத் திரை பதிவேடு'}</button>
+                  <button type="button" id="vaccNomPdfBtn" class="px-3 py-1.5 rounded-xl bg-rose-700 hover:bg-rose-800 text-white text-xs font-bold cursor-pointer">📥 PDF (A4)</button>
+                  <button type="button" id="vaccNomPrintBtn" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold cursor-pointer">🖨️ அச்சிடு</button>
                 </div>
               </div>
 
@@ -36527,15 +36915,55 @@ Write a clear, practical, structured action plan in natural Sri Lankan Tamil (ke
                     </div>
                   </div>
                   <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                    <div><label class="block text-[10px] font-bold text-slate-700 mb-0.5">Dose 1 திகதி</label><input id="vaccEdD1Date" type="date" value="${escapeHtml(edS.d1Date || '')}" class="w-full rounded-lg border border-slate-300 px-2 py-1 bg-white" /></div>
-                    <div><label class="block text-[10px] font-bold text-slate-700 mb-0.5">Dose 1 Batch</label><input id="vaccEdD1Batch" type="text" value="${escapeHtml(edS.d1Batch || '')}" class="w-full rounded-lg border border-slate-300 px-2 py-1 bg-white font-mono" /></div>
-                    <div><label class="block text-[10px] font-bold text-slate-700 mb-0.5">Dose 1 Exp</label><input id="vaccEdD1Exp" type="date" value="${escapeHtml(edS.d1Exp || '')}" class="w-full rounded-lg border border-slate-300 px-2 py-1 bg-white" /></div>
+                    <div class="sm:col-span-3 bg-white border border-slate-200 rounded-xl p-2.5 space-y-2">
+                      <div class="flex flex-wrap items-center justify-between gap-2">
+                        <span class="text-[11px] font-extrabold text-slate-800">💉 ${vaccNomGroup === 'aTd' ? 'aTd தடுப்பூசி' : 'HPV First Dose (முதலாம் டோஸ்)'}</span>
+                        <div class="flex flex-wrap gap-1.5 text-[10.5px] font-bold">
+                          <label class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full border cursor-pointer ${(edS.d1Source || 'duty') !== 'external' ? 'bg-emerald-100 border-emerald-500 text-emerald-950' : 'bg-slate-50 border-slate-300 text-slate-600'}">
+                            <input type="radio" name="vaccEdD1Src" value="duty" ${(edS.d1Source || 'duty') !== 'external' ? 'checked' : ''} class="accent-emerald-700" />
+                            <span>🟢 எனது கடமைப் பிரதேசம்</span>
+                          </label>
+                          <label class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full border cursor-pointer ${edS.d1Source === 'external' ? 'bg-violet-100 border-violet-500 text-violet-950' : 'bg-slate-50 border-slate-300 text-slate-600'}">
+                            <input type="radio" name="vaccEdD1Src" value="external" ${edS.d1Source === 'external' ? 'checked' : ''} class="accent-violet-700" />
+                            <span>🟣 வெளிப் பாடசாலை (Target-இல் இல்லை)</span>
+                          </label>
+                        </div>
+                      </div>
+                      <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                        <div><label class="block text-[10px] font-bold text-slate-700 mb-0.5">திகதி</label><div class="flex gap-1"><input id="vaccEdD1Date" type="date" value="${escapeHtml(edS.d1Date || edS.extD1Date || '')}" class="flex-1 rounded-lg border border-slate-300 px-2 py-1 bg-white" /><button type="button" id="vaccEdClrD1" title="Dose 1 திகதி நீக்கு" class="px-2 rounded-lg bg-rose-100 hover:bg-rose-200 text-rose-800 text-[10px] font-bold cursor-pointer">✕</button></div></div>
+                        <div><label class="block text-[10px] font-bold text-slate-700 mb-0.5">Batch No</label><input id="vaccEdD1Batch" type="text" value="${escapeHtml(edS.d1Batch || '')}" class="w-full rounded-lg border border-slate-300 px-2 py-1 bg-white font-mono" /></div>
+                        <div><label class="block text-[10px] font-bold text-slate-700 mb-0.5">Exp Date</label><input id="vaccEdD1Exp" type="date" value="${escapeHtml(edS.d1Exp || '')}" class="w-full rounded-lg border border-slate-300 px-2 py-1 bg-white" /></div>
+                      </div>
+                      <div id="vaccEdD1ExtWrap" class="${edS.d1Source === 'external' ? '' : 'hidden'}">
+                        <label class="block text-[10px] font-bold text-violet-900 mb-0.5">🏫 வெளிப் பாடசாலை பெயர் (${vaccNomGroup === 'aTd' ? 'aTd' : 'HPV-1'} பெற்ற இடம்)</label>
+                        <input id="vaccEdD1ExtSchool" type="text" value="${escapeHtml(edS.d1ExtSchool || edS.extSchool || '')}" placeholder="எ.கா: வேம்படி மகளிர் கல்லூரி" class="w-full rounded-lg border border-violet-300 px-2 py-1 bg-violet-50/50" />
+                      </div>
+                    </div>
                   </div>
                   ${vaccNomGroup === 'HPV' ? `
-                  <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                    <div><label class="block text-[10px] font-bold text-slate-700 mb-0.5">Dose 2 திகதி</label><input id="vaccEdD2Date" type="date" value="${escapeHtml(edS.d2Date || '')}" class="w-full rounded-lg border border-slate-300 px-2 py-1 bg-white" /></div>
-                    <div><label class="block text-[10px] font-bold text-slate-700 mb-0.5">Dose 2 Batch</label><input id="vaccEdD2Batch" type="text" value="${escapeHtml(edS.d2Batch || '')}" class="w-full rounded-lg border border-slate-300 px-2 py-1 bg-white font-mono" /></div>
-                    <div><label class="block text-[10px] font-bold text-slate-700 mb-0.5">Dose 2 Exp</label><input id="vaccEdD2Exp" type="date" value="${escapeHtml(edS.d2Exp || '')}" class="w-full rounded-lg border border-slate-300 px-2 py-1 bg-white" /></div>
+                  <div class="bg-white border border-slate-200 rounded-xl p-2.5 space-y-2">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                      <span class="text-[11px] font-extrabold text-slate-800">💉 HPV Second Dose (இரண்டாம் டோஸ்)</span>
+                      <div class="flex flex-wrap gap-1.5 text-[10.5px] font-bold">
+                        <label class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full border cursor-pointer ${(edS.d2Source || 'duty') !== 'external' ? 'bg-emerald-100 border-emerald-500 text-emerald-950' : 'bg-slate-50 border-slate-300 text-slate-600'}">
+                          <input type="radio" name="vaccEdD2Src" value="duty" ${(edS.d2Source || 'duty') !== 'external' ? 'checked' : ''} class="accent-emerald-700" />
+                          <span>🟢 எனது கடமைப் பிரதேசம்</span>
+                        </label>
+                        <label class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full border cursor-pointer ${edS.d2Source === 'external' ? 'bg-violet-100 border-violet-500 text-violet-950' : 'bg-slate-50 border-slate-300 text-slate-600'}">
+                          <input type="radio" name="vaccEdD2Src" value="external" ${edS.d2Source === 'external' ? 'checked' : ''} class="accent-violet-700" />
+                          <span>🟣 வெளிப் பாடசாலை (Target-இல் இல்லை)</span>
+                        </label>
+                      </div>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                      <div><label class="block text-[10px] font-bold text-slate-700 mb-0.5">திகதி</label><div class="flex gap-1"><input id="vaccEdD2Date" type="date" value="${escapeHtml(edS.d2Date || edS.extD2Date || '')}" class="flex-1 rounded-lg border border-slate-300 px-2 py-1 bg-white" /><button type="button" id="vaccEdClrD2" title="Dose 2 திகதி நீக்கு" class="px-2 rounded-lg bg-rose-100 hover:bg-rose-200 text-rose-800 text-[10px] font-bold cursor-pointer">✕</button></div></div>
+                      <div><label class="block text-[10px] font-bold text-slate-700 mb-0.5">Batch No</label><input id="vaccEdD2Batch" type="text" value="${escapeHtml(edS.d2Batch || '')}" class="w-full rounded-lg border border-slate-300 px-2 py-1 bg-white font-mono" /></div>
+                      <div><label class="block text-[10px] font-bold text-slate-700 mb-0.5">Exp Date</label><input id="vaccEdD2Exp" type="date" value="${escapeHtml(edS.d2Exp || '')}" class="w-full rounded-lg border border-slate-300 px-2 py-1 bg-white" /></div>
+                    </div>
+                    <div id="vaccEdD2ExtWrap" class="${edS.d2Source === 'external' ? '' : 'hidden'}">
+                      <label class="block text-[10px] font-bold text-violet-900 mb-0.5">🏫 வெளிப் பாடசாலை பெயர் (HPV-2 பெற்ற இடம்)</label>
+                      <input id="vaccEdD2ExtSchool" type="text" value="${escapeHtml(edS.d2ExtSchool || edS.extSchool || '')}" placeholder="எ.கா: வேம்படி மகளிர் கல்லூரி" class="w-full rounded-lg border border-violet-300 px-2 py-1 bg-violet-50/50" />
+                    </div>
                   </div>
                   ` : ''}
                   <div class="flex justify-end">
@@ -36617,7 +37045,7 @@ Write a clear, practical, structured action plan in natural Sri Lankan Tamil (ke
               <button type="submit" class="px-4 py-1.5 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-xs font-bold cursor-pointer">+ மாணவரைச் சேர்</button>
             </form>
 
-            <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+            <div id="vaccNomTableCard" class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm space-y-3 ${isVaccFs ? 'phi-vacc-fs-overlay' : ''}">
               <div class="flex flex-wrap items-center justify-between gap-2">
                 <h3 class="text-xs sm:text-sm font-bold text-slate-800">மாணவர் பட்டியல் (${shownStus.length} / ${nomStus.length})</h3>
                 <div class="flex flex-wrap gap-1">
@@ -36627,7 +37055,28 @@ Write a clear, practical, structured action plan in natural Sri Lankan Tamil (ke
                   <button type="button" data-nom-flt="transfer" class="px-2.5 py-1 rounded-full text-[11px] font-bold cursor-pointer ${vaccNomFilter === 'transfer' ? 'bg-indigo-700 text-white' : 'bg-slate-100 text-slate-700'}">🔄 Transfer (${nomTi.length + nomTo.length})</button>
                 </div>
               </div>
-              <div class="overflow-x-auto">
+              <div class="px-3 py-2 bg-slate-50 border-y border-slate-200 flex flex-wrap items-center justify-between gap-2">
+                <div class="flex flex-wrap items-center gap-2 flex-1 min-w-[220px]">
+                  ${nomClasses.length > 1 ? `
+                  <div class="flex flex-wrap items-center gap-1 mr-1">
+                    <span class="text-[10.5px] font-bold text-slate-500">வகுப்பு:</span>
+                    <button type="button" data-nom-cls="all" class="px-2 py-0.5 rounded-lg text-[10.5px] font-bold cursor-pointer ${activeClsFlt === 'all' ? 'bg-teal-700 text-white' : 'bg-white border border-slate-300 text-slate-700 hover:bg-slate-100'}">அனைத்தும்</button>
+                    ${nomClasses.map(c => `<button type="button" data-nom-cls="${escapeHtml(c)}" class="px-2 py-0.5 rounded-lg text-[10.5px] font-bold cursor-pointer ${activeClsFlt === c ? 'bg-teal-700 text-white' : 'bg-white border border-slate-300 text-slate-700 hover:bg-slate-100'}">${escapeHtml(c)} (${nomClassMap[c]})</button>`).join('')}
+                  </div>
+                  ` : ''}
+                  <input id="vaccNomSearchInp" type="search" value="${escapeHtml(window._vaccNomSearch || '')}" placeholder="🔎 பெயர், வகுப்பு, Batch, குறிப்பு தேடு..." class="w-full sm:w-72 rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+                  <span class="text-[11px] font-bold text-slate-600">காட்டப்படுபவை: <b class="text-indigo-800">${shownStus.length}</b> / ${nomStus.length}</span>
+                </div>
+                <div class="flex flex-wrap items-center gap-1.5">
+                  ${isVaccFs ? `
+                    <select id="vaccFsSchoolSel" class="rounded-lg border border-indigo-300 bg-white px-2 py-1 text-[11px] font-bold text-slate-800">${VACC_SCHOOLS.map(s => `<option value="${escapeHtml(s.name)}" ${s.name === vaccNomSchool ? 'selected' : ''}>${escapeHtml(s.name)}</option>`).join('')}</select>
+                    <select id="vaccFsYearSel" class="rounded-lg border border-indigo-300 bg-white px-2 py-1 text-[11px] font-bold text-slate-800">${VACC_YEARS.map(y => `<option value="${y}" ${y === vaccNomYear ? 'selected' : ''}>${y}</option>`).join('')}</select>
+                    <select id="vaccFsGroupSel" class="rounded-lg border border-indigo-300 bg-white px-2 py-1 text-[11px] font-bold text-slate-800"><option value="HPV" ${vaccNomGroup === 'HPV' ? 'selected' : ''}>HPV</option><option value="aTd" ${vaccNomGroup === 'aTd' ? 'selected' : ''}>aTd</option></select>
+                  ` : ''}
+                  <button type="button" id="vaccNomTblFsBtn" class="px-3 py-1.5 rounded-xl ${isVaccFs ? 'bg-rose-600 hover:bg-rose-700' : 'bg-indigo-700 hover:bg-indigo-800'} text-white text-[11px] font-extrabold cursor-pointer">${isVaccFs ? '✕ மூடு (Esc)' : '🖥️ முழுத் திரை'}</button>
+                </div>
+              </div>
+              <div class="${isVaccFs ? 'phi-vacc-fs-scroll' : 'overflow-x-auto'}">
                 <table class="w-full text-xs text-left border-collapse">
                   <thead>
                     <tr class="bg-slate-50 text-slate-700 border-b border-slate-200">
@@ -36652,18 +37101,29 @@ Write a clear, practical, structured action plan in natural Sri Lankan Tamil (ke
                           </td>
                           <td class="py-2 px-2">
                             ${s.d1Date ? `
-                              <span class="px-2 py-0.5 rounded-full text-[10.5px] font-bold bg-emerald-100 text-emerald-900">✓ ${escapeHtml(fmtVaccDmy(s.d1Date))}</span>
-                              <div class="font-mono text-[10px] text-slate-500 mt-0.5">${escapeHtml(s.d1Batch || '-')}${s.d1Exp ? `<span class="text-slate-400"> · Exp: ${escapeHtml(fmtVaccDmy(s.d1Exp))}</span>` : ''}</div>
+                              ${s.d1Source === 'external' ? `
+                                <span class="px-2 py-0.5 rounded-full text-[10.5px] font-extrabold bg-violet-100 text-violet-950 border border-violet-300">🟣 ${escapeHtml(fmtVaccDmy(s.d1Date))} · வெளி</span>
+                                <div class="text-[10px] font-bold text-violet-800 mt-0.5">🏫 ${escapeHtml(s.d1ExtSchool || s.extSchool || 'வெளிப் பாடசாலை')}</div>
+                              ` : `
+                                <span class="px-2 py-0.5 rounded-full text-[10.5px] font-bold bg-emerald-100 text-emerald-900">✓ ${escapeHtml(fmtVaccDmy(s.d1Date))}</span>
+                                <div class="font-mono text-[10px] text-slate-500 mt-0.5">${escapeHtml(s.d1Batch || '-')}${s.d1Exp ? `<span class="text-slate-400"> · Exp: ${escapeHtml(fmtVaccDmy(s.d1Exp))}</span>` : ''}</div>
+                              `}
                             ` : `<button type="button" data-nom-d1="${escapeHtml(s.id)}" class="px-2.5 py-1 rounded-lg bg-teal-700 hover:bg-teal-800 text-white text-[11px] font-bold cursor-pointer">💉 ${vaccNomGroup === 'aTd' ? 'aTd போடு' : 'Dose 1 போடு'}</button>`}
                           </td>
                           ${vaccNomGroup === 'HPV' ? `
                             <td class="py-2 px-2">
                               ${s.d2Date ? `
-                                <span class="px-2 py-0.5 rounded-full text-[10.5px] font-bold bg-emerald-100 text-emerald-900">✓ ${escapeHtml(fmtVaccDmy(s.d2Date))}</span>
-                                <div class="font-mono text-[10px] text-slate-500 mt-0.5">${escapeHtml(s.d2Batch || '-')}${s.d2Exp ? `<span class="text-slate-400"> · Exp: ${escapeHtml(fmtVaccDmy(s.d2Exp))}</span>` : ''}</div>
+                                ${s.d2Source === 'external' ? `
+                                  <span class="px-2 py-0.5 rounded-full text-[10.5px] font-extrabold bg-violet-100 text-violet-950 border border-violet-300">🟣 ${escapeHtml(fmtVaccDmy(s.d2Date))} · வெளி</span>
+                                  <div class="text-[10px] font-bold text-violet-800 mt-0.5">🏫 ${escapeHtml(s.d2ExtSchool || s.extSchool || 'வெளிப் பாடசாலை')}</div>
+                                ` : `
+                                  <span class="px-2 py-0.5 rounded-full text-[10.5px] font-bold bg-emerald-100 text-emerald-900">✓ ${escapeHtml(fmtVaccDmy(s.d2Date))}</span>
+                                  <div class="font-mono text-[10px] text-slate-500 mt-0.5">${escapeHtml(s.d2Batch || '-')}${s.d2Exp ? `<span class="text-slate-400"> · Exp: ${escapeHtml(fmtVaccDmy(s.d2Exp))}</span>` : ''}</div>
+                                `}
                               ` : (s.d1Date ? (s.gapStatus === 'transfer_out' ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-violet-100 text-violet-900">📤 இடமாற்றம்</span>` : `<button type="button" data-nom-d2="${escapeHtml(s.id)}" class="px-2.5 py-1 rounded-lg bg-indigo-700 hover:bg-indigo-800 text-white text-[11px] font-bold cursor-pointer">💉 Dose 2 போடு</button><div class="text-[10px] text-slate-500 mt-0.5">தகுதி: ${escapeHtml(due2)}</div>`) : '<span class="text-slate-400 text-[11px]">Dose 1 நிலுவை</span>')}
                             </td>
                           ` : ''}
+                          
                           <td class="py-2 px-2">
                             ${rm ? `<span class="px-2 py-0.5 rounded-full text-[10.5px] font-bold border ${rm.cls}">${rm.icon} ${rm.label}</span>${s.gapNote ? `<div class="text-[11px] text-slate-600 mt-0.5">${escapeHtml(s.gapNote)}</div>` : ''}${s.gapStatus === 'transfer_out' && s.toSchool ? `<div class="text-[10.5px] font-bold text-violet-800 mt-0.5">🏫 ${escapeHtml(s.toSchool)}</div>` : ''}` : (s.d1Date && (vaccNomGroup === 'aTd' || s.d2Date) ? '<span class="px-2 py-0.5 rounded-full text-[10.5px] font-bold bg-emerald-100 text-emerald-900">✓ நிறைவு</span>' : '<span class="text-slate-400 text-[11px]">தொடர்கிறது</span>')}
                           </td>
@@ -38355,9 +38815,38 @@ Write a clear, practical, structured action plan in natural Sri Lankan Tamil (ke
 
         if (vaccInnerTab === 'nominal') {
           if (!Array.isArray(state.schoolVaccStudents)) state.schoolVaccStudents = [];
-          document.getElementById('vaccNomSchoolSel')?.addEventListener('change', e => { vaccNomSchool = e.target.value; vaccNomEditReasonId = null; vaccNomPhiMemoId = null; render(); });
-          document.getElementById('vaccNomYearSel')?.addEventListener('change', e => { vaccNomYear = e.target.value; vaccNomEditReasonId = null; vaccNomPhiMemoId = null; render(); });
-          document.getElementById('vaccNomGroupSel')?.addEventListener('change', e => { vaccNomGroup = e.target.value; vaccNomEditReasonId = null; vaccNomPhiMemoId = null; render(); });
+          document.getElementById('vaccNomSchoolSel')?.addEventListener('change', e => { window._vaccNomClassFilter = 'all'; vaccNomSchool = e.target.value; vaccNomEditReasonId = null; vaccNomPhiMemoId = null; render(); });
+          document.getElementById('vaccNomYearSel')?.addEventListener('change', e => { window._vaccNomClassFilter = 'all'; vaccNomYear = e.target.value; vaccNomEditReasonId = null; vaccNomPhiMemoId = null; render(); });
+          document.getElementById('vaccNomGroupSel')?.addEventListener('change', e => { window._vaccNomClassFilter = 'all'; vaccNomGroup = e.target.value; vaccNomEditReasonId = null; vaccNomPhiMemoId = null; render(); });
+          const toggleVaccNomFs = () => { window._vaccNomFullScreen = !window._vaccNomFullScreen; render(); };
+          document.getElementById('vaccNomFullScreenBtn')?.addEventListener('click', toggleVaccNomFs);
+          document.getElementById('vaccNomTblFsBtn')?.addEventListener('click', toggleVaccNomFs);
+          container.querySelectorAll('[data-nom-cls]').forEach(btn => btn.addEventListener('click', () => {
+            window._vaccNomClassFilter = btn.dataset.nomCls || 'all';
+            render();
+          }));
+          document.getElementById('vaccFsSchoolSel')?.addEventListener('change', e => { window._vaccNomClassFilter = 'all'; vaccNomSchool = e.target.value; vaccNomEditReasonId = null; vaccNomPhiMemoId = null; render(); });
+          document.getElementById('vaccFsYearSel')?.addEventListener('change', e => { window._vaccNomClassFilter = 'all'; vaccNomYear = e.target.value; vaccNomEditReasonId = null; vaccNomPhiMemoId = null; render(); });
+          document.getElementById('vaccFsGroupSel')?.addEventListener('change', e => { window._vaccNomClassFilter = 'all'; vaccNomGroup = e.target.value; vaccNomEditReasonId = null; vaccNomPhiMemoId = null; render(); });
+          const nomSearchEl = document.getElementById('vaccNomSearchInp');
+          if (nomSearchEl) {
+            nomSearchEl.addEventListener('input', e => {
+              window._vaccNomSearch = e.target.value;
+              const pos = e.target.selectionStart;
+              render();
+              const nextEl = document.getElementById('vaccNomSearchInp');
+              if (nextEl) { nextEl.focus(); try { nextEl.setSelectionRange(pos, pos); } catch (_) {} }
+            });
+          }
+          if (!window._vaccNomFsKeyBound) {
+            window._vaccNomFsKeyBound = true;
+            document.addEventListener('keydown', (ev) => {
+              if (ev.key === 'Escape' && window._vaccNomFullScreen) {
+                window._vaccNomFullScreen = false;
+                try { render(); } catch (_) {}
+              }
+            });
+          }
           document.getElementById('vaccNomSessDateInp')?.addEventListener('change', e => { vaccNomSessDate = e.target.value; });
           document.getElementById('vaccNomSessBatchInp')?.addEventListener('input', e => { vaccNomSessBatch = e.target.value; });
 
@@ -38459,6 +38948,24 @@ Write a clear, practical, structured action plan in natural Sri Lankan Tamil (ke
             render();
           }));
           document.getElementById('vaccNomStuEditCloseBtn')?.addEventListener('click', () => { vaccNomEditStuId = null; render(); });
+          document.getElementById('vaccEdClrD1')?.addEventListener('click', () => {
+            const d1 = document.getElementById('vaccEdD1Date'); if (d1) d1.value = '';
+            const b1 = document.getElementById('vaccEdD1Batch'); if (b1) b1.value = '';
+            const e1 = document.getElementById('vaccEdD1Exp'); if (e1) e1.value = '';
+          });
+          document.getElementById('vaccEdClrD2')?.addEventListener('click', () => {
+            const d2 = document.getElementById('vaccEdD2Date'); if (d2) d2.value = '';
+            const b2 = document.getElementById('vaccEdD2Batch'); if (b2) b2.value = '';
+            const e2 = document.getElementById('vaccEdD2Exp'); if (e2) e2.value = '';
+          });
+          document.querySelectorAll('input[name="vaccEdD1Src"]').forEach(r => r.addEventListener('change', () => {
+            const w = document.getElementById('vaccEdD1ExtWrap');
+            if (w) w.classList.toggle('hidden', r.value !== 'external' || !r.checked);
+          }));
+          document.querySelectorAll('input[name="vaccEdD2Src"]').forEach(r => r.addEventListener('change', () => {
+            const w = document.getElementById('vaccEdD2ExtWrap');
+            if (w) w.classList.toggle('hidden', r.value !== 'external' || !r.checked);
+          }));
           document.getElementById('vaccNomStuEditSaveBtn')?.addEventListener('click', () => {
             const s = state.schoolVaccStudents.find(x => x.id === vaccNomEditStuId);
             if (!s) return;
@@ -38477,6 +38984,15 @@ Write a clear, practical, structured action plan in natural Sri Lankan Tamil (ke
               s.d2Batch = (document.getElementById('vaccEdD2Batch')?.value || '').trim();
               s.d2Exp = document.getElementById('vaccEdD2Exp')?.value || '';
             }
+            const d1SrcEl = document.querySelector('input[name="vaccEdD1Src"]:checked');
+            s.d1Source = d1SrcEl ? d1SrcEl.value : 'duty';
+            s.d1ExtSchool = s.d1Source === 'external' ? (document.getElementById('vaccEdD1ExtSchool')?.value || '').trim() : '';
+            const d2SrcEl = document.querySelector('input[name="vaccEdD2Src"]:checked');
+            if (d2SrcEl) {
+              s.d2Source = d2SrcEl.value;
+              s.d2ExtSchool = s.d2Source === 'external' ? (document.getElementById('vaccEdD2ExtSchool')?.value || '').trim() : '';
+            }
+            s.excludeFromTarget = (s.d1Source === 'external' && (vaccNomGroup === 'aTd' || s.d2Source === 'external'));
             s._userEdited = true;
             s._updatedAt = Date.now();
             vaccNomEditStuId = null;
@@ -59497,7 +60013,7 @@ function doPost(e) {
     // =========================================================================
     // PHI SMART OFFICE — AUTOMATIC BOOKMARK / HOME SCREEN LIVE UPDATE ENGINE
     // =========================================================================
-    const PHI_APP_BUILD = '2026.12.18.168';
+    const PHI_APP_BUILD = '2026.12.18.172';
 
     async function clearStaleWebCaches() {
       try {

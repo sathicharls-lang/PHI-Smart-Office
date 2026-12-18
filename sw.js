@@ -1,5 +1,5 @@
 /* PHI Smart Office — Offline-First PWA Service Worker (Build 2026.12.15.100) */
-const CACHE_NAME = 'phi-smart-office-v2026-12-18-168';
+const CACHE_NAME = 'phi-smart-office-v2026-12-18-172';
 const APP_SHELL = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', (event) => {
