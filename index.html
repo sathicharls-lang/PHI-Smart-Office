@@ -20761,6 +20761,21 @@ function doGet(e) {
                   <input type="text" id="fogChemInp" value="ULV / Thermal Fogger" class="w-full rounded-lg border border-slate-300 bg-white px-2 py-1 text-[11px] font-semibold text-slate-800" />
                 </div>
               </div>
+              <div id="fogCaseSelectPanel" class="bg-white rounded-lg border border-orange-200 p-2 space-y-1.5">
+                <div class="flex flex-wrap items-center justify-between gap-1.5">
+                  <div class="flex items-center gap-1.5">
+                    <span class="text-[10px] font-extrabold text-orange-950">🎯 Fogging-க்கான நோயாளர்களைத் தெரிவு செய்க:</span>
+                    <span id="fogSelCountBadge" class="px-1.5 py-0.5 rounded-full bg-orange-100 text-orange-900 text-[9px] font-extrabold">0 / 0</span>
+                  </div>
+                  <div class="flex flex-wrap gap-1">
+                    <button type="button" id="fogSelAllBtn" class="px-2 py-0.5 rounded bg-orange-100 hover:bg-orange-200 text-orange-950 text-[10px] font-bold cursor-pointer">✓ அனைத்தும்</button>
+                    <button type="button" id="fogSelClusterBtn" class="px-2 py-0.5 rounded bg-rose-100 hover:bg-rose-200 text-rose-900 text-[10px] font-bold cursor-pointer">🔴 Cluster (≤200m)</button>
+                    <button type="button" id="fogSelClearBtn" class="px-2 py-0.5 rounded bg-slate-100 hover:bg-slate-200 text-slate-700 text-[10px] font-bold cursor-pointer">✕ நீக்கு</button>
+                  </div>
+                </div>
+                <input type="text" id="fogCaseSearchInp" placeholder="பெயர், Serial No, நோய் அல்லது GN தேடுக..." class="w-full rounded-lg border border-slate-200 bg-slate-50 px-2 py-1 text-[10px] font-medium text-slate-800" />
+                <div id="fogCaseCheckList" class="flex flex-wrap gap-1 max-h-32 overflow-y-auto pt-0.5"></div>
+              </div>
               <div class="flex flex-wrap gap-1.5">
                 <button type="button" id="fogPlotZonesBtn" class="px-3 py-1.5 rounded-lg bg-orange-600 hover:bg-orange-700 text-white text-[11px] font-bold cursor-pointer shadow-xs">🗺️ Google Maps-இல் Fogging திட்டம் காட்டு (Hybrid)</button>
                 <button type="button" id="fogOpenGoogleRouteBtn" class="px-2.5 py-1.5 rounded-lg bg-teal-700 hover:bg-teal-800 text-white text-[11px] font-bold cursor-pointer shadow-xs">🧭 Google Maps Fogging பாதை திற</button>
@@ -22031,29 +22046,81 @@ function doGet(e) {
           const [y, m, d] = iso.split('-');
           return `${d}-${m}-${y}`;
         };
+        const fogCaseCheckList = document.getElementById('fogCaseCheckList');
+        const fogSelCountBadge = document.getElementById('fogSelCountBadge');
+        const fogCaseSearchInp = document.getElementById('fogCaseSearchInp');
+        let selectedFogIds = new Set(gpsCases.map(c => String(c.id)));
         let cachedFogZones = [];
 
+        const updateFogSelBadge = () => {
+          if (fogSelCountBadge) {
+            fogSelCountBadge.textContent = `${selectedFogIds.size} / ${gpsCases.length} தெரிவு`;
+          }
+        };
+
+        const renderFogCaseSelector = () => {
+          if (!fogCaseCheckList) return;
+          const q = (fogCaseSearchInp?.value || '').trim().toLowerCase();
+          const filtered = !q ? gpsCases : gpsCases.filter(c => {
+            const hay = `${c.serialNumber || ''} ${c.name || c.patient || ''} ${c.disease || ''} ${c.gn || ''} ${c._dt || ''}`.toLowerCase();
+            return hay.includes(q);
+          });
+          if (!filtered.length) {
+            fogCaseCheckList.innerHTML = '<div class="text-[10px] text-slate-500 py-1 px-1">பொருந்தும் GPS நோயாளர்கள் இல்லை.</div>';
+            updateFogSelBadge();
+            return;
+          }
+          fogCaseCheckList.innerHTML = filtered.map(c => {
+            const cid = String(c.id);
+            const checked = selectedFogIds.has(cid);
+            const disShort = (c.disease || '').split('(')[0].trim();
+            return `
+              <label class="inline-flex items-center gap-1 px-2 py-1 rounded-lg border text-[10px] font-semibold cursor-pointer transition ${checked ? 'bg-orange-100 border-orange-400 text-orange-950' : 'bg-slate-50 border-slate-200 text-slate-600'}">
+                <input type="checkbox" data-fog-case-id="${escapeHtml(cid)}" ${checked ? 'checked' : ''} class="rounded text-orange-600" />
+                <span>${c.serialNumber ? '<b>' + escapeHtml(c.serialNumber) + '</b> ' : ''}${escapeHtml(c.name || c.patient || 'Case')} · ${escapeHtml(disShort)}${c.gn ? ' · ' + escapeHtml(c.gn) : ''}</span>
+              </label>`;
+          }).join('');
+          fogCaseCheckList.querySelectorAll('[data-fog-case-id]').forEach(chk => {
+            chk.addEventListener('change', () => {
+              const id = String(chk.dataset.fogCaseId);
+              if (chk.checked) selectedFogIds.add(id);
+              else selectedFogIds.delete(id);
+              const lbl = chk.closest('label');
+              if (lbl) {
+                lbl.className = chk.checked
+                  ? 'inline-flex items-center gap-1 px-2 py-1 rounded-lg border text-[10px] font-semibold cursor-pointer transition bg-orange-100 border-orange-400 text-orange-950'
+                  : 'inline-flex items-center gap-1 px-2 py-1 rounded-lg border text-[10px] font-semibold cursor-pointer transition bg-slate-50 border-slate-200 text-slate-600';
+              }
+              updateFogSelBadge();
+              renderFogCaseSelector();
+        renderFoggingZonesList();
+            });
+          });
+          updateFogSelBadge();
+        };
+
         const computeFoggingZones = (radiusMeters) => {
-          // Group same-disease GPS cases within radiusMeters using connected components
-          const n = gpsCases.length;
+          // Group ONLY user-selected same-disease GPS cases within radiusMeters
+          const pool = gpsCases.filter(c => selectedFogIds.has(String(c.id)));
+          const n = pool.length;
           const visited = new Array(n).fill(false);
           const rawZones = [];
           for (let i = 0; i < n; i++) {
             if (visited[i]) continue;
-            const comp = [gpsCases[i]];
+            const comp = [pool[i]];
             visited[i] = true;
             const queue = [i];
-            const disKey = String(gpsCases[i].disease || '').trim().toLowerCase();
+            const disKey = String(pool[i].disease || '').trim().toLowerCase();
             while (queue.length) {
               const cur = queue.shift();
               for (let j = 0; j < n; j++) {
                 if (visited[j]) continue;
-                const dKeyJ = String(gpsCases[j].disease || '').trim().toLowerCase();
+                const dKeyJ = String(pool[j].disease || '').trim().toLowerCase();
                 if (dKeyJ !== disKey) continue;
-                if (phiHaversineMeters(gpsCases[cur]._lat, gpsCases[cur]._lng, gpsCases[j]._lat, gpsCases[j]._lng) <= radiusMeters) {
+                if (phiHaversineMeters(pool[cur]._lat, pool[cur]._lng, pool[j]._lat, pool[j]._lng) <= radiusMeters) {
                   visited[j] = true;
                   queue.push(j);
-                  comp.push(gpsCases[j]);
+                  comp.push(pool[j]);
                 }
               }
             }
@@ -22104,7 +22171,9 @@ function doGet(e) {
               : 'GPS பதிவு இல்லை';
           }
           if (!cachedFogZones.length) {
-            fogZonesList.innerHTML = '<div class="text-slate-500 text-center py-2">Roundup Fogging திட்டமிட GPS கொண்ட நோயாளர்கள் இல்லை.</div>';
+            fogZonesList.innerHTML = gpsCases.length
+              ? '<div class="text-amber-900 bg-amber-50 border border-amber-200 rounded-lg text-center py-2 font-semibold">மேலே உள்ள பட்டியலிலிருந்து Roundup Fogging திட்டமிட வேண்டிய 1 அல்லது அதற்கு மேற்பட்ட நோயாளர்களைத் தெரிவு செய்யவும்.</div>'
+              : '<div class="text-slate-500 text-center py-2">Roundup Fogging திட்டமிட GPS கொண்ட நோயாளர்கள் இல்லை.</div>';
             return;
           }
           let totalRouteM = 0;
@@ -22125,6 +22194,7 @@ function doGet(e) {
               <div class="rounded-lg border ${pCls} p-2 flex flex-wrap items-center justify-between gap-2">
                 <div class="min-w-0 flex-1">
                   <div class="font-extrabold text-[11px]">F${idx + 1} · ${escapeHtml(z.disease)} (${z.count} நோயாளர்) <span class="font-bold text-[10px]">— ${pLbl}</span></div>
+                  <div class="text-[10px] text-slate-800 font-medium">👤 ${escapeHtml(z.cases.map(x => (x.serialNumber ? x.serialNumber + ' ' : '') + (x.name || x.patient || 'Case')).join(', '))}</div>
                   <div class="text-[10px] text-slate-700">GN: ${escapeHtml(z.gns.join(', ') || '-')} · பரப்பு ≈ ${z.areaHa.toFixed(1)} ha · GPS: ${z.lat.toFixed(5)}, ${z.lng.toFixed(5)}</div>
                 </div>
                 <div class="flex items-center gap-1 shrink-0">
@@ -22215,6 +22285,38 @@ function doGet(e) {
         };
 
         fogRadiusSel?.addEventListener('change', renderFoggingZonesList);
+        fogCaseSearchInp?.addEventListener('input', renderFogCaseSelector);
+        document.getElementById('fogSelAllBtn')?.addEventListener('click', () => {
+          selectedFogIds = new Set(gpsCases.map(c => String(c.id)));
+          renderFogCaseSelector();
+          renderFoggingZonesList();
+        });
+        document.getElementById('fogSelClearBtn')?.addEventListener('click', () => {
+          selectedFogIds.clear();
+          renderFogCaseSelector();
+          renderFoggingZonesList();
+        });
+        document.getElementById('fogSelClusterBtn')?.addEventListener('click', () => {
+          const clusterIds = new Set();
+          for (let i = 0; i < gpsCases.length; i++) {
+            for (let j = i + 1; j < gpsCases.length; j++) {
+              const a = gpsCases[i], b = gpsCases[j];
+              if (String(a.disease || '').trim().toLowerCase() !== String(b.disease || '').trim().toLowerCase()) continue;
+              if (phiHaversineMeters(a._lat, a._lng, b._lat, b._lng) <= 200) {
+                clusterIds.add(String(a.id));
+                clusterIds.add(String(b.id));
+              }
+            }
+          }
+          if (!clusterIds.size) {
+            showToast('200m சுற்றளவுக்குள் ஒரே நோய் Cluster இணைகள் எதுவும் இல்லை.');
+            return;
+          }
+          selectedFogIds = clusterIds;
+          renderFogCaseSelector();
+          renderFoggingZonesList();
+          showToast(`🔴 200m Cluster-இல் உள்ள ${clusterIds.size} நோயாளர்கள் தெரிவு செய்யப்பட்டனர்.`);
+        });
         document.getElementById('fogPlotZonesBtn')?.addEventListener('click', () => {
           renderFoggingZonesList();
           if (!cachedFogZones.length) { showToast('Fogging திட்டமிட GPS நோயாளர்கள் இல்லை.'); return; }
@@ -22242,6 +22344,7 @@ function doGet(e) {
           ];
           cachedFogZones.forEach((z, idx) => {
             lines.push(`F${idx + 1}. ${z.disease} — ${z.count} நோயாளர் (${z.isHigh ? '🔴 Priority 1' : '🟠 Priority 2'})`);
+            lines.push(`   • நோயாளர்(கள்): ${z.cases.map(x => (x.serialNumber ? x.serialNumber + ' ' : '') + (x.name || x.patient || 'Case')).join(', ')}`);
             lines.push(`   • GN: ${z.gns.join(', ') || '-'} | பரப்பு ≈ ${z.areaHa.toFixed(1)} ha`);
             lines.push(`   • Google Maps: https://www.google.com/maps?q=${z.lat.toFixed(6)},${z.lng.toFixed(6)}`);
           });
@@ -60371,7 +60474,7 @@ function doPost(e) {
     // =========================================================================
     // PHI SMART OFFICE — AUTOMATIC BOOKMARK / HOME SCREEN LIVE UPDATE ENGINE
     // =========================================================================
-    const PHI_APP_BUILD = '2026.12.18.173';
+    const PHI_APP_BUILD = '2026.12.18.174';
 
     async function clearStaleWebCaches() {
       try {
