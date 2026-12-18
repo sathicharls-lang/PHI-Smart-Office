@@ -20663,7 +20663,19 @@ function doGet(e) {
             </div>
           </div>
           <div id="diseaseMapMeta" class="text-xs text-purple-900 bg-purple-50 border border-purple-200 rounded-xl px-3 py-2 flex flex-wrap items-center justify-between gap-2"></div>
-          <div id="diseaseGpsMap" class="w-full rounded-xl border border-slate-200 z-10" style="height: clamp(440px, 65vh, 640px);"></div>
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-wrap items-center gap-1" id="diseaseGMapLayers">
+              <span class="text-[10px] font-extrabold text-slate-600 mr-1">Google Maps:</span>
+              <button type="button" data-gmap-lyrs="m" class="px-2 py-1 rounded-lg text-[10px] font-bold bg-teal-700 text-white cursor-pointer">🛣️ வீதி (Road)</button>
+              <button type="button" data-gmap-lyrs="y" class="px-2 py-1 rounded-lg text-[10px] font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer">🗺️ கலப்பு (Hybrid)</button>
+              <button type="button" data-gmap-lyrs="s" class="px-2 py-1 rounded-lg text-[10px] font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer">🛰️ செயற்கைக்கோள்</button>
+              <button type="button" data-gmap-lyrs="p" class="px-2 py-1 rounded-lg text-[10px] font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer">⛰️ நிலப்பரப்பு</button>
+            </div>
+            <button type="button" id="diseaseMapFsBtn" class="px-2.5 py-1 rounded-lg text-[10px] font-bold bg-slate-800 hover:bg-slate-900 text-white cursor-pointer">⛶ முழுத் திரை</button>
+          </div>
+          <div id="diseaseGpsMapWrap" class="relative w-full">
+            <div id="diseaseGpsMap" class="w-full rounded-xl border border-slate-200 z-10" style="height: clamp(440px, 65vh, 640px);"></div>
+          </div>
         </section>
 
         <!-- ═══ Epidemiological Distance & Local Transmission Cluster Analyzer (Dedicated Focus Section) ═══ -->
@@ -20711,7 +20723,53 @@ function doGet(e) {
               <div id="epiMultiTotalResult" class="rounded-lg bg-purple-50 border border-purple-200 px-3 py-2 text-xs text-purple-950 font-semibold"></div>
             </div>
 
-            <!-- Automatic All-Pairs Local Cluster Scanner -->
+            <!-- ═══ Roundup Fogging Plan Generator (Google Maps) ═══ -->
+            <div id="epiFoggingPlanBox" class="bg-gradient-to-br from-orange-50 via-white to-rose-50 rounded-xl border-2 border-orange-300 p-3 space-y-2.5 shadow-xs">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <div class="text-xs font-extrabold text-orange-950 flex items-center gap-1.5">🌫️ Roundup Fogging திட்டமிடல் (Google Maps)</div>
+                  <div class="text-[10px] text-slate-600">அபாயப் பகுதிகளை ஒரே நோய் அடிப்படையில் தொகுத்து, Fogging வளையங்கள் &amp; Google Maps வழித்தடத்தைத் தானாக உருவாக்கும்.</div>
+                </div>
+                <span id="fogZoneSummaryBadge" class="px-2 py-0.5 rounded-full bg-orange-100 border border-orange-300 text-orange-950 text-[10px] font-extrabold">தயார்</span>
+              </div>
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-[10px]">
+                <div>
+                  <label for="fogRadiusSel" class="block font-bold text-slate-600 mb-0.5">Fogging ஆரை (Radius):</label>
+                  <select id="fogRadiusSel" class="w-full rounded-lg border border-orange-300 bg-white px-2 py-1 text-[11px] font-bold text-slate-800">
+                    <option value="100">100m (உடனடி மையம்)</option>
+                    <option value="200" selected>200m (Aedes எல்லை)</option>
+                    <option value="300">300m (விரிவாக்கம்)</option>
+                    <option value="400">400m (Buffer Zone)</option>
+                    <option value="500">500m (Roundup)</option>
+                  </select>
+                </div>
+                <div>
+                  <label for="fogDateInp" class="block font-bold text-slate-600 mb-0.5">Fogging திகதி:</label>
+                  <input type="date" id="fogDateInp" class="w-full rounded-lg border border-slate-300 bg-white px-2 py-1 text-[11px] font-semibold text-slate-800" />
+                </div>
+                <div>
+                  <label for="fogTimeSel" class="block font-bold text-slate-600 mb-0.5">நேர இடைவெளி:</label>
+                  <select id="fogTimeSel" class="w-full rounded-lg border border-slate-300 bg-white px-2 py-1 text-[11px] font-semibold text-slate-800">
+                    <option value="05:30 - 07:30 (காலை)" selected>05:30 - 07:30 (காலை)</option>
+                    <option value="17:00 - 19:00 (மாலை)">17:00 - 19:00 (மாலை)</option>
+                    <option value="06:00 - 08:30 (காலை)">06:00 - 08:30 (காலை)</option>
+                    <option value="16:30 - 18:30 (மாலை)">16:30 - 18:30 (மாலை)</option>
+                  </select>
+                </div>
+                <div>
+                  <label for="fogChemInp" class="block font-bold text-slate-600 mb-0.5">இரசாயனம் / இயந்திரம்:</label>
+                  <input type="text" id="fogChemInp" value="ULV / Thermal Fogger" class="w-full rounded-lg border border-slate-300 bg-white px-2 py-1 text-[11px] font-semibold text-slate-800" />
+                </div>
+              </div>
+              <div class="flex flex-wrap gap-1.5">
+                <button type="button" id="fogPlotZonesBtn" class="px-3 py-1.5 rounded-lg bg-orange-600 hover:bg-orange-700 text-white text-[11px] font-bold cursor-pointer shadow-xs">🗺️ Google Maps-இல் Fogging திட்டம் காட்டு (Hybrid)</button>
+                <button type="button" id="fogOpenGoogleRouteBtn" class="px-2.5 py-1.5 rounded-lg bg-teal-700 hover:bg-teal-800 text-white text-[11px] font-bold cursor-pointer shadow-xs">🧭 Google Maps Fogging பாதை திற</button>
+                <button type="button" id="fogCopyPlanBtn" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-900 text-white text-[11px] font-bold cursor-pointer">📋 பணித் திட்டம் நகலெடு</button>
+              </div>
+              <div id="fogZonesList" class="space-y-1.5 max-h-60 overflow-y-auto text-[11px]"></div>
+            </div>
+
+                        <!-- Automatic All-Pairs Local Cluster Scanner -->
             <div class="bg-white rounded-xl border border-slate-200 p-3 space-y-2 shadow-xs">
               <div class="flex flex-wrap items-center justify-between gap-2">
                 <div class="text-[11px] font-extrabold text-slate-900">🧬 தானியங்கி அனைத்து இணைகள் &amp; உள்ளூர் பரம்பல் பட்டியல் (All-Pairs Proximity Matrix)</div>
@@ -21433,9 +21491,65 @@ function doGet(e) {
 
         if (typeof L === 'undefined') return;
         diseaseLeafletMap = L.map('diseaseGpsMap').setView([9.777798, 80.105027], 13);
-        L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {
-          attribution: 'Tiles &copy; Esri'
-        }).addTo(diseaseLeafletMap);
+        window._diseaseGMapLyrs = window._diseaseGMapLyrs || 'm';
+        const makeGoogleLayer = (lyrs) => L.tileLayer(`https://mt1.google.com/vt/lyrs=${lyrs}&x={x}&y={y}&z={z}`, {
+          maxZoom: 20,
+          attribution: '&copy; Google Maps'
+        });
+        window._diseaseActiveTileLayer = makeGoogleLayer(window._diseaseGMapLyrs).addTo(diseaseLeafletMap);
+        window._switchDiseaseGMapLayer = (lyrs) => {
+          if (!diseaseLeafletMap) return;
+          window._diseaseGMapLyrs = lyrs;
+          if (window._diseaseActiveTileLayer) {
+            try { diseaseLeafletMap.removeLayer(window._diseaseActiveTileLayer); } catch (_) {}
+          }
+          window._diseaseActiveTileLayer = makeGoogleLayer(lyrs).addTo(diseaseLeafletMap);
+          window._diseaseActiveTileLayer.bringToBack();
+          document.querySelectorAll('#diseaseGMapLayers [data-gmap-lyrs]').forEach(b => {
+            const act = b.dataset.gmapLyrs === lyrs;
+            b.className = act
+              ? 'px-2 py-1 rounded-lg text-[10px] font-bold bg-teal-700 text-white cursor-pointer'
+              : 'px-2 py-1 rounded-lg text-[10px] font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer';
+          });
+        };
+        document.querySelectorAll('#diseaseGMapLayers [data-gmap-lyrs]').forEach(btn => {
+          btn.addEventListener('click', () => window._switchDiseaseGMapLayer(btn.dataset.gmapLyrs));
+        });
+        // Sync initial active button
+        document.querySelectorAll('#diseaseGMapLayers [data-gmap-lyrs]').forEach(b => {
+          const act = b.dataset.gmapLyrs === window._diseaseGMapLyrs;
+          b.className = act
+            ? 'px-2 py-1 rounded-lg text-[10px] font-bold bg-teal-700 text-white cursor-pointer'
+            : 'px-2 py-1 rounded-lg text-[10px] font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer';
+        });
+        document.getElementById('diseaseMapFsBtn')?.addEventListener('click', () => {
+          const wrap = document.getElementById('diseaseGpsMapWrap');
+          const mapEl = document.getElementById('diseaseGpsMap');
+          const btn = document.getElementById('diseaseMapFsBtn');
+          if (!wrap || !mapEl) return;
+          const isFs = wrap.classList.toggle('phi-gmap-fs');
+          if (isFs) {
+            wrap.style.cssText = 'position:fixed;inset:0;z-index:9999;background:#0f172a;padding:10px;display:flex;flex-direction:column;';
+            mapEl.style.height = 'calc(100vh - 20px)';
+            if (btn) btn.textContent = '✕ மூடு';
+            let closeBtn = document.getElementById('diseaseMapFsCloseFloat');
+            if (!closeBtn) {
+              closeBtn = document.createElement('button');
+              closeBtn.id = 'diseaseMapFsCloseFloat';
+              closeBtn.type = 'button';
+              closeBtn.textContent = '✕ முழுத் திரையை மூடு';
+              closeBtn.style.cssText = 'position:fixed;top:16px;right:16px;z-index:10000;background:#0f172a;color:#fff;padding:8px 14px;border-radius:10px;font-weight:800;font-size:12px;border:2px solid #fff;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,.4);';
+              closeBtn.addEventListener('click', () => document.getElementById('diseaseMapFsBtn')?.click());
+              wrap.appendChild(closeBtn);
+            }
+          } else {
+            wrap.style.cssText = '';
+            mapEl.style.height = 'clamp(440px, 65vh, 640px)';
+            if (btn) btn.textContent = '⛶ முழுத் திரை';
+            document.getElementById('diseaseMapFsCloseFloat')?.remove();
+          }
+          setTimeout(() => { if (diseaseLeafletMap) diseaseLeafletMap.invalidateSize(); }, 120);
+        });
 
         const markerColor = (dis) => {
           const s = (dis || '').toLowerCase();
@@ -21464,7 +21578,8 @@ function doGet(e) {
               <span>பெயர்: ${escapeHtml(d.name || d.patient || '')}</span><br/>
               <span>Serial: ${escapeHtml(d.serialNumber || '-')} | GN: ${escapeHtml(d.gn || '-')}</span><br/>
               <span>தேதி: ${escapeHtml(d.dateInvestigation || d.date || '-')}</span><br/>
-              <span>GPS: ${lat.toFixed(5)}, ${lng.toFixed(5)}</span>
+              <span>GPS: ${lat.toFixed(5)}, ${lng.toFixed(5)}</span><br/>
+              <a href="https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}&travelmode=driving" target="_blank" rel="noopener noreferrer" style="display:inline-block;margin-top:4px;background:#0f766e;color:#fff;padding:2px 8px;border-radius:6px;font-weight:700;text-decoration:none;">🧭 Google Maps-இல் வழி காட்டு</a>
             </div>
           `);
         });
@@ -21656,6 +21771,9 @@ function doGet(e) {
               <div class="bg-white rounded-lg border border-slate-200 px-2.5 py-1.5"><span class="text-slate-500">GN பிரிவுகள்:</span> <b>${escapeHtml(cA.gn || '-')} ↔ ${escapeHtml(cB.gn || '-')}</b></div>
             </div>
             <div class="text-[11px] leading-relaxed font-medium text-slate-800 bg-white/90 rounded-lg border border-slate-200 px-2.5 py-2">🩺 <b>கள ஆலோசனை:</b> ${escapeHtml(risk.advice)}</div>
+            <div class="mt-2 flex flex-wrap gap-1.5">
+              <a href="https://www.google.com/maps/dir/?api=1&origin=${cA._lat},${cA._lng}&destination=${cB._lat},${cB._lng}&travelmode=driving" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-teal-700 hover:bg-teal-800 text-white text-[10px] font-bold no-underline">🧭 Google Maps-இல் இரு நோயாளர்களின் சாலைப் பாதை திற</a>
+            </div>
           `;
           if (autoPlot) drawPairOnMap(cA, cB, meters, risk);
         };
@@ -21898,6 +22016,246 @@ function doGet(e) {
           copyTextToClipboard(lines.join('\n'), '📋 MOH உள்ளூர் பரம்பல் அறிக்கை நகலெடுக்கப்பட்டது!');
         });
 
+        // ═══ Roundup Fogging Plan Engine (Google Maps Hybrid + Multi-Stop Route + Copy Plan) ═══
+        const fogRadiusSel = document.getElementById('fogRadiusSel');
+        const fogDateInp = document.getElementById('fogDateInp');
+        const fogTimeSel = document.getElementById('fogTimeSel');
+        const fogChemInp = document.getElementById('fogChemInp');
+        const fogZonesList = document.getElementById('fogZonesList');
+        const fogSummaryBadge = document.getElementById('fogZoneSummaryBadge');
+        if (fogDateInp && !fogDateInp.value) {
+          fogDateInp.value = new Date().toISOString().slice(0, 10);
+        }
+        const fmtDmy = (iso) => {
+          if (!iso || !/^\d{4}-\d{2}-\d{2}$/.test(iso)) return iso || '-';
+          const [y, m, d] = iso.split('-');
+          return `${d}-${m}-${y}`;
+        };
+        let cachedFogZones = [];
+
+        const computeFoggingZones = (radiusMeters) => {
+          // Group same-disease GPS cases within radiusMeters using connected components
+          const n = gpsCases.length;
+          const visited = new Array(n).fill(false);
+          const rawZones = [];
+          for (let i = 0; i < n; i++) {
+            if (visited[i]) continue;
+            const comp = [gpsCases[i]];
+            visited[i] = true;
+            const queue = [i];
+            const disKey = String(gpsCases[i].disease || '').trim().toLowerCase();
+            while (queue.length) {
+              const cur = queue.shift();
+              for (let j = 0; j < n; j++) {
+                if (visited[j]) continue;
+                const dKeyJ = String(gpsCases[j].disease || '').trim().toLowerCase();
+                if (dKeyJ !== disKey) continue;
+                if (phiHaversineMeters(gpsCases[cur]._lat, gpsCases[cur]._lng, gpsCases[j]._lat, gpsCases[j]._lng) <= radiusMeters) {
+                  visited[j] = true;
+                  queue.push(j);
+                  comp.push(gpsCases[j]);
+                }
+              }
+            }
+            const cLat = comp.reduce((s, x) => s + x._lat, 0) / comp.length;
+            const cLng = comp.reduce((s, x) => s + x._lng, 0) / comp.length;
+            const gns = [...new Set(comp.map(x => x.gn).filter(Boolean))];
+            const disName = (comp[0].disease || 'தொற்றுநோய்').split('(')[0].trim();
+            const isHigh = comp.length >= 2;
+            const areaHa = (Math.PI * radiusMeters * radiusMeters) / 10000;
+            rawZones.push({
+              cases: comp,
+              count: comp.length,
+              disease: disName,
+              lat: cLat,
+              lng: cLng,
+              radius: radiusMeters,
+              gns,
+              isHigh,
+              priority: isHigh ? 1 : 2,
+              areaHa
+            });
+          }
+          // Sort highest risk first (most cases, then priority)
+          rawZones.sort((a, b) => (b.count - a.count) || (a.priority - b.priority));
+          // Order into shortest fogging route starting from highest-risk zone
+          if (rawZones.length <= 1) return rawZones;
+          const ordered = [rawZones.shift()];
+          while (rawZones.length) {
+            const cur = ordered[ordered.length - 1];
+            let bestI = 0, bestD = Infinity;
+            for (let i = 0; i < rawZones.length; i++) {
+              const d = phiHaversineMeters(cur.lat, cur.lng, rawZones[i].lat, rawZones[i].lng);
+              if (d < bestD) { bestD = d; bestI = i; }
+            }
+            ordered.push(rawZones.splice(bestI, 1)[0]);
+          }
+          return ordered;
+        };
+
+        const renderFoggingZonesList = () => {
+          if (!fogZonesList) return;
+          const rad = Number(fogRadiusSel?.value || 200);
+          cachedFogZones = computeFoggingZones(rad);
+          const highCnt = cachedFogZones.filter(z => z.isHigh).length;
+          if (fogSummaryBadge) {
+            fogSummaryBadge.textContent = cachedFogZones.length
+              ? `${cachedFogZones.length} வலயம் · ${highCnt} அதி-அபாயம்`
+              : 'GPS பதிவு இல்லை';
+          }
+          if (!cachedFogZones.length) {
+            fogZonesList.innerHTML = '<div class="text-slate-500 text-center py-2">Roundup Fogging திட்டமிட GPS கொண்ட நோயாளர்கள் இல்லை.</div>';
+            return;
+          }
+          let totalRouteM = 0;
+          for (let i = 1; i < cachedFogZones.length; i++) {
+            totalRouteM += phiHaversineMeters(cachedFogZones[i - 1].lat, cachedFogZones[i - 1].lng, cachedFogZones[i].lat, cachedFogZones[i].lng);
+          }
+          const totalHa = cachedFogZones.reduce((s, z) => s + z.areaHa, 0);
+          const headerHtml = `
+            <div class="flex flex-wrap items-center justify-between gap-2 bg-orange-100/70 border border-orange-200 rounded-lg px-2.5 py-1.5 text-[10px] font-bold text-orange-950">
+              <span>மொத்த பரப்பு: ≈ ${totalHa.toFixed(1)} ha (${rad}m ஆரை)</span>
+              <span>Fogging வழித்தடம்: ${totalRouteM < 1000 ? Math.round(totalRouteM) + ' m' : (totalRouteM / 1000).toFixed(2) + ' km'}</span>
+            </div>`;
+          fogZonesList.innerHTML = headerHtml + cachedFogZones.map((z, idx) => {
+            const pCls = z.isHigh ? 'bg-rose-50 border-rose-300 text-rose-950' : 'bg-amber-50 border-amber-200 text-amber-950';
+            const pLbl = z.isHigh ? '🔴 Priority 1 (உடனடி Fogging)' : '🟠 Priority 2 (கண்காணிப்பு)';
+            const gUrl = `https://www.google.com/maps?q=${z.lat.toFixed(6)},${z.lng.toFixed(6)}`;
+            return `
+              <div class="rounded-lg border ${pCls} p-2 flex flex-wrap items-center justify-between gap-2">
+                <div class="min-w-0 flex-1">
+                  <div class="font-extrabold text-[11px]">F${idx + 1} · ${escapeHtml(z.disease)} (${z.count} நோயாளர்) <span class="font-bold text-[10px]">— ${pLbl}</span></div>
+                  <div class="text-[10px] text-slate-700">GN: ${escapeHtml(z.gns.join(', ') || '-')} · பரப்பு ≈ ${z.areaHa.toFixed(1)} ha · GPS: ${z.lat.toFixed(5)}, ${z.lng.toFixed(5)}</div>
+                </div>
+                <div class="flex items-center gap-1 shrink-0">
+                  <button type="button" data-fog-focus-idx="${idx}" class="px-2 py-1 rounded bg-orange-600 hover:bg-orange-700 text-white text-[10px] font-bold cursor-pointer">🗺️ காட்டு</button>
+                  <a href="${gUrl}" target="_blank" rel="noopener noreferrer" class="px-2 py-1 rounded bg-teal-700 hover:bg-teal-800 text-white text-[10px] font-bold no-underline">GPS ↗</a>
+                </div>
+              </div>`;
+          }).join('');
+          fogZonesList.querySelectorAll('[data-fog-focus-idx]').forEach(btn => {
+            btn.addEventListener('click', () => {
+              const z = cachedFogZones[Number(btn.dataset.fogFocusIdx)];
+              if (!z) return;
+              jumpToDiseaseMapTab(() => {
+                if (typeof window._switchDiseaseGMapLayer === 'function') window._switchDiseaseGMapLayer('y');
+                plotFoggingZonesOnMap(cachedFogZones);
+                if (diseaseLeafletMap) diseaseLeafletMap.setView([z.lat, z.lng], z.radius <= 200 ? 17 : 16);
+              });
+            });
+          });
+        };
+
+        const plotFoggingZonesOnMap = (zones) => {
+          if (!epiOverlayGroup || typeof L === 'undefined' || !diseaseLeafletMap) return;
+          epiOverlayGroup.clearLayers();
+          if (!zones.length) return;
+          const allPts = [];
+          const routePts = [];
+          zones.forEach((z, idx) => {
+            const center = [z.lat, z.lng];
+            allPts.push(center);
+            routePts.push(center);
+            // Inner 100m Red Core Thermal Fogging Zone
+            L.circle(center, {
+              radius: Math.min(100, z.radius),
+              color: '#dc2626',
+              weight: 2,
+              dashArray: '4 4',
+              fillColor: '#ef4444',
+              fillOpacity: z.isHigh ? 0.24 : 0.14
+            }).addTo(epiOverlayGroup);
+            // Outer Roundup Fogging Ring
+            if (z.radius > 100) {
+              L.circle(center, {
+                radius: z.radius,
+                color: z.isHigh ? '#ea580c' : '#7c3aed',
+                weight: 2.2,
+                dashArray: '7 5',
+                fillColor: z.isHigh ? '#fb923c' : '#a78bfa',
+                fillOpacity: 0.11
+              }).addTo(epiOverlayGroup);
+            }
+            L.marker(center, {
+              icon: L.divIcon({
+                className: '',
+                html: `<div style="background:${z.isHigh ? '#dc2626' : '#ea580c'};color:#fff;font-size:11px;font-weight:900;padding:3px 8px;border-radius:999px;border:2px solid #fff;white-space:nowrap;box-shadow:0 2px 8px rgba(0,0,0,.45);transform:translate(-50%,-50%);">F${idx + 1} · ${z.count}</div>`
+              })
+            }).addTo(epiOverlayGroup).bindPopup(`
+              <div style="font-size:12px;line-height:1.45;">
+                <strong>🌫️ Fogging Zone F${idx + 1} (${escapeHtml(z.disease)})</strong><br/>
+                <span>நோயாளர்கள்: <b>${z.count}</b> | ஆரை: <b>${z.radius}m</b></span><br/>
+                <span>GN: ${escapeHtml(z.gns.join(', ') || '-')}</span><br/>
+                <span>பரப்பு: ≈ ${z.areaHa.toFixed(1)} ha</span><br/>
+                <a href="https://www.google.com/maps/dir/?api=1&destination=${z.lat},${z.lng}&travelmode=driving" target="_blank" rel="noopener noreferrer" style="display:inline-block;margin-top:4px;background:#ea580c;color:#fff;padding:2px 8px;border-radius:6px;font-weight:700;text-decoration:none;">🧭 Google Maps-இல் திற</a>
+              </div>
+            `);
+          });
+          if (routePts.length > 1) {
+            L.polyline(routePts, { color: '#facc15', weight: 4, opacity: 0.95 }).addTo(epiOverlayGroup);
+            L.polyline(routePts, { color: '#0f172a', weight: 2, dashArray: '8 8', opacity: 0.85 }).addTo(epiOverlayGroup);
+          }
+          if (allPts.length > 1) diseaseLeafletMap.fitBounds(allPts, { padding: [55, 55], maxZoom: 16 });
+          else diseaseLeafletMap.setView(allPts[0], 17);
+        };
+
+        const openGoogleMultiStopFogRoute = () => {
+          if (!cachedFogZones.length) { showToast('Fogging வலயங்கள் எதுவும் இல்லை.'); return; }
+          if (cachedFogZones.length === 1) {
+            const z = cachedFogZones[0];
+            window.open(`https://www.google.com/maps/dir/?api=1&destination=${z.lat},${z.lng}&travelmode=driving`, '_blank', 'noopener,noreferrer');
+            return;
+          }
+          const limited = cachedFogZones.slice(0, 10);
+          const origin = `${limited[0].lat},${limited[0].lng}`;
+          const dest = `${limited[limited.length - 1].lat},${limited[limited.length - 1].lng}`;
+          const waypoints = limited.slice(1, -1).map(z => `${z.lat},${z.lng}`).join('|');
+          const url = `https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(origin)}&destination=${encodeURIComponent(dest)}${waypoints ? '&waypoints=' + encodeURIComponent(waypoints) : ''}&travelmode=driving`;
+          window.open(url, '_blank', 'noopener,noreferrer');
+        };
+
+        fogRadiusSel?.addEventListener('change', renderFoggingZonesList);
+        document.getElementById('fogPlotZonesBtn')?.addEventListener('click', () => {
+          renderFoggingZonesList();
+          if (!cachedFogZones.length) { showToast('Fogging திட்டமிட GPS நோயாளர்கள் இல்லை.'); return; }
+          jumpToDiseaseMapTab(() => {
+            if (typeof window._switchDiseaseGMapLayer === 'function') window._switchDiseaseGMapLayer('y');
+            plotFoggingZonesOnMap(cachedFogZones);
+          });
+          showToast(`🌫️ ${cachedFogZones.length} Roundup Fogging வலயம் Google Maps-இல் காட்டப்பட்டது!`);
+        });
+        document.getElementById('fogOpenGoogleRouteBtn')?.addEventListener('click', openGoogleMultiStopFogRoute);
+        document.getElementById('fogCopyPlanBtn')?.addEventListener('click', () => {
+          renderFoggingZonesList();
+          if (!cachedFogZones.length) { showToast('நகலெடுக்க Fogging வலயங்கள் இல்லை.'); return; }
+          const dtStr = fmtDmy(fogDateInp?.value || new Date().toISOString().slice(0, 10));
+          const tmStr = fogTimeSel?.value || '05:30 - 07:30 (காலை)';
+          const chemStr = fogChemInp?.value || 'ULV / Thermal Fogger';
+          const rad = Number(fogRadiusSel?.value || 200);
+          const totalHa = cachedFogZones.reduce((s, z) => s + z.areaHa, 0);
+          const lines = [
+            `🌫️ ROUNDUP FOGGING பணித் திட்டம் (Atchuvely-2 PHI Range, MOH Kopay)`,
+            `திகதி: ${dtStr} | நேரம்: ${tmStr}`,
+            `இயந்திரம்/இரசாயனம்: ${chemStr} | ஆரை: ${rad}m | மொத்த பரப்பு: ≈ ${totalHa.toFixed(1)} ha`,
+            `மொத்த வலயங்கள்: ${cachedFogZones.length}`,
+            ''
+          ];
+          cachedFogZones.forEach((z, idx) => {
+            lines.push(`F${idx + 1}. ${z.disease} — ${z.count} நோயாளர் (${z.isHigh ? '🔴 Priority 1' : '🟠 Priority 2'})`);
+            lines.push(`   • GN: ${z.gns.join(', ') || '-'} | பரப்பு ≈ ${z.areaHa.toFixed(1)} ha`);
+            lines.push(`   • Google Maps: https://www.google.com/maps?q=${z.lat.toFixed(6)},${z.lng.toFixed(6)}`);
+          });
+          if (cachedFogZones.length >= 2) {
+            const limited = cachedFogZones.slice(0, 10);
+            const origin = `${limited[0].lat},${limited[0].lng}`;
+            const dest = `${limited[limited.length - 1].lat},${limited[limited.length - 1].lng}`;
+            const wps = limited.slice(1, -1).map(z => `${z.lat},${z.lng}`).join('|');
+            lines.push('', `🧭 Multi-Stop Google Maps Route:`, `https://www.google.com/maps/dir/?api=1&origin=${origin}&destination=${dest}${wps ? '&waypoints=' + wps : ''}&travelmode=driving`);
+          }
+          copyTextToClipboard(lines.join('\n'), '📋 Roundup Fogging பணித் திட்டம் நகலெடுக்கப்பட்டது!');
+        });
+
+        renderFoggingZonesList();
         renderPairResult(false);
         renderMultiTotal(false);
         renderAllPairsMatrix();
@@ -60013,7 +60371,7 @@ function doPost(e) {
     // =========================================================================
     // PHI SMART OFFICE — AUTOMATIC BOOKMARK / HOME SCREEN LIVE UPDATE ENGINE
     // =========================================================================
-    const PHI_APP_BUILD = '2026.12.18.172';
+    const PHI_APP_BUILD = '2026.12.18.173';
 
     async function clearStaleWebCaches() {
       try {
