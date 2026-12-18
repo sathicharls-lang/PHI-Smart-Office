@@ -20734,7 +20734,7 @@ function doGet(e) {
               <div class="flex flex-wrap items-center justify-between gap-2">
                 <div>
                   <div class="text-xs font-extrabold text-orange-950 flex items-center gap-1.5">🌫️ Mass Roundup Fogging பாதைத் திட்டமிடல் (Google Maps Hybrid)</div>
-                  <div class="text-[10px] text-slate-600">தெரிவு செய்த டெங்கு நோயாளர் புள்ளி(களை)ச் சுற்றி உள்ள <b>உண்மையான பாதைகள் / சந்துகளை</b> Google Maps-இல் 4 பிரிவுகளாகப் (NE / SE / SW / NW) பிரித்து, காற்றுத் திசை &amp; இயந்திரப் பகிர்வுடன் Mass Fogging திட்டத்தை உருவாக்கும்.</div>
+                  <div class="text-[10px] text-slate-600">தெரிவு செய்த 1 / 2 / 3 நோயாளர்(களை) <b>மட்டும்</b> Google வீதி வரைபடத்தில் (Road Map) தனித்துக் காட்டி, அவர்களைச் சுற்றியுள்ள <b>உண்மையான பாதைகளின் மேல் 1 → 2 → 3 வரிசையில்</b> Mass Fogging வழித்தடத்தைத் தானாக வரைந்து தரும்.</div>
                 </div>
                 <span id="fogZoneSummaryBadge" class="px-2 py-0.5 rounded-full bg-orange-100 border border-orange-300 text-orange-950 text-[10px] font-extrabold">தயார்</span>
               </div>
@@ -20814,10 +20814,11 @@ function doGet(e) {
 
               <!-- Action Buttons -->
               <div class="flex flex-wrap gap-1.5">
-                <button type="button" id="fogBuildMassBtn" class="px-3 py-1.5 rounded-lg bg-orange-600 hover:bg-orange-700 text-white text-[11px] font-extrabold cursor-pointer shadow-xs">🌫️ பாதைகளைக் கண்டறிந்து Mass Fogging திட்டம் காட்டு</button>
-                <button type="button" id="fogPinModeBtn" class="px-2.5 py-1.5 rounded-lg bg-purple-700 hover:bg-purple-800 text-white text-[11px] font-bold cursor-pointer shadow-xs">📍 வரைபடத்தில் கைமுறை பாதை குறி</button>
-                <button type="button" id="fogCopyPlanBtn" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-900 text-white text-[11px] font-bold cursor-pointer">📋 Mass Fogging பணித் திட்டம் நகலெடு</button>
-                <button type="button" id="fogClearOverlayBtn" class="px-2 py-1.5 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-800 text-[11px] font-bold cursor-pointer">🧹 அழி</button>
+                <button type="button" id="fogBuildMassBtn" class="px-3 py-1.5 rounded-lg bg-orange-600 hover:bg-orange-700 text-white text-[11px] font-extrabold cursor-pointer shadow-xs">🌫️ தெரிவு செய்த கேஸ் பாதைகளை வரைந்து காட்டு</button>
+                <button type="button" id="fogPrintA4Btn" class="px-2.5 py-1.5 rounded-lg bg-teal-700 hover:bg-teal-800 text-white text-[11px] font-bold cursor-pointer shadow-xs">🖨️ A4 பணித் தாள் (Print / PDF)</button>
+                <button type="button" id="fogWhatsAppBtn" class="px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold cursor-pointer shadow-xs">💬 WhatsApp-இல் குழுவுக்கு அனுப்பு</button>
+                <button type="button" id="fogCopyPlanBtn" class="px-2 py-1.5 rounded-lg bg-slate-700 hover:bg-slate-800 text-white text-[11px] font-semibold cursor-pointer" title="சாதாரண உரையாக நகலெடு">📋 நகலெடு</button>
+                <button type="button" id="fogClearOverlayBtn" class="px-2 py-1.5 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-800 text-[11px] font-bold cursor-pointer">🧹 அழி (அனைத்தையும் காட்டு)</button>
               </div>
 
               <!-- Status & KPI Logistics Strip -->
@@ -20831,7 +20832,7 @@ function doGet(e) {
                 <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-green-600 inline-block"></span>SE பிரிவு</span>
                 <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-amber-600 inline-block"></span>SW பிரிவு</span>
                 <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-purple-600 inline-block"></span>NW பிரிவு</span>
-                <span class="text-slate-500 font-medium">· Google Hybrid-இல் வீடுகள் &amp; சந்துகளைத் தெளிவாகப் பார்க்கலாம்</span>
+                <span class="text-slate-500 font-medium">· வெள்ளை Google வீதி வரைபடத்தில் 1→2→3 வரிசைப் பாதைகள் தெளிவாகக் காட்டப்படும்</span>
               </div>
 
               <!-- Sector-by-Sector Street Checklist -->
@@ -21628,6 +21629,7 @@ function doGet(e) {
           return '#7e22ce';
         };
 
+        window._diseaseAllMarkersLayer = L.layerGroup().addTo(diseaseLeafletMap);
         const bounds = [];
         mapCases.forEach(d => {
           const lat = parseFloat(d.lat);
@@ -21641,7 +21643,7 @@ function doGet(e) {
             weight: 2,
             opacity: 1,
             fillOpacity: 0.9
-          }).addTo(diseaseLeafletMap).bindPopup(`
+          }).addTo(window._diseaseAllMarkersLayer).bindPopup(`
             <div style="font-size:12px;line-height:1.45;">
               <strong>${escapeHtml(d.disease)}</strong><br/>
               <span>பெயர்: ${escapeHtml(d.name || d.patient || '')}</span><br/>
@@ -22260,22 +22262,31 @@ function doGet(e) {
           return 'பாதை';
         };
 
-        // Fetch real streets & lanes inside each Fogging circle via free Overpass API
+        // Fetch real streets & lanes inside each Fogging circle using fast bbox Overpass query (4 mirrors)
         const fetchRealRoadsForZones = async (zones) => {
           if (!zones.length) return [];
-          const aroundClauses = zones.map(z =>
-            `way["highway"~"^(primary|secondary|tertiary|unclassified|residential|living_street|service|track|path|footway)$"](around:${Math.min(700, z.radius)},${z.lat.toFixed(6)},${z.lng.toFixed(6)});`
-          ).join('');
-          const query = `[out:json][timeout:12];(${aroundClauses});out geom;`;
+          const bboxClauses = zones.map(z => {
+            const pad = Math.min(800, z.radius + 40);
+            const dLat = pad / 111320;
+            const dLng = pad / (111320 * Math.max(0.2, Math.cos((z.lat * Math.PI) / 180)));
+            const s = (z.lat - dLat).toFixed(6);
+            const w = (z.lng - dLng).toFixed(6);
+            const n = (z.lat + dLat).toFixed(6);
+            const e = (z.lng + dLng).toFixed(6);
+            return `way["highway"](${s},${w},${n},${e});`;
+          }).join('');
+          const query = `[out:json][timeout:18];(${bboxClauses});out geom;`;
           const endpoints = [
             'https://overpass-api.de/api/interpreter',
-            'https://overpass.kumi.systems/api/interpreter'
+            'https://lz4.overpass-api.de/api/interpreter',
+            'https://overpass.kumi.systems/api/interpreter',
+            'https://overpass.private.coffee/api/interpreter'
           ];
           let data = null;
           for (const url of endpoints) {
             try {
               const ctrl = new AbortController();
-              const tId = setTimeout(() => ctrl.abort(), 11000);
+              const tId = setTimeout(() => ctrl.abort(), 14000);
               const res = await fetch(url, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8' },
@@ -22284,8 +22295,11 @@ function doGet(e) {
               });
               clearTimeout(tId);
               if (res.ok) {
-                data = await res.json();
-                if (data && Array.isArray(data.elements)) break;
+                const j = await res.json();
+                if (j && Array.isArray(j.elements) && j.elements.length > 0) {
+                  data = j;
+                  break;
+                }
               }
             } catch (_) {}
           }
@@ -22411,9 +22425,20 @@ function doGet(e) {
         const _drawMassFoggingOnMap = (zones, streets) => {
           if (!epiOverlayGroup || typeof L === 'undefined' || !diseaseLeafletMap) return;
           epiOverlayGroup.clearLayers();
-          if (!zones.length) return;
+          if (!zones.length) {
+            // Restore all patient markers when no fogging selection is active
+            if (window._diseaseAllMarkersLayer && !diseaseLeafletMap.hasLayer(window._diseaseAllMarkersLayer)) {
+              window._diseaseAllMarkersLayer.addTo(diseaseLeafletMap);
+            }
+            return;
+          }
+          // CRITICAL: Hide ALL unselected patient markers so ONLY selected 1/2/3 case(s) appear!
+          if (window._diseaseAllMarkersLayer && diseaseLeafletMap.hasLayer(window._diseaseAllMarkersLayer)) {
+            diseaseLeafletMap.removeLayer(window._diseaseAllMarkersLayer);
+          }
           const allPts = [];
           const wind = fogWindSel?.value || 'NE';
+          const startOrder = WIND_START_ORDER[wind] || ['SW', 'SE', 'NW', 'NE'];
           const windDeg = WIND_BEARING[wind] ?? 45;
           const windRad = (windDeg * Math.PI) / 180;
 
@@ -22430,16 +22455,31 @@ function doGet(e) {
               fillOpacity: 0.08
             }).addTo(epiOverlayGroup);
 
-            // Draw 100m Core Red Ring around EACH selected case inside the zone
-            z.cases.forEach(cs => {
+            // Draw 100m Core Red Ring + clear labeled marker ONLY for EACH selected case
+            z.cases.forEach((cs, ci) => {
               L.circle([cs._lat, cs._lng], {
                 radius: 100,
                 color: '#dc2626',
-                weight: 2,
-                dashArray: '4 4',
+                weight: 2.2,
+                dashArray: '5 4',
                 fillColor: '#ef4444',
-                fillOpacity: 0.16
+                fillOpacity: 0.13
               }).addTo(epiOverlayGroup);
+              const shortName = (cs.serialNumber ? cs.serialNumber + ' · ' : '') + (cs.name || cs.patient || 'Case ' + (ci + 1));
+              L.marker([cs._lat, cs._lng], {
+                zIndexOffset: 1000,
+                icon: L.divIcon({
+                  className: '',
+                  html: `<div style="background:#b91c1c;color:#fff;font-size:11px;font-weight:900;padding:3px 9px;border-radius:999px;border:2.5px solid #fff;white-space:nowrap;box-shadow:0 3px 10px rgba(0,0,0,.45);transform:translate(-50%,-50%);">🏠 ${escapeHtml(shortName)}</div>`
+                })
+              }).addTo(epiOverlayGroup).bindPopup(`
+                <div style="font-size:12px;line-height:1.45;">
+                  <strong>🏠 தெரிவு செய்த நோயாளர்</strong><br/>
+                  <span>பெயர்: <b>${escapeHtml(cs.name || cs.patient || '-')}</b></span><br/>
+                  <span>Serial: <b>${escapeHtml(cs.serialNumber || '-')}</b> | GN: ${escapeHtml(cs.gn || '-')}</span><br/>
+                  <span>நோய்: ${escapeHtml(cs.disease || '-')}</span>
+                </div>
+              `);
             });
 
             // Draw 4-Quadrant N/S/E/W sector divider crosshairs
@@ -22493,27 +22533,49 @@ function doGet(e) {
             `);
           });
 
-          // Draw every real street/lane colored by Sector (Core thicker, Done dashed green-tick opacity)
-          streets.forEach(st => {
+          // Order streets by wind-recommended Sector sequence -> Core first -> longest, and number 1, 2, 3...
+          let sweepNo = 0;
+          const orderedStreets = [];
+          startOrder.forEach(sc => {
+            const list = streets.filter(st => st.sector === sc)
+              .sort((a, b) => (Number(b.isCore) - Number(a.isCore)) || (b.lenM - a.lenM));
+            list.forEach(st => {
+              sweepNo += 1;
+              orderedStreets.push({ st, num: sweepNo });
+            });
+          });
+
+          // Draw every real street/lane with crisp dark outline + bright sector color + numbered sweep badge!
+          orderedStreets.forEach(({ st, num }) => {
             const isDone = window._fogStreetDone.has(st.key);
             const col = isDone ? '#64748b' : (FOG_SECTORS[st.sector]?.color || '#ea580c');
+            // Crisp halo outline so road pops sharply on white Google Road Map
             L.polyline(st.coords, {
-              color: isDone ? '#cbd5e1' : '#ffffff',
-              weight: st.isCore ? 8 : 6,
-              opacity: isDone ? 0.45 : 0.75
+              color: isDone ? '#cbd5e1' : '#0f172a',
+              weight: st.isCore ? 9 : 7,
+              opacity: isDone ? 0.35 : 0.45
             }).addTo(epiOverlayGroup);
             L.polyline(st.coords, {
               color: col,
-              weight: st.isCore ? 5.5 : 3.5,
-              dashArray: isDone ? '5 7' : (st.isCore ? '' : '10 4'),
-              opacity: isDone ? 0.6 : 0.96
+              weight: st.isCore ? 6 : 4.2,
+              dashArray: isDone ? '5 7' : '',
+              opacity: isDone ? 0.55 : 0.98
             }).addTo(epiOverlayGroup).bindPopup(`
               <div style="font-size:12px;line-height:1.45;">
-                <strong>${st.isCore ? '🔴 CORE ' : '📍 '}${escapeHtml(st.name)}</strong><br/>
+                <strong>#${num} ${st.isCore ? '🔴 CORE ' : ''}${escapeHtml(st.name)}</strong><br/>
                 <span>பிரிவு: <b>${FOG_SECTORS[st.sector]?.label || st.sector}</b></span><br/>
                 <span>நீளம்: <b>${Math.round(st.lenM)} m</b> | நிலை: <b>${isDone ? '✅ முடிந்தது' : '⏳ நிலுவையில்'}</b></span>
               </div>
             `);
+            // Numbered sequence badge on street midpoint
+            const midPt = st.coords[Math.floor(st.coords.length / 2)];
+            L.marker(midPt, {
+              interactive: false,
+              icon: L.divIcon({
+                className: '',
+                html: `<div style="background:${isDone ? '#64748b' : col};color:#fff;font-size:10px;font-weight:900;min-width:20px;height:20px;padding:0 5px;border-radius:999px;border:2px solid #fff;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 6px rgba(0,0,0,.45);transform:translate(-50%,-50%);">${isDone ? '✓' : num}</div>`
+              })
+            }).addTo(epiOverlayGroup);
             st.coords.forEach(pt => allPts.push(pt));
           });
 
@@ -22726,6 +22788,9 @@ function doGet(e) {
           _cachedFogStreets = [];
           window._fogStreetDone.clear();
           if (epiOverlayGroup) epiOverlayGroup.clearLayers();
+          if (window._diseaseAllMarkersLayer && diseaseLeafletMap && !diseaseLeafletMap.hasLayer(window._diseaseAllMarkersLayer)) {
+            window._diseaseAllMarkersLayer.addTo(diseaseLeafletMap);
+          }
           if (fogFetchStatus) fogFetchStatus.classList.add('hidden');
           renderFoggingZonesSummary();
         });
@@ -22743,7 +22808,7 @@ function doGet(e) {
             fogFetchStatus.textContent = '⏳ Google Maps Hybrid-இல் Fogging வளையங்களுக்குள் உள்ள உண்மையான பாதைகள் / சந்துகள் கண்டறியப்படுகின்றன...';
           }
           jumpToDiseaseMapTab(() => {
-            if (typeof window._switchDiseaseGMapLayer === 'function') window._switchDiseaseGMapLayer('y');
+            if (typeof window._switchDiseaseGMapLayer === 'function') window._switchDiseaseGMapLayer('m');
             _drawMassFoggingOnMap(_cachedFogZones, []);
           });
 
@@ -22756,12 +22821,89 @@ function doGet(e) {
             if (roads.length) {
               const totalKm = roads.reduce((s, x) => s + x.lenM, 0) / 1000;
               fogFetchStatus.className = 'rounded-lg px-2.5 py-1.5 text-[10px] font-bold bg-emerald-50 border border-emerald-300 text-emerald-950';
-              fogFetchStatus.textContent = `✅ ${roads.length} பாதைகள் / சந்துகள் (${totalKm.toFixed(2)} km) Google Maps Hybrid-இல் 4 பிரிவுகளாக (NE / SE / SW / NW) வரையப்பட்டுள்ளன!`;
+              fogFetchStatus.textContent = `✅ தெரிவு செய்த ${_cachedFogZones.reduce((s,z)=>s+z.count,0)} நோயாளர்(கள்) மட்டும் காட்டப்பட்டு, ${roads.length} பாதைகள் (${totalKm.toFixed(2)} km) Google வீதி வரைபடத்தில் 1 → 2 → 3 வரிசையில் வரையப்பட்டுள்ளன!`;
             } else {
               fogFetchStatus.className = 'rounded-lg px-2.5 py-1.5 text-[10px] font-bold bg-amber-50 border border-amber-300 text-amber-950';
-              fogFetchStatus.textContent = 'ℹ️ இந்தப் பகுதியில் வரைபடப் பாதைத் தரவு இல்லை (அல்லது Offline). Google Hybrid வளையம் வரையப்பட்டுள்ளது — "📍 வரைபடத்தில் கைமுறை பாதை குறி" மூலம் சந்துகளைக் குறிக்கலாம்.';
+              fogFetchStatus.textContent = '⚠️ இணைய வேகக் குறைவு / Overpass தற்காலிகத் தடை காரணமாக பாதைத் தரவு பெற முடியவில்லை. மீண்டும் ஒருமுறை அழுத்தி முயற்சி செய்யவும்.';
             }
           }
+        });
+
+        const _buildFogPlanText = () => {
+          const rad = Number(fogRadiusSel?.value || 200);
+          _cachedFogZones = computeFoggingZones(rad);
+          if (!_cachedFogZones.length) return '';
+          const dtStr = fmtDmy(fogDateInp?.value || new Date().toISOString().slice(0, 10));
+          const tmStr = fogTimeSel?.value || '05:30 - 07:30 (காலை)';
+          const method = fogMethodSel?.value || 'thermal';
+          const machines = Math.max(1, Number(fogMachinesSel?.value || 2));
+          const wind = fogWindSel?.value || 'NE';
+          const startOrder = WIND_START_ORDER[wind] || ['SW', 'SE', 'NW', 'NE'];
+          const totalKm = _cachedFogStreets.reduce((s, x) => s + x.lenM, 0) / 1000;
+          const totalHa = _cachedFogZones.reduce((s, z) => s + z.areaHa, 0);
+          const lines = [
+            `🌫️ MASS ROUNDUP FOGGING பணித் திட்டம் (Atchuvely-2 PHI, MOH Kopay)`,
+            `திகதி: ${dtStr} | நேரம்: ${tmStr}`,
+            `முறை: ${method === 'ulv' ? 'ULV (வாகனம்)' : 'Thermal (நடந்து)'} | இயந்திரம்: ${machines} | காற்று: ${wind} (${startOrder.join(' → ')})`,
+            `ஆரை: ${rad}m | பரப்பு: ≈ ${totalHa.toFixed(1)} ha${totalKm > 0 ? ` | பாதை நீளம்: ${totalKm.toFixed(2)} km (${_cachedFogStreets.length} பாதைகள்)` : ''}`,
+            ''
+          ];
+          _cachedFogZones.forEach((z, idx) => {
+            lines.push(`📍 Zone Z${idx + 1}: ${z.disease} — ${z.count} நோயாளர் (${z.gns.join(', ') || '-'})`);
+            lines.push(`   • நோயாளர்(கள்): ${z.cases.map(x => (x.serialNumber ? x.serialNumber + ' ' : '') + (x.name || x.patient || 'Case')).join(', ')}`);
+            lines.push(`   • Google Maps: https://www.google.com/maps/@${z.lat.toFixed(6)},${z.lng.toFixed(6)},18z`);
+          });
+          if (_cachedFogStreets.length) {
+            lines.push('', '🛣️ Fogging பாதை வரிசை:');
+            let n = 0;
+            startOrder.forEach((sc, sIdx) => {
+              const list = _cachedFogStreets.filter(st => st.sector === sc).sort((a, b) => (Number(b.isCore) - Number(a.isCore)) || (b.lenM - a.lenM));
+              if (!list.length) return;
+              lines.push(`  [${FOG_SECTORS[sc].label} — இயந்திரம் ${(sIdx % machines) + 1}]`);
+              list.forEach(st => { n += 1; lines.push(`   ${n}. ${st.isCore ? '[CORE] ' : ''}${st.name} (${Math.round(st.lenM)} m)`); });
+            });
+          }
+          return lines.join('\n');
+        };
+
+        document.getElementById('fogWhatsAppBtn')?.addEventListener('click', () => {
+          const txt = _buildFogPlanText();
+          if (!txt) { showToast('முதலில் நோயாளர் தெரிவு செய்யவும்.'); return; }
+          window.open(`https://wa.me/?text=${encodeURIComponent(txt)}`, '_blank', 'noopener,noreferrer');
+        });
+
+        document.getElementById('fogPrintA4Btn')?.addEventListener('click', () => {
+          const rad = Number(fogRadiusSel?.value || 200);
+          _cachedFogZones = computeFoggingZones(rad);
+          if (!_cachedFogZones.length) { showToast('அச்சிட முதலில் நோயாளர் தெரிவு செய்யவும்.'); return; }
+          const dtStr = fmtDmy(fogDateInp?.value || new Date().toISOString().slice(0, 10));
+          const tmStr = fogTimeSel?.value || '05:30 - 07:30 (காலை)';
+          const method = fogMethodSel?.value || 'thermal';
+          const machines = Math.max(1, Number(fogMachinesSel?.value || 2));
+          const wind = fogWindSel?.value || 'NE';
+          const startOrder = WIND_START_ORDER[wind] || ['SW', 'SE', 'NW', 'NE'];
+          const totalKm = _cachedFogStreets.reduce((s, x) => s + x.lenM, 0) / 1000;
+          const totalHa = _cachedFogZones.reduce((s, z) => s + z.areaHa, 0);
+          let seq = 0;
+          const rowsHtml = startOrder.map((sc, sIdx) => {
+            const list = _cachedFogStreets.filter(st => st.sector === sc).sort((a, b) => (Number(b.isCore) - Number(a.isCore)) || (b.lenM - a.lenM));
+            return list.map(st => {
+              seq += 1;
+              return `<tr><td style="border:1px solid #000;padding:4px 6px;text-align:center;">${seq}</td><td style="border:1px solid #000;padding:4px 6px;">${FOG_SECTORS[sc].short} (M${(sIdx % machines) + 1})</td><td style="border:1px solid #000;padding:4px 6px;">${st.isCore ? '<b>[CORE]</b> ' : ''}${escapeHtml(st.name)}</td><td style="border:1px solid #000;padding:4px 6px;text-align:right;">${Math.round(st.lenM)} m</td><td style="border:1px solid #000;padding:4px 6px;text-align:center;">☐</td></tr>`;
+            }).join('');
+          }).join('');
+          const w = window.open('', '_blank');
+          if (!w) { showToast('Popup தடுக்கப்பட்டுள்ளது.'); return; }
+          w.document.write(`<!DOCTYPE html><html lang="ta"><head><meta charset="utf-8"><title></title><style>@page{size:A4 portrait;margin:0;}body{font-family:Arial,sans-serif;color:#000;background:#fff;margin:0;padding:14mm;font-size:11px;}table{width:100%;border-collapse:collapse;margin-top:8px;}th{border:1px solid #000;padding:5px;background:#f1f5f9;font-size:10.5px;}</style></head><body>`
+            + `<h2 style="margin:0 0 4px;font-size:16px;text-align:center;">MASS ROUNDUP FOGGING பணித் தாள்</h2>`
+            + `<div style="text-align:center;font-size:11px;margin-bottom:8px;">Public Health Inspector — Atchuvely-2 Range, MOH Kopay</div>`
+            + `<div style="border:1px solid #000;padding:6px 8px;margin-bottom:8px;line-height:1.6;"><b>திகதி:</b> ${dtStr} &nbsp;|&nbsp; <b>நேரம்:</b> ${tmStr} &nbsp;|&nbsp; <b>முறை:</b> ${method === 'ulv' ? 'ULV (வாகனம்)' : 'Thermal (நடந்து)'} &nbsp;|&nbsp; <b>இயந்திரங்கள்:</b> ${machines}<br><b>காற்றுத் திசை:</b> ${wind} (ஆரம்ப வரிசை: ${startOrder.join(' → ')}) &nbsp;|&nbsp; <b>ஆரை:</b> ${rad}m &nbsp;|&nbsp; <b>பரப்பு:</b> ≈ ${totalHa.toFixed(1)} ha &nbsp;|&nbsp; <b>மொத்த பாதை:</b> ${totalKm.toFixed(2)} km</div>`
+            + `<div style="margin-bottom:6px;"><b>தெரிவு செய்த நோயாளர்(கள்):</b> ${_cachedFogZones.map(z => z.cases.map(x => escapeHtml((x.serialNumber ? x.serialNumber + ' ' : '') + (x.name || x.patient || 'Case'))).join(', ')).join(' | ')}</div>`
+            + (rowsHtml ? `<table><thead><tr><th>#</th><th>பிரிவு</th><th>பாதை / சந்து பெயர்</th><th>நீளம்</th><th>முடிவு</th></tr></thead><tbody>${rowsHtml}</tbody></table>` : `<div style="border:1px dashed #000;padding:12px;text-align:center;">வரைபடப் பாதைகள் ஏற்றப்படவில்லை — முதலில் ஆப்பில் "தெரிவு செய்த கேஸ் பாதைகளை வரைந்து காட்டு" அழுத்தவும்.</div>`)
+            + `<div style="display:flex;justify-content:space-between;margin-top:28px;font-size:11px;"><div>_________________________<br>Fogging குழு மேற்பார்வையாளர்</div><div>_________________________<br>PHI கையொப்பம் &amp; திகதி</div></div>`
+            + `</body></html>`);
+          w.document.close();
+          setTimeout(() => { try { w.print(); } catch (_) {} }, 350);
         });
 
         document.getElementById('fogCopyPlanBtn')?.addEventListener('click', () => {
@@ -60925,7 +61067,7 @@ function doPost(e) {
     // =========================================================================
     // PHI SMART OFFICE — AUTOMATIC BOOKMARK / HOME SCREEN LIVE UPDATE ENGINE
     // =========================================================================
-    const PHI_APP_BUILD = '2026.12.18.176';
+    const PHI_APP_BUILD = '2026.12.18.177';
 
     async function clearStaleWebCaches() {
       try {
