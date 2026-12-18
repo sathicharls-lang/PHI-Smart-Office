@@ -3040,6 +3040,7 @@ function doGet(e) {
       schoolVaccTargets: [],
       schoolVaccRecords: [],
       schoolVaccStudents: [],
+      vaccAuditResolved: {},
       vldcMeetings: [],
       customAiForms: [],
       customGeoJsonLayers: [],
@@ -11671,16 +11672,16 @@ function doGet(e) {
           const yr = String(s.year || '').trim();
           if (!yr) return;
           if (s.vaccineGroup === 'HPV') {
-            if (s.d1Date && !s.isTransferIn) {
+            if (s.d1Date && !s.isTransferIn && s.d1Source !== 'external') {
               const k1 = `${sch}||${yr}||HPV-1`;
               nomMap[k1] = (nomMap[k1] || 0) + 1;
             }
-            if (s.d2Date) {
+            if (s.d2Date && s.d2Source !== 'external') {
               const k2 = `${sch}||${yr}||HPV-2`;
               nomMap[k2] = (nomMap[k2] || 0) + 1;
             }
           } else if (s.vaccineGroup === 'aTd') {
-            if (s.d1Date) {
+            if (s.d1Date && s.d1Source !== 'external') {
               const ka = `${sch}||${yr}||aTd`;
               nomMap[ka] = (nomMap[ka] || 0) + 1;
             }
@@ -11694,9 +11695,10 @@ function doGet(e) {
           const nc = nomMap[key] || 0;
           if (sc > 0 && nc > 0 && sc !== nc) {
             alerts.push({
+              alertKey: `count_mismatch||${sch}||${yr}||${vx}`,
               severity: 'high',
               kind: 'count_mismatch',
-              school: sch, year: yr, group: vaxGroup(vx), vaccine: vx,
+              school: sch, year: yr, group: vaxGroup(vx), vaccine: vx, sumCount: sc, nomCount: nc,
               title: `எண்ணிக்கை வேறுபாடு (${vx}) — ${sc} vs ${nc}`,
               detail: `${yr} ${sch}: பழைய சுருக்க எண்ணிக்கை ${sc}, பெயர்ப் பட்டியலில் ${nc} (வித்தியாசம்: ${nc > sc ? '+' : ''}${nc - sc})`
             });
@@ -11735,6 +11737,7 @@ function doGet(e) {
           Object.entries(nameSeen).forEach(([nn, cnt]) => {
             if (cnt > 1) {
               alerts.push({
+                alertKey: `duplicate_name||${sch}||${yr}||${grp}||${nn}`,
                 severity: 'dup',
                 kind: 'duplicate_name',
                 school: sch, year: yr, group: grp, vaccine: grp,
@@ -11746,6 +11749,7 @@ function doGet(e) {
           Object.entries(serialSeen).forEach(([sn, cnt]) => {
             if (cnt > 1) {
               alerts.push({
+                alertKey: `duplicate_serial||${sch}||${yr}||${grp}||${sn}`,
                 severity: 'dup',
                 kind: 'duplicate_serial',
                 school: sch, year: yr, group: grp, vaccine: grp,
@@ -11768,6 +11772,7 @@ function doGet(e) {
             const e = String(ex || '').trim();
             if (dt && !b) {
               alerts.push({
+                alertKey: `missing_batch||${sch}||${yr}||${grp}||${s.id || s.name}||${dose}`,
                 severity: 'warn',
                 kind: 'missing_batch',
                 school: sch, year: yr, group: grp, vaccine: grp,
@@ -11792,6 +11797,7 @@ function doGet(e) {
             const firstYr = firstCtx.split(' ')[0] || '2026';
             const firstGrp = firstCtx.split(' ')[1] || 'HPV';
             alerts.push({
+              alertKey: `batch_exp_conflict||${b}`,
               severity: 'warn',
               kind: 'batch_exp_conflict',
               school: firstSch, year: firstYr, group: firstGrp, vaccine: firstGrp,
@@ -11857,15 +11863,15 @@ function doGet(e) {
           const sch = normSchool(s.school);
           const yr = String(s.year).trim();
           if (s.vaccineGroup === 'HPV') {
-            if (s.d1Date && !s.isTransferIn) {
+            if (s.d1Date && !s.isTransferIn && s.d1Source !== 'external') {
               const k1 = `${sch}||${yr}||HPV-1`;
               nomMap[k1] = (nomMap[k1] || 0) + 1;
             }
-            if (s.d2Date) {
+            if (s.d2Date && s.d2Source !== 'external') {
               const k2 = `${sch}||${yr}||HPV-2`;
               nomMap[k2] = (nomMap[k2] || 0) + 1;
             }
-          } else if (s.vaccineGroup === 'aTd' && s.d1Date) {
+          } else if (s.vaccineGroup === 'aTd' && s.d1Date && s.d1Source !== 'external') {
             const ka = `${sch}||${yr}||aTd`;
             nomMap[ka] = (nomMap[ka] || 0) + 1;
           }
@@ -11969,13 +11975,103 @@ function doGet(e) {
       }
     }
 
+    // ═══ Extract & Consolidate Targets ONLY from Original Vaccination Records (Legacy Excel/Drive + Normalized Target Rows) ═══
+    function syncOriginalVaccTargetsFromLegacy_(silent = true) {
+      try {
+        if (!state || typeof state !== 'object') return 0;
+        if (!Array.isArray(state.schoolVaccTargets)) state.schoolVaccTargets = [];
+        const recs = Array.isArray(state.schoolVaccRecords) ? state.schoolVaccRecords : [];
+        const normSch = (s) => {
+          const t = String(s || '').trim().toLowerCase().replace(/\s+/g, ' ');
+          if (t.includes('சரஸ்வதி') || t.includes('saraswath')) return 'அச்சுவேலி சரஸ்வதி வித்தியாலயம்';
+          if (t.includes('தெரேசா') || t.includes('theresa')) return 'யாழ்/புனித சென்தெரேசாள் மகளிர் கல்லூரி';
+          if (t.includes('அருள்') || t.includes('தோப்பு') || t.includes('arul')) return 'அச்சுவேலி தோப்பு அருள் நந்தி வித்தியாலயம்';
+          if (t.includes('மகாஜன') || t.includes('mahajan')) return 'ஆவரங்கால் மகாஜனா வித்தியாலயம்';
+          if (t.includes('நடராஜா') || t.includes('ராமலிங்க') || t.includes('nadaraja')) return 'ஆவரங்கால் நடராஜா ராமலிங்க வித்தியாலயம்';
+          return String(s || '').trim();
+        };
+
+        // 1. Collect highest non-zero original targets per (canonical school, year) across existing schoolVaccTargets
+        const mergedMap = {};
+        const ensureEntry = (sch, yr) => {
+          const k = `${sch}||${yr}`;
+          if (!mergedMap[k]) mergedMap[k] = { school: sch, year: yr, hpvTarget: 0, atdTarget: 0, id: '', _updatedAt: 0 };
+          return mergedMap[k];
+        };
+
+        let changed = 0;
+        state.schoolVaccTargets.forEach(t => {
+          if (!t || !t.school) return;
+          const sch = normSch(t.school);
+          const yr = String(t.year || '2026').trim();
+          if (!/^\d{4}$/.test(yr)) return;
+          const e = ensureEntry(sch, yr);
+          const hpv = Number(t.hpvTarget) || 0;
+          const atd = Number(t.atdTarget) || 0;
+          if (hpv > e.hpvTarget) e.hpvTarget = hpv;
+          if (atd > e.atdTarget) e.atdTarget = atd;
+          if (!e.id && t.id) e.id = t.id;
+          if ((Number(t._updatedAt) || 0) > e._updatedAt) e._updatedAt = Number(t._updatedAt) || 0;
+          if (t.school !== sch) changed++;
+        });
+
+        // 2. Also extract any target fields stored inside original non-vr-* vaccination summary records
+        recs.forEach(r => {
+          if (!r || !r.school) return;
+          if (String(r.id || '').startsWith('vr-')) return;
+          const sch = normSch(r.school);
+          const yr = String(r.year || (r.date ? String(r.date).slice(0, 4) : '') || '').trim();
+          if (!/^\d{4}$/.test(yr)) return;
+          const vx = String(r.vaccine || '').toUpperCase();
+          const rawTgt = Number(r.target || r.targetCount || r.eligible || 0) || 0;
+          const rawHpv = Number(r.hpvTarget || 0) || 0;
+          const rawAtd = Number(r.atdTarget || 0) || 0;
+          if (!rawTgt && !rawHpv && !rawAtd) return;
+          const e = ensureEntry(sch, yr);
+          if (rawHpv > e.hpvTarget) { e.hpvTarget = rawHpv; changed++; }
+          if (rawAtd > e.atdTarget) { e.atdTarget = rawAtd; changed++; }
+          if (rawTgt > 0) {
+            if (vx.includes('ATD') && rawTgt > e.atdTarget) { e.atdTarget = rawTgt; changed++; }
+            else if (vx.includes('HPV') && rawTgt > e.hpvTarget) { e.hpvTarget = rawTgt; changed++; }
+          }
+        });
+
+        // 3. Rebuild deduplicated canonical schoolVaccTargets list (never losing any non-zero target!)
+        const finalArr = Object.values(mergedMap).map(e => ({
+          id: e.id || ('vt-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6)),
+          school: e.school,
+          year: e.year,
+          hpvTarget: e.hpvTarget,
+          atdTarget: e.atdTarget,
+          _updatedAt: e._updatedAt || Date.now()
+        }));
+
+        if (finalArr.length !== state.schoolVaccTargets.length) changed++;
+        if (changed > 0) {
+          state.schoolVaccTargets = finalArr;
+          if (!silent) saveState(true);
+        }
+        return finalArr.filter(x => x.hpvTarget > 0 || x.atdTarget > 0).length;
+      } catch (err) {
+        console.warn('syncOriginalVaccTargetsFromLegacy_ error:', err);
+        return 0;
+      }
+    }
+
     function renderVaccAuditBannerHtml() {
+      const resolvedMap = (state && state.vaccAuditResolved && typeof state.vaccAuditResolved === 'object') ? state.vaccAuditResolved : {};
       const alerts = computeVaccAuditAlerts();
-      const urgent = alerts.filter(a => a.severity === 'high' || a.severity === 'dup' || a.severity === 'warn');
+      const allUrgent = alerts.filter(a => a.severity === 'high' || a.severity === 'dup' || a.severity === 'warn');
+      const urgent = allUrgent.filter(a => !resolvedMap[a.alertKey]);
+      const resolvedCnt = allUrgent.length - urgent.length;
+
       if (!urgent.length) {
         return `<div class="bg-emerald-50 border-2 border-emerald-500 rounded-2xl px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs font-bold text-emerald-950">
           <span>✅ <b>தரவுச் சரிபார்ப்பு (Auto-Audit):</b> எண்ணிக்கை வேறுபாடு, இரட்டைப் பதிவு, Batch/Exp முரண்பாடு எதுவும் இல்லை.</span>
-          <span class="px-2 py-0.5 rounded-full bg-emerald-200 text-emerald-900 text-[10.5px]">எல்லாம் சரியாக உள்ளது</span>
+          <div class="flex flex-wrap items-center gap-1.5">
+            <span class="px-2 py-0.5 rounded-full bg-emerald-200 text-emerald-900 text-[10.5px]">எல்லாம் சரியாக உள்ளது</span>
+            ${resolvedCnt > 0 ? `<button type="button" id="vaccAuditRestoreResolvedBtn" class="px-2 py-0.5 rounded-lg bg-white border border-emerald-400 text-emerald-900 text-[10px] font-bold cursor-pointer">↺ சரிபார்க்கப்பட்டவை (${resolvedCnt}) காட்டு</button>` : ''}
+          </div>
         </div>`;
       }
       const highCnt = urgent.filter(a => a.severity === 'high').length;
@@ -11984,18 +12080,25 @@ function doGet(e) {
       const hasCritical = highCnt > 0 || dupCnt > 0;
       const borderCls = hasCritical ? 'border-rose-600 bg-rose-50' : 'border-amber-500 bg-amber-50';
       const headCls = hasCritical ? 'bg-rose-600 text-white' : 'bg-amber-600 text-white';
-      const rowsHtml = urgent.slice(0, 12).map(a => {
+      const rowsHtml = urgent.slice(0, 15).map(a => {
         const badge = a.severity === 'high'
           ? '<span class="px-2 py-0.5 rounded-full bg-rose-700 text-white text-[10px] font-extrabold shrink-0">🔴 வேறுபாடு</span>'
           : (a.severity === 'dup'
             ? '<span class="px-2 py-0.5 rounded-full bg-orange-600 text-white text-[10px] font-extrabold shrink-0">🟠 இரட்டைப் பதிவு</span>'
             : '<span class="px-2 py-0.5 rounded-full bg-amber-600 text-white text-[10px] font-extrabold shrink-0">🟡 Batch/Exp</span>');
+        const syncBtn = a.kind === 'count_mismatch'
+          ? `<button type="button" data-vacc-audit-sync="${escapeHtml(a.alertKey)}" data-sync-sch="${escapeHtml(a.school)}" data-sync-yr="${escapeHtml(a.year)}" data-sync-vx="${escapeHtml(a.vaccine)}" data-sync-cnt="${a.nomCount}" class="px-2 py-1 rounded-lg bg-indigo-700 hover:bg-indigo-800 text-white text-[10px] font-bold cursor-pointer shrink-0" title="பெயர்ப் பட்டியல் எண்ணிக்கையை சுருக்கத்தில் புதுப்பித்து முடி">🔄 பெயர்ப் பட்டியலை ஏற்றுக்கொள்</button>`
+          : '';
         return `<div class="flex flex-wrap items-center justify-between gap-2 bg-white border ${a.severity === 'high' ? 'border-rose-300' : (a.severity === 'dup' ? 'border-orange-300' : 'border-amber-300')} rounded-xl px-3 py-2">
-          <div class="flex items-start gap-2 min-w-0">
+          <div class="flex items-start gap-2 min-w-0 flex-1">
             ${badge}
             <div class="text-[11.5px] leading-snug text-slate-900"><b>${escapeHtml(a.title)}</b><div class="text-[11px] text-slate-600">${escapeHtml(a.detail)}</div></div>
           </div>
-          <button type="button" data-vacc-audit-jump="${escapeHtml(a.school)}" data-audit-yr="${escapeHtml(a.year)}" data-audit-grp="${escapeHtml(a.group)}" class="px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-slate-700 text-white text-[10.5px] font-bold cursor-pointer shrink-0">🔎 திருத்தச் செல்</button>
+          <div class="flex flex-wrap items-center gap-1 shrink-0">
+            <button type="button" data-vacc-audit-jump="${escapeHtml(a.school)}" data-audit-yr="${escapeHtml(a.year)}" data-audit-grp="${escapeHtml(a.group)}" class="px-2 py-1 rounded-lg bg-slate-900 hover:bg-slate-700 text-white text-[10px] font-bold cursor-pointer">🔎 திருத்தச் செல்</button>
+            ${syncBtn}
+            <button type="button" data-vacc-audit-resolve="${escapeHtml(a.alertKey)}" class="px-2 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[10px] font-bold cursor-pointer" title="திருத்தம் முடிந்தது / சரிபார்க்கப்பட்டது எனக் குறி">✅ முடிந்தது</button>
+          </div>
         </div>`;
       }).join('');
       const openAttr = window._vaccAuditCollapsed ? '' : 'open';
@@ -12009,8 +12112,15 @@ function doGet(e) {
           </span>
         </summary>
         <div class="p-3 space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-2 bg-white/90 border border-slate-200 rounded-xl px-3 py-1.5 text-[10.5px] text-slate-700">
+            <span>💡 Register-உடன் சரிபார்த்து திருத்திய பின் <b>"✅ முடிந்தது"</b> அல்லது <b>"🔄 பெயர்ப் பட்டியலை ஏற்றுக்கொள்"</b> அழுத்தினால் இந்த அறிவிப்பு நிரந்தரமாக நீங்கும்.</span>
+            <div class="flex flex-wrap items-center gap-1.5">
+              ${resolvedCnt > 0 ? `<button type="button" id="vaccAuditRestoreResolvedBtn" class="px-2 py-0.5 rounded bg-slate-100 hover:bg-slate-200 text-slate-800 text-[10px] font-bold cursor-pointer">↺ சரிபார்க்கப்பட்டவை (${resolvedCnt})</button>` : ''}
+              <button type="button" id="vaccAuditResolveAllBtn" class="px-2.5 py-0.5 rounded bg-emerald-700 hover:bg-emerald-800 text-white text-[10px] font-bold cursor-pointer">✅ அனைத்தையும் சரிபார்த்தேன்</button>
+            </div>
+          </div>
           ${rowsHtml}
-          ${urgent.length > 12 ? `<div class="text-[11px] font-bold text-slate-700 text-right">+ மேலும் ${urgent.length - 12} எச்சரிக்கைகள் உள்ளன</div>` : ''}
+          ${urgent.length > 15 ? `<div class="text-[11px] font-bold text-slate-700 text-right">+ மேலும் ${urgent.length - 15} எச்சரிக்கைகள் உள்ளன</div>` : ''}
         </div>
       </details>`;
     }
@@ -12315,6 +12425,7 @@ function doGet(e) {
               schoolVaccTargets: Array.isArray(parsed.schoolVaccTargets) ? parsed.schoolVaccTargets : DEFAULT_STATE.schoolVaccTargets.slice(),
               schoolVaccRecords: Array.isArray(parsed.schoolVaccRecords) ? parsed.schoolVaccRecords : DEFAULT_STATE.schoolVaccRecords.slice(),
               schoolVaccStudents: Array.isArray(parsed.schoolVaccStudents) ? parsed.schoolVaccStudents : [],
+              vaccAuditResolved: (parsed.vaccAuditResolved && typeof parsed.vaccAuditResolved === 'object') ? parsed.vaccAuditResolved : {},
               vldcMeetings: Array.isArray(parsed.vldcMeetings) ? parsed.vldcMeetings : [],
               customAiForms: Array.isArray(parsed.customAiForms) ? parsed.customAiForms : [],
               customGeoJsonLayers: Array.isArray(parsed.customGeoJsonLayers) ? parsed.customGeoJsonLayers : [],
@@ -14155,7 +14266,7 @@ function doGet(e) {
     window._phiDeferredBgRender = false;
     function isPhiEditingModalOpen() {
       try {
-        const ids = ['denLegalModal', 'printLegalArea', 'denNoticeModal', 'denDetailModal', 'denMasterModal', 'disAttachPreviewModal'];
+        const ids = ['denLegalModal', 'printLegalArea', 'denNoticeModal', 'denDetailModal', 'denMasterModal', 'disAttachPreviewModal', 'vaccNomStuEditModal', 'vaccNomReasonModal'];
         for (const id of ids) {
           const el = document.getElementById(id);
           if (el && !el.classList.contains('hidden')) return true;
@@ -37821,9 +37932,14 @@ Write a clear, practical, structured action plan in natural Sri Lankan Tamil (ke
         if (!Array.isArray(state.schoolVaccStudents)) state.schoolVaccStudents = [];
         if (!vaccNomSchool && VACC_SCHOOLS.length) vaccNomSchool = VACC_SCHOOLS[0].name;
         if (!vaccNomSessDate) vaccNomSessDate = getLocalTodayIso();
+        syncOriginalVaccTargetsFromLegacy_(true);
         const allVaccStus = state.schoolVaccStudents;
 
         const vaccSwitcherHtml = renderVaccAuditBannerHtml() + renderVaccReconcileMatrixHtml() + `
+          <div class="flex flex-wrap items-center justify-between gap-2 bg-indigo-50/80 border border-indigo-200 rounded-xl px-3 py-2 text-[11px]">
+            <span class="font-bold text-indigo-950">🎯 பழைய தடுப்பூசிப் பதிவுகளிலிருந்து Target மதிப்புகளை மட்டும் தானாகப் பிரித்தெடுத்து ஒத்திசைக்கப்பட்டது (Target உள்ளவை: ${(state.schoolVaccTargets || []).filter(x => (Number(x.hpvTarget)||0) > 0 || (Number(x.atdTarget)||0) > 0).length} வரிசைகள்).</span>
+            <button type="button" id="vaccPullLegacyTargetsBtn" class="px-2.5 py-1 rounded-lg bg-indigo-700 hover:bg-indigo-800 text-white text-[10.5px] font-bold cursor-pointer shrink-0">🎯 பழைய Target-களை மீண்டும் நிரப்பு</button>
+          </div>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 bg-slate-200/80 p-1.5 rounded-2xl">
             <button type="button" data-vacc-inner="summary" class="text-left px-3.5 py-2.5 rounded-xl border-2 transition-all cursor-pointer flex items-center justify-between gap-2 ${vaccInnerTab === 'summary' ? 'bg-white border-teal-700 shadow-sm text-slate-900' : 'bg-transparent border-transparent text-slate-600 hover:bg-white/60'}">
               <div>
@@ -37879,7 +37995,7 @@ Write a clear, practical, structured action plan in natural Sri Lankan Tamil (ke
           });
           const isVaccFs = !!window._vaccNomFullScreen;
 
-          const editStu = vaccNomEditReasonId ? nomStus.find(x => x.id === vaccNomEditReasonId) : null;
+          const editStu = vaccNomEditReasonId ? allVaccStus.find(x => String(x.id) === String(vaccNomEditReasonId)) : null;
           const memoStu = vaccNomPhiMemoId ? nomStus.find(x => x.id === vaccNomPhiMemoId) : null;
 
           bodyHtml = vaccSwitcherHtml + `
@@ -37997,10 +38113,11 @@ Write a clear, practical, structured action plan in natural Sri Lankan Tamil (ke
             </div>
 
             ${(() => {
-              const edS = vaccNomEditStuId ? allVaccStus.find(x => x.id === vaccNomEditStuId) : null;
+              const edS = vaccNomEditStuId ? allVaccStus.find(x => String(x.id) === String(vaccNomEditStuId)) : null;
               if (!edS) return '';
               return `
-                <div class="bg-sky-50 border-2 border-sky-400 rounded-2xl p-4 space-y-3 text-xs shadow-sm">
+                <div id="vaccNomStuEditModal" role="dialog" aria-modal="true" style="position:fixed;inset:0;z-index:999999;background:rgba(15,23,42,0.58);display:flex;align-items:center;justify-content:center;padding:12px;overflow-y:auto;">
+                <div class="bg-sky-50 border-2 border-sky-400 rounded-2xl p-4 space-y-3 text-xs shadow-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto">
                   <div class="flex items-center justify-between gap-2">
                     <div class="font-extrabold text-sky-950">✏️ மாணவர் விபரம் திருத்து (பெயர் / திகதி / Batch — Google Drive-இலும் நிரந்தரமாகச் சேமிக்கப்படும்)</div>
                     <button type="button" id="vaccNomStuEditCloseBtn" class="px-2.5 py-1 rounded-lg bg-white border border-slate-300 font-bold cursor-pointer">✕ ரத்து</button>
@@ -38071,15 +38188,18 @@ Write a clear, practical, structured action plan in natural Sri Lankan Tamil (ke
                     </div>
                   </div>
                   ` : ''}
-                  <div class="flex justify-end">
+                  <div class="flex justify-end gap-2 pt-1">
+                    <button type="button" id="vaccNomStuEditCancelBtn2" class="px-3.5 py-1.5 rounded-xl bg-white border border-slate-300 text-slate-700 text-xs font-bold cursor-pointer">ரத்து</button>
                     <button type="button" id="vaccNomStuEditSaveBtn" class="px-4 py-1.5 rounded-xl bg-sky-700 hover:bg-sky-800 text-white text-xs font-extrabold cursor-pointer">💾 மாற்றங்களைச் சேமி &amp; Sync செய்</button>
                   </div>
+                </div>
                 </div>
               `;
             })()}
 
             ${editStu ? `
-              <div class="bg-amber-50 border-2 border-amber-400 rounded-2xl p-4 space-y-2.5">
+              <div id="vaccNomReasonModal" role="dialog" aria-modal="true" style="position:fixed;inset:0;z-index:999999;background:rgba(15,23,42,0.58);display:flex;align-items:center;justify-content:center;padding:12px;overflow-y:auto;">
+              <div class="bg-amber-50 border-2 border-amber-400 rounded-2xl p-4 space-y-2.5 shadow-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto">
                 <div class="flex items-center justify-between">
                   <span class="text-xs font-extrabold text-amber-950">⚠️ ${escapeHtml(editStu.name)} — தடுப்பூசி போடப்படாத காரணம் / Transfer-Out பதிவு</span>
                   <button type="button" id="vaccNomReasonCloseBtn" class="text-xs font-bold text-slate-600 cursor-pointer">✕ ரத்து</button>
@@ -38102,7 +38222,8 @@ Write a clear, practical, structured action plan in natural Sri Lankan Tamil (ke
                   <div><label class="block text-[10px] font-bold text-amber-900 mb-0.5">புதிய பாடசாலையின் PHI / MOH பிரிவு</label><input id="vaccRmToPhi" type="text" value="${escapeHtml(editStu.toPhiArea || '')}" placeholder="எ.கா: MOH Jaffna" class="w-full rounded-lg border border-slate-300 px-2 py-1 bg-white" /></div>
                   <div><label class="block text-[10px] font-bold text-amber-900 mb-0.5">மற்றைய PHI WhatsApp இலக்கம்</label><input id="vaccRmToPhone" type="text" value="${escapeHtml(editStu.toPhiPhone || '')}" placeholder="0771234567" class="w-full rounded-lg border border-slate-300 px-2 py-1 bg-white" /></div>
                 </div>
-                <div class="flex justify-end"><button type="button" id="vaccNomReasonSaveBtn" class="px-4 py-1.5 rounded-xl bg-indigo-700 hover:bg-indigo-800 text-white text-xs font-bold cursor-pointer">💾 காரணத்தைச் சேமி</button></div>
+                <div class="flex justify-end gap-2 pt-1"><button type="button" id="vaccNomReasonCancelBtn2" class="px-3.5 py-1.5 rounded-xl bg-white border border-slate-300 text-slate-700 text-xs font-bold cursor-pointer">ரத்து</button><button type="button" id="vaccNomReasonSaveBtn" class="px-4 py-1.5 rounded-xl bg-indigo-700 hover:bg-indigo-800 text-white text-xs font-bold cursor-pointer">💾 காரணத்தைச் சேமி</button></div>
+              </div>
               </div>
             ` : ''}
 
@@ -39877,7 +39998,90 @@ Write a clear, practical, structured action plan in natural Sri Lankan Tamil (ke
             window._vaccAuditCollapsed = !_auditDet.open;
           });
         }
-        container.querySelectorAll('[data-vacc-audit-jump]').forEach(b => b.addEventListener('click', (ev) => {
+        document.getElementById('vaccPullLegacyTargetsBtn')?.addEventListener('click', () => {
+          const cnt = syncOriginalVaccTargetsFromLegacy_(false);
+          saveState(true);
+          render();
+          showToast(cnt > 0
+            ? `🎯 பழைய தடுப்பூசிப் பதிவுகளிலிருந்து ${cnt} Target பதிவுகள் வெற்றிகரமாக ஒத்திசைக்கப்பட்டன!`
+            : 'ℹ️ பழைய தடுப்பூசிப் பதிவுகளில் கூடுதல் Target மதிப்புகள் எதுவும் இல்லை.');
+        });
+        container.querySelectorAll('[data-vacc-audit-resolve]').forEach(b => b.addEventListener('click', (ev) => {
+          ev.preventDefault(); ev.stopPropagation();
+          const k = b.dataset.vaccAuditResolve;
+          if (!k) return;
+          if (!state.vaccAuditResolved || typeof state.vaccAuditResolved !== 'object') state.vaccAuditResolved = {};
+          state.vaccAuditResolved[k] = { resolvedAt: Date.now() };
+          saveState(true);
+          render();
+          showToast('✅ சரிபார்ப்பு முடிந்தது எனக் குறிக்கப்பட்டு Cloud Sync-க்கு அனுப்பப்பட்டது!');
+        }));
+        container.querySelectorAll('[data-vacc-audit-sync]').forEach(b => b.addEventListener('click', (ev) => {
+          ev.preventDefault(); ev.stopPropagation();
+          const k = b.dataset.vaccAuditSync;
+          const sch = b.dataset.syncSch;
+          const yr = b.dataset.syncYr;
+          const vx = b.dataset.syncVx;
+          const cnt = Number(b.dataset.syncCnt) || 0;
+          if (!sch || !yr || !vx) return;
+          const normS = (s) => {
+            const t = String(s || '').trim().toLowerCase();
+            if (t.includes('சரஸ்வதி')) return 'அச்சுவேலி சரஸ்வதி வித்தியாலயம்';
+            if (t.includes('தெரேசா')) return 'யாழ்/புனித சென்தெரேசாள் மகளிர் கல்லூரி';
+            if (t.includes('அருள்') || t.includes('தோப்பு')) return 'அச்சுவேலி தோப்பு அருள் நந்தி வித்தியாலயம்';
+            if (t.includes('மகாஜன')) return 'ஆவரங்கால் மகாஜனா வித்தியாலயம்';
+            if (t.includes('நடராஜா') || t.includes('ராமலிங்க')) return 'ஆவரங்கால் நடராஜா ராமலிங்க வித்தியாலயம்';
+            return String(s || '').trim();
+          };
+          const normV = (v) => {
+            const t = String(v || '').toUpperCase().replace(/\s+/g, '');
+            if (t.includes('HPV-2') || t.includes('HPV2') || t.includes('SECOND')) return 'HPV-2';
+            if (t.includes('HPV')) return 'HPV-1';
+            if (t.includes('ATD')) return 'aTd';
+            return String(v || '').trim();
+          };
+          // Update legacy !vr-* summary record(s) for this (school, year, vx) so total equals verified nominal count
+          const legacyMatches = (state.schoolVaccRecords || []).filter(r =>
+            r && !String(r.id || '').startsWith('vr-') &&
+            normS(r.school) === sch &&
+            String(r.year || (r.date ? String(r.date).slice(0, 4) : '')).trim() === yr &&
+            normV(r.vaccine) === vx
+          );
+          if (legacyMatches.length > 0) {
+            legacyMatches[0].count = cnt;
+            legacyMatches[0]._updatedAt = Date.now();
+            for (let i = 1; i < legacyMatches.length; i++) {
+              legacyMatches[i].count = 0;
+              legacyMatches[i]._updatedAt = Date.now();
+            }
+          }
+          if (!state.vaccAuditResolved || typeof state.vaccAuditResolved !== 'object') state.vaccAuditResolved = {};
+          if (k) state.vaccAuditResolved[k] = { resolvedAt: Date.now(), syncedTo: cnt };
+          saveState(true);
+          render();
+          showToast(`🔄 ${yr} ${sch} (${vx}) சுருக்க எண்ணிக்கை ${cnt} ஆகப் புதுப்பிக்கப்பட்டு எச்சரிக்கை நீக்கப்பட்டது!`);
+        }));
+        document.getElementById('vaccAuditResolveAllBtn')?.addEventListener('click', (ev) => {
+          ev.preventDefault(); ev.stopPropagation();
+          if (!state.vaccAuditResolved || typeof state.vaccAuditResolved !== 'object') state.vaccAuditResolved = {};
+          const nowTs = Date.now();
+          computeVaccAuditAlerts().forEach(a => {
+            if (a.alertKey && (a.severity === 'high' || a.severity === 'dup' || a.severity === 'warn')) {
+              state.vaccAuditResolved[a.alertKey] = { resolvedAt: nowTs };
+            }
+          });
+          saveState(true);
+          render();
+          showToast('✅ அனைத்து சரிபார்ப்பு எச்சரிக்கைகளும் முடிந்ததாகக் குறிக்கப்பட்டன!');
+        });
+        document.getElementById('vaccAuditRestoreResolvedBtn')?.addEventListener('click', (ev) => {
+          ev.preventDefault(); ev.stopPropagation();
+          state.vaccAuditResolved = {};
+          saveState(true);
+          render();
+          showToast('↺ சரிபார்க்கப்பட்ட அனைத்து எச்சரிக்கைகளும் மீண்டும் காட்டப்படுகின்றன.');
+        });
+                container.querySelectorAll('[data-vacc-audit-jump]').forEach(b => b.addEventListener('click', (ev) => {
           ev.preventDefault();
           ev.stopPropagation();
           const targetSchool = b.dataset.vaccAuditJump;
@@ -40052,7 +40256,15 @@ Write a clear, practical, structured action plan in natural Sri Lankan Tamil (ke
             vaccNomPhiMemoId = null;
             render();
           }));
-          document.getElementById('vaccNomStuEditCloseBtn')?.addEventListener('click', () => { vaccNomEditStuId = null; render(); });
+          const _closeVaccEditModal = () => { vaccNomEditStuId = null; render(); };
+          document.getElementById('vaccNomStuEditCloseBtn')?.addEventListener('click', _closeVaccEditModal);
+          document.getElementById('vaccNomStuEditCancelBtn2')?.addEventListener('click', _closeVaccEditModal);
+          document.getElementById('vaccNomStuEditModal')?.addEventListener('click', (ev) => {
+            if (ev.target && ev.target.id === 'vaccNomStuEditModal') _closeVaccEditModal();
+          });
+          document.getElementById('vaccNomReasonModal')?.addEventListener('click', (ev) => {
+            if (ev.target && ev.target.id === 'vaccNomReasonModal') { vaccNomEditReasonId = null; render(); }
+          });
           document.getElementById('vaccEdClrD1')?.addEventListener('click', () => {
             const d1 = document.getElementById('vaccEdD1Date'); if (d1) d1.value = '';
             const b1 = document.getElementById('vaccEdD1Batch'); if (b1) b1.value = '';
@@ -40063,16 +40275,25 @@ Write a clear, practical, structured action plan in natural Sri Lankan Tamil (ke
             const b2 = document.getElementById('vaccEdD2Batch'); if (b2) b2.value = '';
             const e2 = document.getElementById('vaccEdD2Exp'); if (e2) e2.value = '';
           });
-          document.querySelectorAll('input[name="vaccEdD1Src"]').forEach(r => r.addEventListener('change', () => {
-            const w = document.getElementById('vaccEdD1ExtWrap');
-            if (w) w.classList.toggle('hidden', r.value !== 'external' || !r.checked);
-          }));
-          document.querySelectorAll('input[name="vaccEdD2Src"]').forEach(r => r.addEventListener('change', () => {
-            const w = document.getElementById('vaccEdD2ExtWrap');
-            if (w) w.classList.toggle('hidden', r.value !== 'external' || !r.checked);
-          }));
+          const _syncVaccSrcPills = (name, wrapId) => {
+            const checked = document.querySelector(`input[name="${name}"]:checked`);
+            const isExt = checked && checked.value === 'external';
+            const w = document.getElementById(wrapId);
+            if (w) w.classList.toggle('hidden', !isExt);
+            document.querySelectorAll(`input[name="${name}"]`).forEach(inp => {
+              const lbl = inp.closest('label');
+              if (!lbl) return;
+              if (inp.value === 'duty') {
+                lbl.className = `inline-flex items-center gap-1 px-2.5 py-1 rounded-full border cursor-pointer ${!isExt ? 'bg-emerald-100 border-emerald-500 text-emerald-950' : 'bg-slate-50 border-slate-300 text-slate-600'}`;
+              } else {
+                lbl.className = `inline-flex items-center gap-1 px-2.5 py-1 rounded-full border cursor-pointer ${isExt ? 'bg-violet-100 border-violet-500 text-violet-950' : 'bg-slate-50 border-slate-300 text-slate-600'}`;
+              }
+            });
+          };
+          document.querySelectorAll('input[name="vaccEdD1Src"]').forEach(r => r.addEventListener('change', () => _syncVaccSrcPills('vaccEdD1Src', 'vaccEdD1ExtWrap')));
+          document.querySelectorAll('input[name="vaccEdD2Src"]').forEach(r => r.addEventListener('change', () => _syncVaccSrcPills('vaccEdD2Src', 'vaccEdD2ExtWrap')));
           document.getElementById('vaccNomStuEditSaveBtn')?.addEventListener('click', () => {
-            const s = state.schoolVaccStudents.find(x => x.id === vaccNomEditStuId);
+            const s = state.schoolVaccStudents.find(x => String(x.id) === String(vaccNomEditStuId));
             if (!s) return;
             const newName = (document.getElementById('vaccEdName')?.value || '').trim();
             if (!newName) { showToast('மாணவர் பெயரை உள்ளிடவும்!', 'warn'); return; }
@@ -40106,21 +40327,27 @@ Write a clear, practical, structured action plan in natural Sri Lankan Tamil (ke
             showToast(`✅ "${s.name}" மாற்றம் சேமிக்கப்பட்டு Cloud Sync-க்கு அனுப்பப்பட்டது!`);
           });
           container.querySelectorAll('[data-nom-reason]').forEach(b => b.addEventListener('click', () => {
-            vaccNomEditReasonId = b.dataset.nomReason; vaccNomPhiMemoId = null; render();
+            vaccNomEditReasonId = b.dataset.nomReason;
+            vaccNomEditStuId = null;
+            vaccNomPhiMemoId = null;
+            render();
           }));
-          document.getElementById('vaccNomReasonCloseBtn')?.addEventListener('click', () => { vaccNomEditReasonId = null; render(); });
+          const _closeVaccReasonModal = () => { vaccNomEditReasonId = null; render(); };
+          document.getElementById('vaccNomReasonCloseBtn')?.addEventListener('click', _closeVaccReasonModal);
+          document.getElementById('vaccNomReasonCancelBtn2')?.addEventListener('click', _closeVaccReasonModal);
           document.getElementById('vaccNomReasonSaveBtn')?.addEventListener('click', () => {
-            const s = state.schoolVaccStudents.find(x => x.id === vaccNomEditReasonId);
+            const s = state.schoolVaccStudents.find(x => String(x.id) === String(vaccNomEditReasonId));
             if (!s) return;
             s.gapStatus = document.getElementById('vaccRmStatus')?.value || '';
             s.gapNote = (document.getElementById('vaccRmNote')?.value || '').trim();
             s.toSchool = (document.getElementById('vaccRmToSch')?.value || '').trim();
             s.toPhiArea = (document.getElementById('vaccRmToPhi')?.value || '').trim();
             s.toPhiPhone = (document.getElementById('vaccRmToPhone')?.value || '').trim();
+            s._userEdited = true;
             s._updatedAt = Date.now();
             vaccNomEditReasonId = null;
             saveState(true); render();
-            showToast(`✓ ${s.name} — காரணம் சேமிக்கப்பட்டது!`);
+            showToast(`✓ ${s.name} — காரணம் சேமிக்கப்பட்டு Cloud Sync-க்கு அனுப்பப்பட்டது!`);
           });
 
           container.querySelectorAll('[data-nom-memo]').forEach(b => b.addEventListener('click', () => {
@@ -61069,7 +61296,7 @@ function doPost(e) {
     // =========================================================================
     // PHI SMART OFFICE — AUTOMATIC BOOKMARK / HOME SCREEN LIVE UPDATE ENGINE
     // =========================================================================
-    const PHI_APP_BUILD = '2026.12.18.180';
+    const PHI_APP_BUILD = '2026.12.18.183';
 
     async function clearStaleWebCaches() {
       try {
