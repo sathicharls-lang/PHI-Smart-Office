@@ -1,6 +1,6 @@
 {
   "name": "phi-smart-office-mobile",
-  "version": "8.1.183",
+  "version": "8.1.185",
   "description": "PHI Smart Office \u2014 Android & iOS Capacitor Wrapper",
   "private": true,
   "scripts": {
