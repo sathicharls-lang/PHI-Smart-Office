@@ -10283,7 +10283,6 @@ function doGet(e) {
           { id: "vst-nadaraja-2021-hpv-6b-02", serial: "6B-02", cls: "6B", name: "த. திரிஷா", age: "11", sex: "F", d1Date: "2021-02-19", d1Batch: "T030303", d1Exp: "2023-05-26", d2Date: "2021-09-29", d2Batch: "T030303", d2Exp: "2023-05-26" },
           { id: "vst-nadaraja-2021-hpv-6b-03", serial: "6B-03", cls: "6B", name: "கு. சிகர்ணா", age: "11", sex: "F", d1Date: "2021-02-19", d1Batch: "T030303", d1Exp: "2023-05-26", d2Date: "2021-09-29", d2Batch: "T030303", d2Exp: "2023-05-26" },
           { id: "vst-nadaraja-2021-hpv-6b-04", serial: "6B-04", cls: "6B", name: "தி. யஸ்ரினா", age: "11", sex: "F", d1Date: "", d1Batch: "", d1Exp: "", d2Date: "", d2Batch: "", d2Exp: "", gapStatus: 'transferred', gapNote: "பாடசாலை மாறிவிட்டார்" },
-          { id: "vst-nadaraja-2021-hpv-6b-05", serial: "6B-05", cls: "6B", name: "சி. சசிகலா", age: "11", sex: "F", d1Date: "2021-02-19", d1Batch: "T030303", d1Exp: "2023-05-26", d2Date: "2021-09-29", d2Batch: "T030303", d2Exp: "2023-05-26" },
           { id: "vst-nadaraja-2021-hpv-6b-06", serial: "6B-06", cls: "6B", name: "வி. அனோஜா", age: "11", sex: "F", d1Date: "2021-02-19", d1Batch: "T030303", d1Exp: "2023-05-26", d2Date: "2021-09-29", d2Batch: "T030303", d2Exp: "2023-05-26" },
           { id: "vst-nadaraja-2021-hpv-6b-07", serial: "6B-07", cls: "6B", name: "பூ. திஷாளினி", age: "11", sex: "F", d1Date: "2021-02-22", d1Batch: "T030303", d1Exp: "2023-05-26", d2Date: "2021-09-29", d2Batch: "T030303", d2Exp: "2023-05-26" },
           { id: "vst-nadaraja-2021-hpv-6b-08", serial: "6B-08", cls: "6B", name: "ரே. கௌசிகா", age: "11", sex: "F", d1Date: "2021-02-19", d1Batch: "T030303", d1Exp: "2023-05-26", d2Date: "2021-09-29", d2Batch: "T030303", d2Exp: "2023-05-26" },
@@ -10469,6 +10468,30 @@ function doGet(e) {
         const norm = (s) => String(s || '').trim().toLowerCase().replace(/\s+/g, ' ');
         const seedBaseTs = 1765960000000;
         let changed = false;
+
+        // Permanently purge accidental 2021 Nadaraja HPV 6B "சி. சசிகலா" record from live & Cloud Sync
+        const permPurgeId = 'vst-nadaraja-2021-hpv-6b-05';
+        const beforeLen = state.schoolVaccStudents.length;
+        state.schoolVaccStudents = state.schoolVaccStudents.filter(s => {
+          if (!s) return false;
+          const isMatch = String(s.id || '') === permPurgeId || (
+            String(s.year || '').trim() === '2021' &&
+            String(s.vaccineGroup || '').toUpperCase() === 'HPV' &&
+            norm(s.school).includes('நடராஜா') &&
+            norm(s.name).includes('சசிகலா')
+          );
+          if (isMatch) {
+            if (typeof phiMarkPermanentlyDeleted === 'function') phiMarkPermanentlyDeleted(s);
+            else {
+              if (!state._deletedIds || typeof state._deletedIds !== 'object') state._deletedIds = {};
+              if (s.id) state._deletedIds[s.id] = Date.now();
+            }
+            return false;
+          }
+          return true;
+        });
+        if (typeof phiMarkPermanentlyDeleted === 'function') phiMarkPermanentlyDeleted(permPurgeId);
+        if (state.schoolVaccStudents.length !== beforeLen) changed = true;
 
         Object.entries(PRELOADED_SARASWATHY_HPV_COHORTS).forEach(([cohortKey, cohort], cIdx) => {
           // Once a cohort has been seeded into this user's state, NEVER re-insert or overwrite
@@ -11730,20 +11753,32 @@ function doGet(e) {
           const serialSeen = {};
           list.forEach(s => {
             const nn = norm(s.name);
-            if (nn) nameSeen[nn] = (nameSeen[nn] || 0) + 1;
+            if (nn) {
+              if (!nameSeen[nn]) nameSeen[nn] = [];
+              nameSeen[nn].push(s);
+            }
             const sn = String(s.serial || '').trim();
             if (sn) serialSeen[sn] = (serialSeen[sn] || 0) + 1;
           });
-          Object.entries(nameSeen).forEach(([nn, cnt]) => {
-            if (cnt > 1) {
-              alerts.push({
-                alertKey: `duplicate_name||${sch}||${yr}||${grp}||${nn}`,
-                severity: 'dup',
-                kind: 'duplicate_name',
-                school: sch, year: yr, group: grp, vaccine: grp,
-                title: `இரட்டைப் பெயர் (${cnt} முறை)`,
-                detail: `${yr} ${sch} (${grp}): "${nn}" என்ற பெயர் ${cnt} முறை பதிவு செய்யப்பட்டுள்ளது.`
-              });
+          Object.entries(nameSeen).forEach(([nn, stuList]) => {
+            if (stuList.length > 1) {
+              // Group by class: two students in DIFFERENT non-empty classes (e.g. 7A vs 7B) are distinct students
+              const clsList = stuList.map(x => String(x.cls || '').trim().toUpperCase());
+              const hasBlankCls = clsList.some(c => !c);
+              const distinctCls = new Set(clsList.filter(Boolean));
+              const isTrueDup = hasBlankCls || distinctCls.size < stuList.length;
+              if (isTrueDup) {
+                const locStr = stuList.map(x => `${x.cls || 'வகுப்பு இல்லை'}${x.serial ? ' #' + x.serial : ''}`).join(', ');
+                alerts.push({
+                  alertKey: `duplicate_name||${sch}||${yr}||${grp}||${nn}`,
+                  severity: 'dup',
+                  kind: 'duplicate_name',
+                  school: sch, year: yr, group: grp, vaccine: grp,
+                  searchName: stuList[0].name || nn,
+                  title: `இரட்டைப் பெயர் (${stuList.length} முறை)`,
+                  detail: `${yr} ${sch} (${grp}): "${stuList[0].name || nn}" என்ற பெயர் ${stuList.length} முறை (${locStr}) பதிவு செய்யப்பட்டுள்ளது.`
+                });
+              }
             }
           });
           Object.entries(serialSeen).forEach(([sn, cnt]) => {
@@ -12069,7 +12104,7 @@ function doGet(e) {
       }
     }
 
-    // ═══ Batch Number -> Majority Expiry Date Harmonizer (Build 2026.12.18.185) ═══
+    // ═══ Batch Number -> Majority Expiry Date Harmonizer (Build 2026.12.18.187) ═══
     function getVaccBatchMajorityExpiryMap_() {
       const freq = {};
       const normB = (b) => {
@@ -12201,7 +12236,7 @@ function doGet(e) {
             <div class="text-[11.5px] leading-snug text-slate-900"><b>${escapeHtml(a.title)}</b><div class="text-[11px] text-slate-600">${escapeHtml(a.detail)}</div></div>
           </div>
           <div class="flex flex-wrap items-center gap-1 shrink-0">
-            <button type="button" data-vacc-audit-jump="${escapeHtml(a.school)}" data-audit-yr="${escapeHtml(a.year)}" data-audit-grp="${escapeHtml(a.group)}" class="px-2 py-1 rounded-lg bg-slate-900 hover:bg-slate-700 text-white text-[10px] font-bold cursor-pointer">🔎 திருத்தச் செல்</button>
+            <button type="button" data-vacc-audit-jump="${escapeHtml(a.school)}" data-audit-yr="${escapeHtml(a.year)}" data-audit-grp="${escapeHtml(a.group)}" data-audit-search="${escapeHtml(a.searchName || '')}" class="px-2 py-1 rounded-lg bg-slate-900 hover:bg-slate-700 text-white text-[10px] font-bold cursor-pointer">🔎 திருத்தச் செல்</button>
             ${syncBtn}
             <button type="button" data-vacc-audit-resolve="${escapeHtml(a.alertKey)}" class="px-2 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[10px] font-bold cursor-pointer" title="திருத்தம் முடிந்தது / சரிபார்க்கப்பட்டது எனக் குறி">✅ முடிந்தது</button>
           </div>
@@ -38066,7 +38101,7 @@ Write a clear, practical, structured action plan in natural Sri Lankan Tamil (ke
         `;
 
         if (vaccInnerTab === 'nominal') {
-          const nomStus = allVaccStus.filter(s => s.school === vaccNomSchool && String(s.year) === String(vaccNomYear) && s.vaccineGroup === vaccNomGroup);
+          const nomStus = allVaccStus.filter(s => resolveVaccSchoolName(s.school, VACC_SCHOOLS) === vaccNomSchool && String(s.year) === String(vaccNomYear) && s.vaccineGroup === vaccNomGroup);
           const nomTgtObj = (state.schoolVaccTargets || []).find(x => resolveVaccSchoolName(x.school, VACC_SCHOOLS) === vaccNomSchool && String(x.year || '2026') === String(vaccNomYear)) || { hpvTarget: 0, atdTarget: 0 };
           const nomTarget = vaccNomGroup === 'aTd' ? (Number(nomTgtObj.atdTarget) || 0) : (Number(nomTgtObj.hpvTarget) || 0);
           const nomLocal = nomStus.filter(s => !s.isTransferIn && !s.excludeFromTarget && s.d1Source !== 'external');
@@ -38090,7 +38125,7 @@ Write a clear, practical, structured action plan in natural Sri Lankan Tamil (ke
 
           const nomQ = String(window._vaccNomSearch || '').trim().toLowerCase();
           const shownStus = nomStus.filter(s => {
-            if (activeClsFlt !== 'all' && (String(s.cls || '').trim() || '-') !== activeClsFlt) return false;
+            if (!nomQ && activeClsFlt !== 'all' && (String(s.cls || '').trim() || '-') !== activeClsFlt) return false;
             if (vaccNomFilter === 'done') { if (!(vaccNomGroup === 'aTd' ? !!s.d1Date : (!!s.d1Date && !!s.d2Date))) return false; }
             else if (vaccNomFilter === 'gap') { if (!s.gapStatus) return false; }
             else if (vaccNomFilter === 'transfer') { if (!(s.isTransferIn || s.gapStatus === 'transfer_out')) return false; }
@@ -40224,6 +40259,8 @@ Write a clear, practical, structured action plan in natural Sri Lankan Tamil (ke
           vaccNomYear = targetYear;
           vaccNomGroup = targetGroup;
           vaccNomFilter = 'all';
+          window._vaccNomClassFilter = 'all';
+          window._vaccNomSearch = b.dataset.auditSearch || '';
           vaccInnerTab = 'nominal';
           window._vaccAuditCollapsed = true;
           render();
@@ -40498,9 +40535,18 @@ Write a clear, practical, structured action plan in natural Sri Lankan Tamil (ke
             window.open(ph ? `https://wa.me/${ph}?text=${txt}` : `https://wa.me/?text=${txt}`, '_blank', 'noopener');
           });
           container.querySelectorAll('[data-nom-del]').forEach(b => b.addEventListener('click', () => {
-            if (!confirm('இந்த மாணவரைப் பட்டியலிலிருந்து நீக்கவா?')) return;
-            state.schoolVaccStudents = state.schoolVaccStudents.filter(x => x.id !== b.dataset.nomDel);
+            if (!confirm('இந்த மாணவரைப் பட்டியலிலிருந்து நிரந்தரமாக நீக்கவா?')) return;
+            const delId = String(b.dataset.nomDel || '');
+            const delObj = state.schoolVaccStudents.find(x => String(x.id) === delId);
+            if (typeof phiMarkPermanentlyDeleted === 'function') {
+              phiMarkPermanentlyDeleted(delObj || delId);
+            } else {
+              if (!state._deletedIds || typeof state._deletedIds !== 'object') state._deletedIds = {};
+              if (delId) state._deletedIds[delId] = Date.now();
+            }
+            state.schoolVaccStudents = state.schoolVaccStudents.filter(x => String(x.id) !== delId);
             saveState(true); render();
+            showToast('🗑️ மாணவர் பதிவு நிரந்தரமாக நீக்கப்பட்டது (Cloud Sync-இலும் நீக்கப்படும்).');
           }));
 
           document.getElementById('vaccNomCopyReviewBtn')?.addEventListener('click', async () => {
@@ -61429,7 +61475,7 @@ function doPost(e) {
     // =========================================================================
     // PHI SMART OFFICE — AUTOMATIC BOOKMARK / HOME SCREEN LIVE UPDATE ENGINE
     // =========================================================================
-    const PHI_APP_BUILD = '2026.12.18.185';
+    const PHI_APP_BUILD = '2026.12.18.187';
 
     async function clearStaleWebCaches() {
       try {
