@@ -1142,6 +1142,42 @@
     .phi-vacc-fs-overlay { position: static !important; overflow: visible !important; }
   }
 
+
+    /* ═══ Global Mobile Button & Action-Bar Anti-Clipping Guardrail (Build 2026.12.18.190) ═══ */
+    @media (max-width: 768px) {
+      .phi-main-content {
+        padding-bottom: 124px !important;
+      }
+      /* Prevent any flex-wrap button bar from refusing to shrink and clipping right-edge buttons */
+      .phi-main-content .flex-wrap,
+      #vaccAuditDetails .flex-wrap,
+      #vaccReconcileDetails .flex-wrap {
+        max-width: 100% !important;
+        min-width: 0 !important;
+        flex-shrink: 1 !important;
+      }
+      /* Ensure card action bars wrap cleanly on narrow mobile viewports (excluding tables & scroll strips) */
+      .phi-main-content .rounded-xl > .flex,
+      .phi-main-content .rounded-2xl > .flex,
+      #vaccAuditDetails .rounded-xl {
+        max-width: 100% !important;
+        min-width: 0 !important;
+      }
+      .phi-main-content .flex-wrap > button,
+      .phi-main-content .flex-wrap > a,
+      #vaccAuditDetails button {
+        max-width: 100% !important;
+        white-space: normal !important;
+        line-height: 1.25 !important;
+        text-align: center;
+        flex-shrink: 1 !important;
+      }
+      /* Keep horizontal tab strips & tables cleanly scrollable without breaking layout */
+      .phi-main-content .overflow-x-auto > button,
+      .phi-main-content table button {
+        white-space: nowrap !important;
+      }
+    }
 </style>
 </head>
 <body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col lg:flex-row overflow-x-clip">
@@ -12160,7 +12196,7 @@ function doGet(e) {
       }
     }
 
-    // ═══ Batch Number -> Majority Expiry Date Harmonizer (Build 2026.12.18.188) ═══
+    // ═══ Batch Number -> Majority Expiry Date Harmonizer (Build 2026.12.18.190) ═══
     function getVaccBatchMajorityExpiryMap_() {
       const freq = {};
       const normB = (b) => {
@@ -12291,7 +12327,7 @@ function doGet(e) {
             ${badge}
             <div class="text-[11.5px] leading-snug text-slate-900"><b>${escapeHtml(a.title)}</b><div class="text-[11px] text-slate-600">${escapeHtml(a.detail)}</div></div>
           </div>
-          <div class="flex flex-wrap items-center gap-1 shrink-0">
+          <div class="flex flex-wrap items-center gap-1.5 max-w-full min-w-0">
             <button type="button" data-vacc-audit-jump="${escapeHtml(a.school)}" data-audit-yr="${escapeHtml(a.year)}" data-audit-grp="${escapeHtml(a.group)}" data-audit-search="${escapeHtml(a.searchName || '')}" class="px-2 py-1 rounded-lg bg-slate-900 hover:bg-slate-700 text-white text-[10px] font-bold cursor-pointer">🔎 திருத்தச் செல்</button>
             ${syncBtn}
             <button type="button" data-vacc-audit-resolve="${escapeHtml(a.alertKey)}" class="px-2 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[10px] font-bold cursor-pointer" title="திருத்தம் முடிந்தது / சரிபார்க்கப்பட்டது எனக் குறி">✅ முடிந்தது</button>
@@ -24845,7 +24881,8 @@ function doGet(e) {
         document.getElementById('denDetailLegalBtn')?.addEventListener('click', () => {
           document.getElementById('denDetailModal').classList.add('hidden');
           if (!d.legalStatus || d.legalStatus === 'Pending MOH Sanction') d.legalStatus = 'Ready for Plaint';
-          saveState();
+          d._updatedAt = Date.now();
+          saveState(true);
           showToast('சட்ட நடவடிக்கைக்கு மாற்றப்பட்டது!');
           dengueSubTab = 'legal';
           render();
@@ -24896,7 +24933,8 @@ function doGet(e) {
         if (!rec) return;
         const alreadyLegal = isDenLegal(rec);
         if (!rec.legalStatus || rec.legalStatus === 'Pending MOH Sanction') rec.legalStatus = 'Ready for Plaint';
-        saveState();
+        rec._updatedAt = Date.now();
+        saveState(true);
         showToast(alreadyLegal ? '⚖️ சட்ட நடவடிக்கை பிரிவு திறக்கப்பட்டது' : '⚖️ சட்ட நடவடிக்கைக்கு மாற்றப்பட்டது!');
         dengueSubTab = 'legal';
         render();
@@ -25231,7 +25269,8 @@ function doGet(e) {
           if (rec.notice && !String(rec.notice).includes('Prosecution')) rec._prevNotice = rec.notice;
           rec.notice = 'Direct Prosecution';
           rec.legalStatus = 'Ready for Plaint';
-          saveState(); showToast('சட்ட நடவடிக்கைக்கு மாற்றப்பட்டது!'); dengueSubTab = 'legal'; render();
+          rec._updatedAt = Date.now();
+          saveState(true); showToast('சட்ட நடவடிக்கைக்கு மாற்றப்பட்டது!'); dengueSubTab = 'legal'; render();
         }));
       } else if (dengueSubTab === 'legal') {
         document.getElementById('toggleQ9570RefBtn')?.addEventListener('click', () => {
@@ -25249,7 +25288,8 @@ function doGet(e) {
           rec.caseNo = container.querySelector(`[data-den-legal-case="${id}"]`).value.trim();
           rec.courtDate = container.querySelector(`[data-den-legal-date="${id}"]`).value;
           rec.fineAmount = container.querySelector(`[data-den-legal-fine="${id}"]`).value;
-          saveState(); showToast('வழக்கு விபரம் சேமிக்கப்பட்டது!'); render();
+          rec._updatedAt = Date.now();
+          saveState(true); showToast('வழக்கு விபரம் சேமிக்கப்பட்டு Cloud Sync-க்கு அனுப்பப்பட்டது!'); render();
         }));
 
         container.querySelectorAll('[data-den-legal-remove]').forEach(b => b.addEventListener('click', () => {
@@ -25268,7 +25308,8 @@ function doGet(e) {
           delete rec.caseNo;
           delete rec.courtDate;
           delete rec.fineAmount;
-          saveState();
+          rec._updatedAt = Date.now();
+          saveState(true);
           showToast('↩️ சட்ட நடவடிக்கையிலிருந்து நீக்கப்பட்டது (மூலப் பதிவு பாதுகாப்பாக உள்ளது).');
           render();
         }));
@@ -29992,7 +30033,7 @@ function doGet(e) {
                     <span class="inline-block text-[11px] font-bold text-indigo-800 bg-indigo-50 px-2 py-0.5 rounded-md">குற்றம் ${idx + 1}</span>
                     <span class="text-[10px] text-slate-500 ml-1">${escapeHtml(shortAct)}${ref ? ' • ' + escapeHtml(ref) : ''}</span>
                   </div>
-                  <div class="flex items-center gap-1 shrink-0">
+                  <div class="flex flex-wrap items-center gap-1 max-w-full min-w-0">
                     <button type="button" data-grammar-draft-charge="${idx}" class="text-[10px] font-semibold text-emerald-700 hover:text-emerald-900 bg-emerald-50 border border-emerald-200 px-1.5 py-0.5 rounded cursor-pointer" title="தமிழ் இலக்கண &amp; வல்லினம் மிகல் சீரமைப்பு">✨ இலக்கணச் சீரமைப்பு</button>
                     <button type="button" data-reset-draft-charge="${idx}" class="text-[10px] font-semibold text-slate-600 hover:text-slate-900 bg-slate-100 px-1.5 py-0.5 rounded cursor-pointer" title="மூல வாசகத்திற்கு மீட்டமை">↺ மீட்டமை</button>
                     <button type="button" data-rm-draft-charge="${idx}" class="text-[11px] font-bold text-rose-600 hover:text-rose-800 px-1.5 py-0.5 rounded hover:bg-rose-50 cursor-pointer" title="நீக்கு">✕</button>
@@ -38136,7 +38177,7 @@ Write a clear, practical, structured action plan in natural Sri Lankan Tamil (ke
         const vaccSwitcherHtml = renderVaccAuditBannerHtml() + renderVaccReconcileMatrixHtml() + `
           <div class="flex flex-wrap items-center justify-between gap-2 bg-indigo-50/80 border border-indigo-200 rounded-xl px-3 py-2 text-[11px]">
             <span class="font-bold text-indigo-950">🎯 பழைய தடுப்பூசிப் பதிவுகளிலிருந்து Target மதிப்புகளை மட்டும் தானாகப் பிரித்தெடுத்து ஒத்திசைக்கப்பட்டது (Target உள்ளவை: ${(state.schoolVaccTargets || []).filter(x => (Number(x.hpvTarget)||0) > 0 || (Number(x.atdTarget)||0) > 0).length} வரிசைகள்).</span>
-            <div class="flex flex-wrap items-center gap-1.5 shrink-0"><button type="button" id="vaccNormalizeBatchExpBtn" class="px-2.5 py-1 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-[10.5px] font-bold cursor-pointer shrink-0" title="ஒரே Batch எண் கொண்ட பதிவுகளில் அதிகமாக உள்ள காலாவதித் திகதியை அனைத்திற்கும் சமப்படுத்து">🗓️ Batch காலாவதி சீரமை</button><button type="button" id="vaccPullLegacyTargetsBtn" class="px-2.5 py-1 rounded-lg bg-indigo-700 hover:bg-indigo-800 text-white text-[10.5px] font-bold cursor-pointer shrink-0">🎯 பழைய Target-களை மீண்டும் நிரப்பு</button></div>
+            <div class="flex flex-wrap items-center gap-1.5 max-w-full min-w-0"><button type="button" id="vaccNormalizeBatchExpBtn" class="px-2.5 py-1 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-[10.5px] font-bold cursor-pointer shrink-0" title="ஒரே Batch எண் கொண்ட பதிவுகளில் அதிகமாக உள்ள காலாவதித் திகதியை அனைத்திற்கும் சமப்படுத்து">🗓️ Batch காலாவதி சீரமை</button><button type="button" id="vaccPullLegacyTargetsBtn" class="px-2.5 py-1 rounded-lg bg-indigo-700 hover:bg-indigo-800 text-white text-[10.5px] font-bold cursor-pointer shrink-0">🎯 பழைய Target-களை மீண்டும் நிரப்பு</button></div>
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 bg-slate-200/80 p-1.5 rounded-2xl">
             <button type="button" data-vacc-inner="summary" class="text-left px-3.5 py-2.5 rounded-xl border-2 transition-all cursor-pointer flex items-center justify-between gap-2 ${vaccInnerTab === 'summary' ? 'bg-white border-teal-700 shadow-sm text-slate-900' : 'bg-transparent border-transparent text-slate-600 hover:bg-white/60'}">
@@ -61531,7 +61572,7 @@ function doPost(e) {
     // =========================================================================
     // PHI SMART OFFICE — AUTOMATIC BOOKMARK / HOME SCREEN LIVE UPDATE ENGINE
     // =========================================================================
-    const PHI_APP_BUILD = '2026.12.18.188';
+    const PHI_APP_BUILD = '2026.12.18.190';
 
     async function clearStaleWebCaches() {
       try {
@@ -65516,7 +65557,15 @@ self.addEventListener('fetch', (e) => {
         const diseases = Array.isArray(state.diseases) ? state.diseases : [];
         const confirmedCount = diseases.filter(d => !/not\s*confirmed/i.test(String(d.status || ''))).length;
         const dengue = Array.isArray(state.dengue) ? state.dengue : [];
-        const legalDengue = dengue.filter(d => /plaint|red|court|வழக்கு|சிவப்பு/i.test(String(d.status || '') + ' ' + String(d.noticeType || ''))).length;
+        const isFiledLegalCase_ = (d) => {
+          if (!d) return false;
+          const ls = String(d.legalStatus || '').trim();
+          const hasCaseNo = String(d.caseNo || '').trim().length > 0;
+          const hasFine = Number(d.fineAmount || 0) > 0;
+          return hasCaseNo || hasFine || ['Plaint Filed (MC)', 'Court Hearing', 'Fine / Convicted', 'Closed'].includes(ls);
+        };
+        const legalDengue = dengue.filter(isFiledLegalCase_).length;
+        const legalQueueDengue = dengue.filter(d => d && (String(d.notice || '').includes('Prosecution') || Boolean(d.legalStatus))).length;
         const unsynced = countUnsyncedCoreRecords();
         const lowInv = Array.isArray(state.inventory) ? state.inventory.filter(i => Number(i.qty || 0) <= Number(i.min || 0)).length : 0;
 
@@ -66181,7 +66230,7 @@ self.addEventListener('fetch', (e) => {
                   ${e.subtitle ? `<div class="text-[11px] text-slate-600 mt-0.5">${escapeHtml(e.subtitle)}</div>` : ''}
                   <div class="text-[10px] text-slate-400 mt-0.5">🗑️ நீக்கப்பட்டது: ${escapeHtml(_rbFormatRelTime(e.deletedAt))}</div>
                 </div>
-                <div class="flex items-center gap-1.5 shrink-0">
+                <div class="flex flex-wrap items-center gap-1.5 max-w-full min-w-0">
                   <button type="button" data-rb-restore="${escapeHtml(e.binId)}" class="px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-[11px] cursor-pointer">♻️ மீட்டெடு</button>
                   <button type="button" data-rb-preview="${escapeHtml(e.binId)}" class="px-2 py-1.5 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold text-[11px] cursor-pointer" title="முழு விபரம்">👁️</button>
                   <button type="button" data-rb-del="${escapeHtml(e.binId)}" class="px-2 py-1.5 rounded-lg bg-rose-100 hover:bg-rose-200 text-rose-700 font-bold text-[11px] cursor-pointer" title="நிரந்தரமாக நீக்கு">🗑️</button>
@@ -68205,7 +68254,7 @@ self.addEventListener('fetch', (e) => {
               <div class="font-extrabold text-slate-900 truncate">${h.icon} ${escapeHtml(h.title)} <span class="text-[10px] font-bold text-rose-700">(${h.approxByGn ? 'GN அருகில் ' : ''}~${h.dist}m)</span></div>
               <div class="text-[10.5px] text-rose-700 font-bold mt-0.5">விடுபட்டவை: ${h.missing.join(', ')}</div>
             </div>
-            <div class="flex items-center gap-1.5 shrink-0">
+            <div class="flex flex-wrap items-center gap-1.5 max-w-full min-w-0">
               ${(!h.rec.lat || !h.rec.lng) ? `<button type="button" data-v71-savegps="${idx}" class="px-2.5 py-1 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-[11px] font-extrabold cursor-pointer">📍 GPS சேமி</button>` : ''}
               <button type="button" data-v71-fix="${idx}" class="px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-[11px] font-extrabold cursor-pointer">✏️ பூரணப்படுத்து</button>
             </div>
