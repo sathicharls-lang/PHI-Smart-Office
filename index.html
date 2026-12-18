@@ -20418,8 +20418,12 @@ function doGet(e) {
                 </select>
               </div>
               <div id="disSerialWrap">
-                <label id="disSerialLabel" for="disSerial" class="block text-xs font-semibold text-slate-700 mb-1">Serial Number * (உறுதிப்படுத்தப்பட்டால் கட்டாயம்)</label>
-                <input id="disSerial" type="text" required value="${escapeHtml(v('serialNumber'))}" placeholder="எ.கா: Den/11/2026" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+                <div class="flex items-center justify-between gap-1 mb-1">
+                  <label id="disSerialLabel" for="disSerial" class="block text-xs font-semibold text-slate-700">Serial Number * (தானியங்கி நோய் தொடர் எண்)</label>
+                  <button type="button" id="disSerialAutoBtn" class="px-1.5 py-0.5 rounded bg-purple-100 hover:bg-purple-200 text-purple-900 text-[10px] font-bold cursor-pointer" title="அடுத்த Serial Number-ஐ தானாக நிரப்பு">🔄 Auto</button>
+                </div>
+                <input id="disSerial" type="text" required value="${escapeHtml(v('serialNumber'))}" placeholder="எ.கா: Den/13/2026" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-mono font-semibold" />
+                <div id="disSerialHint" class="text-[10px] text-purple-800 font-semibold mt-1 leading-snug"></div>
               </div>
             </div>
 
@@ -20714,19 +20718,6 @@ function doGet(e) {
                 <button type="button" id="epiPlotPairBtn" class="px-3 py-1.5 rounded-lg bg-rose-700 hover:bg-rose-800 text-white text-[11px] font-bold cursor-pointer shadow-xs">🗺️ வரைபடத்தில் குறுகிய தூரக் கோடு &amp; 200m/400m வளையம் காட்டு</button>
                 <button type="button" id="epiClearOverlayBtn" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-semibold cursor-pointer">🧹 கோடு நீக்கு</button>
               </div>
-            </div>
-
-            <!-- Multi-Patient Shortest Total Distance Calculator -->
-            <div id="epiMultiTotalBox" class="bg-white rounded-xl border border-purple-200 p-3 space-y-2 shadow-xs">
-              <div class="flex flex-wrap items-center justify-between gap-2">
-                <div class="text-[11px] font-extrabold text-purple-950">📐 பல நோயாளர்களுக்கான குறுகிய மொத்த தூரம் (Multi-Case Shortest Total Distance)</div>
-                <div class="flex flex-wrap gap-1.5">
-                  <button type="button" id="epiSelectAllMultiBtn" class="px-2 py-1 rounded-lg bg-purple-100 hover:bg-purple-200 text-purple-900 text-[10px] font-bold cursor-pointer">✓ அனைத்தும்</button>
-                  <button type="button" id="epiPlotMultiBtn" class="px-2.5 py-1 rounded-lg bg-purple-700 hover:bg-purple-800 text-white text-[10px] font-bold cursor-pointer">🗺️ மொத்த இணைப்பை வரைபடத்தில் காட்டு</button>
-                </div>
-              </div>
-              <div id="epiMultiCheckList" class="flex flex-wrap gap-1.5 max-h-28 overflow-y-auto"></div>
-              <div id="epiMultiTotalResult" class="rounded-lg bg-purple-50 border border-purple-200 px-3 py-2 text-xs text-purple-950 font-semibold"></div>
             </div>
 
             <!-- ═══ Mass-Level Roundup Fogging Operation Planner (Google Maps Hybrid + Real Street Sectors) ═══ -->
@@ -21292,6 +21283,144 @@ function doGet(e) {
           addFamRow({}, famWrap.querySelectorAll('.dis-fam-row').length + 1);
         });
 
+        // ═══ Disease-Specific Auto Serial Number Engine (Confirmed Cases) ═══
+        const _getDefaultDiseaseSerialPrefix = (disName) => {
+          const s = String(disName || '').toLowerCase();
+          if (s.includes('dengue') || s.includes('டெங்கு')) return 'DEN';
+          if (s.includes('typhus') || s.includes('தைபஸ்')) return 'TYP';
+          if (s.includes('enteric') || s.includes('typhoid') || s.includes('நெருப்பு')) return 'EF';
+          if (s.includes('chikungunya') || s.includes('சிக்குன்')) return 'CK';
+          if (s.includes('chickenpox') || s.includes('சின்னம்மை')) return 'CP';
+          if (s.includes('tuberculosis') || s.includes('காசநோய்')) return 'TB';
+          if (s.includes('dysentery') || s.includes('சீதபேதி')) return 'Dys';
+          if (s.includes('leptospirosis') || s.includes('எலிக்காய்ச்சல்')) return 'LEP';
+          if (s.includes('hepatitis') || s.includes('மஞ்சள்')) return 'VH';
+          if (s.includes('food poisoning') || s.includes('உணவு')) return 'FP';
+          if (s.includes('measles') || s.includes('தட்டம்மை')) return 'MSL';
+          if (s.includes('mumps') || s.includes('பொன்னுக்கு')) return 'MMP';
+          if (s.includes('rubella') || s.includes('ருபெல்லா')) return 'RUB';
+          if (s.includes('rabies') || s.includes('வெறிநாய்')) return 'RAB';
+          if (s.includes('malaria') || s.includes('மலேரியா')) return 'MAL';
+          if (s.includes('leishmaniasis')) return 'LEI';
+          if (s.includes('meningitis') || s.includes('மூளை')) return 'MEN';
+          if (s.includes('whooping') || s.includes('கக்குவான்')) return 'WC';
+          const clean = String(disName || '').replace(/[^A-Za-z]/g, '').toUpperCase();
+          return (clean.slice(0, 3) || 'DIS');
+        };
+
+        const _parseSerialParts = (serialStr) => {
+          const raw = String(serialStr || '').trim();
+          if (!raw) return null;
+          // Pattern 1: PREFIX/NN/YYYY (e.g., TYP/03/2026, Den/12/2026, TB/02/2026)
+          let m = raw.match(/^([A-Za-z][A-Za-z0-9._-]*)\s*\/\s*(\d+)\s*\/\s*(\d{4})$/);
+          if (m) return { kind: 'slash_year', prefix: m[1], num: parseInt(m[2], 10), pad: Math.max(2, m[2].length), year: parseInt(m[3], 10), raw };
+          // Pattern 2: PREFIX/NN or PREFIX-NN (e.g., TYP-04, DEN/11)
+          m = raw.match(/^([A-Za-z][A-Za-z0-9._-]*)([\/-])(\d+)$/);
+          if (m) return { kind: 'prefix_sep', prefix: m[1], sep: m[2], num: parseInt(m[3], 10), pad: Math.max(2, m[3].length), year: null, raw };
+          // Pattern 3: Pure number (e.g., 4 or 04)
+          m = raw.match(/^(\d+)$/);
+          if (m) return { kind: 'plain_num', prefix: '', num: parseInt(m[1], 10), pad: m[1].length, year: null, raw };
+          return null;
+        };
+
+        const _getFormDiseaseName = () => {
+          const sel = document.getElementById('disName')?.value || '';
+          if (sel === 'Other Diseases (வேறு நோய்கள்)') {
+            return (document.getElementById('disOtherName')?.value || '').trim() || sel;
+          }
+          return sel;
+        };
+
+        const _getFormTargetYear = () => {
+          const dtIds = ['disDateNotif', 'disDateInv', 'disDateOnset', 'disDate'];
+          for (const id of dtIds) {
+            const val = document.getElementById(id)?.value || '';
+            const m = String(val).match(/^(\d{4})/);
+            if (m) return parseInt(m[1], 10);
+          }
+          return new Date().getFullYear();
+        };
+
+        const computeNextDiseaseSerial = (diseaseName, targetYear, excludeId) => {
+          const disKey = String(diseaseName || '').trim().toLowerCase();
+          if (!disKey) return null;
+          const allRecs = Array.isArray(state.diseases) ? state.diseases : [];
+          const sameDisRecs = allRecs.filter(d => {
+            if (!d || (excludeId && String(d.id) === String(excludeId))) return false;
+            const dKey = String(d.disease || '').trim().toLowerCase();
+            if (dKey !== disKey) return false;
+            const st = String(d.status || 'Confirmed');
+            if (st !== 'Confirmed' && st !== 'Recovered') return false;
+            return !!(d.serialNumber && String(d.serialNumber).trim());
+          });
+
+          // Filter records matching targetYear (from serial /YYYY or record date)
+          const sameYearParsed = [];
+          const anyYearParsed = [];
+          sameDisRecs.forEach(d => {
+            const p = _parseSerialParts(d.serialNumber);
+            if (!p) return;
+            const recDt = d.dateNotified || d.dateInvestigation || d.dateOnset || d.date || '';
+            const recYrMatch = String(recDt).match(/^(\d{4})/);
+            const recYr = p.year || (recYrMatch ? parseInt(recYrMatch[1], 10) : null);
+            anyYearParsed.push({ p, recYr });
+            if (!recYr || recYr === targetYear) {
+              sameYearParsed.push({ p, recYr });
+            }
+          });
+
+          if (sameYearParsed.length > 0) {
+            sameYearParsed.sort((a, b) => b.p.num - a.p.num);
+            const best = sameYearParsed[0].p;
+            const nextNum = best.num + 1;
+            const numStr = String(nextNum).padStart(best.pad, '0');
+            let nextSerial = '';
+            if (best.kind === 'slash_year') nextSerial = `${best.prefix}/${numStr}/${targetYear}`;
+            else if (best.kind === 'prefix_sep') nextSerial = `${best.prefix}${best.sep}${numStr}`;
+            else nextSerial = numStr;
+            return { nextSerial, lastSerial: best.raw, count: sameYearParsed.length, isFirst: false, year: targetYear };
+          }
+
+          // No confirmed record for this disease in targetYear yet -> reuse prior-year prefix if available, else default prefix
+          const priorWithPrefix = anyYearParsed.find(x => x.p.prefix);
+          const prefix = priorWithPrefix ? priorWithPrefix.p.prefix : _getDefaultDiseaseSerialPrefix(diseaseName);
+          return { nextSerial: `${prefix}/01/${targetYear}`, lastSerial: '', count: 0, isFirst: true, year: targetYear };
+        };
+
+        let _disSerialManualEdit = !!(editRec && editRec.serialNumber && String(editRec.serialNumber).trim());
+        const _origEditDiseaseKey = editRec ? String(editRec.disease || '').trim().toLowerCase() : '';
+
+        const autoFillDiseaseSerial = (forceOverwrite = false) => {
+          const stVal = document.getElementById('disStatus')?.value || 'Confirmed';
+          const inp = document.getElementById('disSerial');
+          const hint = document.getElementById('disSerialHint');
+          if (!inp) return;
+          if (stVal !== 'Confirmed') {
+            if (hint) hint.textContent = stVal === 'Recovered' ? 'குணமடைந்த பதிவுக்கு Serial Number விருப்பத்திற்குரியது.' : '';
+            return;
+          }
+          const disName = _getFormDiseaseName();
+          const yr = _getFormTargetYear();
+          const info = computeNextDiseaseSerial(disName, yr, editRec ? editRec.id : null);
+          if (!info) {
+            if (hint) hint.textContent = '';
+            return;
+          }
+          const disShort = String(disName || '').split('(')[0].trim();
+          const changedDiseaseOnEdit = editRec && (String(disName || '').trim().toLowerCase() !== _origEditDiseaseKey);
+          const shouldAutoSet = forceOverwrite || !inp.value.trim() || (!_disSerialManualEdit) || changedDiseaseOnEdit;
+
+          if (shouldAutoSet) {
+            inp.value = info.nextSerial;
+            _disSerialManualEdit = false;
+          }
+          if (hint) {
+            hint.innerHTML = info.isFirst
+              ? `🆕 ${yr}-இன் முதல் உறுதிப்படுத்தப்பட்ட <b>${escapeHtml(disShort)}</b> பதிவு → <b>${escapeHtml(info.nextSerial)}</b>`
+              : `✅ கடைசி <b>${escapeHtml(disShort)}</b> (${yr}): <b>${escapeHtml(info.lastSerial)}</b> (மொத்தம் ${info.count}) → அடுத்தது: <b>${escapeHtml(info.nextSerial)}</b>`;
+          }
+        };
+
         const syncDisSerialRequirement = () => {
           const stVal = document.getElementById('disStatus')?.value || 'Confirmed';
           const wrap = document.getElementById('disSerialWrap');
@@ -21301,11 +21430,13 @@ function doGet(e) {
           if (stVal === 'Confirmed') {
             wrap.classList.remove('hidden');
             inp.required = true;
-            if (lbl) lbl.textContent = 'Serial Number * (உறுதிப்படுத்தப்பட்டால் கட்டாயம்)';
+            if (lbl) lbl.textContent = 'Serial Number * (தானியங்கி நோய் தொடர் எண்)';
+            autoFillDiseaseSerial(false);
           } else if (stVal === 'Recovered') {
             wrap.classList.remove('hidden');
             inp.required = false;
             if (lbl) lbl.textContent = 'Serial Number (விருப்பம்)';
+            autoFillDiseaseSerial(false);
           } else {
             // Not Confirmed or Suspected -> Serial Number not required & hidden
             wrap.classList.add('hidden');
@@ -21314,6 +21445,25 @@ function doGet(e) {
         };
         syncDisSerialRequirement();
         document.getElementById('disStatus')?.addEventListener('change', syncDisSerialRequirement);
+        document.getElementById('disName')?.addEventListener('change', () => {
+          _disSerialManualEdit = false;
+          autoFillDiseaseSerial(true);
+        });
+        document.getElementById('disOtherName')?.addEventListener('input', () => {
+          if (!_disSerialManualEdit) autoFillDiseaseSerial(true);
+        });
+        ['disDateNotif', 'disDateInv', 'disDateOnset'].forEach(id => {
+          document.getElementById(id)?.addEventListener('change', () => {
+            if (!_disSerialManualEdit) autoFillDiseaseSerial(true);
+          });
+        });
+        document.getElementById('disSerial')?.addEventListener('input', () => {
+          _disSerialManualEdit = true;
+        });
+        document.getElementById('disSerialAutoBtn')?.addEventListener('click', () => {
+          _disSerialManualEdit = false;
+          autoFillDiseaseSerial(true);
+        });
 
         const disNumInputEl = document.getElementById('disNumber');
         const disNumHintEl = document.getElementById('disNumberSwapHint');
@@ -21849,105 +21999,7 @@ function doGet(e) {
           if (autoPlot) drawPairOnMap(cA, cB, meters, risk);
         };
 
-        // Multi-Case Shortest Total Distance (Nearest-Neighbor Shortest Chain across 2+ selected patients)
-        const multiCheckList = document.getElementById('epiMultiCheckList');
-        const multiTotalResult = document.getElementById('epiMultiTotalResult');
-        let selectedMultiIds = new Set(gpsCases.map(c => String(c.id)));
-
-        const computeShortestChain = (pts) => {
-          if (pts.length < 2) return { ordered: pts, segments: [], totalMeters: 0, maxSpanMeters: 0 };
-          // Start from earliest-dated case (index case) and greedily connect nearest unvisited case
-          const remaining = pts.slice().sort((a, b) => String(a._dt || '9999').localeCompare(String(b._dt || '9999')));
-          const ordered = [remaining.shift()];
-          const segments = [];
-          let totalMeters = 0;
-          while (remaining.length) {
-            const cur = ordered[ordered.length - 1];
-            let bestIdx = 0, bestDist = Infinity;
-            for (let i = 0; i < remaining.length; i++) {
-              const d = phiHaversineMeters(cur._lat, cur._lng, remaining[i]._lat, remaining[i]._lng);
-              if (d < bestDist) { bestDist = d; bestIdx = i; }
-            }
-            const next = remaining.splice(bestIdx, 1)[0];
-            segments.push({ from: cur, to: next, meters: bestDist });
-            totalMeters += bestDist;
-            ordered.push(next);
-          }
-          let maxSpanMeters = 0;
-          for (let i = 0; i < pts.length; i++) {
-            for (let j = i + 1; j < pts.length; j++) {
-              const d = phiHaversineMeters(pts[i]._lat, pts[i]._lng, pts[j]._lat, pts[j]._lng);
-              if (d > maxSpanMeters) maxSpanMeters = d;
-            }
-          }
-          return { ordered, segments, totalMeters, maxSpanMeters };
-        };
-
-        const renderMultiTotal = (plotOnMap = false) => {
-          if (!multiTotalResult) return;
-          const chosen = gpsCases.filter(c => selectedMultiIds.has(String(c.id)));
-          if (chosen.length < 2) {
-            multiTotalResult.innerHTML = '<span class="text-slate-600">குறுகிய மொத்த தூரத்தைக் கணிக்கக் குறைந்தது 2 நோயாளர்களைத் தெரிவு செய்யவும்.</span>';
-            return;
-          }
-          const chain = computeShortestChain(chosen);
-          const stepsHtml = chain.segments.map((sg, idx) =>
-            `<span class="inline-block bg-white border border-purple-200 rounded px-1.5 py-0.5 text-[10px]">${idx + 1}) ${escapeHtml(sg.from.name || 'Case')} → ${escapeHtml(sg.to.name || 'Case')}: <b>${sg.meters < 1000 ? Math.round(sg.meters) + ' m' : (sg.meters / 1000).toFixed(2) + ' km'}</b></span>`
-          ).join(' ');
-          multiTotalResult.innerHTML = `
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <div class="text-xs sm:text-sm font-extrabold text-purple-950">📏 குறுகிய மொத்த தூரம் (${chosen.length} நோயாளர்கள்): <span class="text-rose-700">${phiFormatDist(chain.totalMeters)}</span></div>
-              <div class="text-[10px] font-bold text-slate-600">அதிகபட்ச இடைவெளி: ${phiFormatDist(chain.maxSpanMeters)}</div>
-            </div>
-            <div class="flex flex-wrap gap-1 mt-1.5">${stepsHtml}</div>
-          `;
-          if (plotOnMap && epiOverlayGroup && typeof L !== 'undefined' && diseaseLeafletMap) {
-            epiOverlayGroup.clearLayers();
-            const allPts = [];
-            chain.segments.forEach(sg => {
-              const p1 = [sg.from._lat, sg.from._lng], p2 = [sg.to._lat, sg.to._lng];
-              allPts.push(p1, p2);
-              L.polyline([p1, p2], { color: '#7e22ce', weight: 3.5, dashArray: '7 5', opacity: 0.95 }).addTo(epiOverlayGroup);
-              const mid = [(sg.from._lat + sg.to._lat) / 2, (sg.from._lng + sg.to._lng) / 2];
-              const lbl = sg.meters < 1000 ? `${Math.round(sg.meters)} m` : `${(sg.meters / 1000).toFixed(2)} km`;
-              L.marker(mid, {
-                interactive: false,
-                icon: L.divIcon({
-                  className: '',
-                  html: `<div style="background:#581c87;color:#fff;font-size:10px;font-weight:800;padding:1px 6px;border-radius:999px;border:1.5px solid #fff;white-space:nowrap;transform:translate(-50%,-50%);">${lbl}</div>`
-                })
-              }).addTo(epiOverlayGroup);
-            });
-            if (allPts.length) diseaseLeafletMap.fitBounds(allPts, { padding: [50, 50], maxZoom: 16 });
-          }
-        };
-
-        if (multiCheckList) {
-          multiCheckList.innerHTML = gpsCases.map(c => `
-            <label class="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-slate-50 border border-slate-200 text-[10px] font-semibold text-slate-800 cursor-pointer">
-              <input type="checkbox" data-epi-multi-id="${escapeHtml(c.id)}" checked class="rounded text-purple-700" />
-              <span>${escapeHtml(c.name || c.patient || 'Case')} (${escapeHtml((c.disease || '').split('(')[0].trim())})</span>
-            </label>
-          `).join('');
-          multiCheckList.querySelectorAll('[data-epi-multi-id]').forEach(chk => {
-            chk.addEventListener('change', () => {
-              const id = String(chk.dataset.epiMultiId);
-              if (chk.checked) selectedMultiIds.add(id);
-              else selectedMultiIds.delete(id);
-              renderMultiTotal(false);
-            });
-          });
-        }
-        document.getElementById('epiSelectAllMultiBtn')?.addEventListener('click', () => {
-          selectedMultiIds = new Set(gpsCases.map(c => String(c.id)));
-          multiCheckList?.querySelectorAll('[data-epi-multi-id]').forEach(chk => { chk.checked = true; });
-          renderMultiTotal(false);
-        });
-        document.getElementById('epiPlotMultiBtn')?.addEventListener('click', () => {
-          jumpToDiseaseMapTab(() => renderMultiTotal(true));
-        });
-
-                let cachedPairs = [];
+        let cachedPairs = [];
         const renderAllPairsMatrix = () => {
           if (!allPairsBox) return;
           const mode = modeSel ? modeSel.value : 'same';
@@ -22953,7 +23005,6 @@ function doGet(e) {
         renderFogCaseSelector();
         renderFoggingZonesSummary();
         renderPairResult(false);
-        renderMultiTotal(false);
         renderAllPairsMatrix();
       }
 
@@ -45309,43 +45360,6 @@ ${ctx}${historyText ? '\n\nRECENT CONVERSATION CONTEXT:\n' + historyText : ''}`;
           </section>
         </div>
 
-        <!-- Multi-Factor What-If Intervention Simulator -->
-        <section class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-4">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <h3 class="text-sm font-bold text-slate-800">🎛️ தலையீட்டு விளைவு உருவகப்படுத்தி (Multi-Factor What-If Simulator)</h3>
-              <p class="text-xs text-slate-500">கள நடவடிக்கைகளை அதிகரித்தால் ஒருங்கிணைந்த அபாயக் குறியீடு எவ்வளவு குறையும் என்பதைக் கணக்கிடவும்.</p>
-            </div>
-            <div class="flex items-center gap-2 bg-teal-50 border border-teal-200 px-3.5 py-2 rounded-xl">
-              <span class="text-xs text-teal-800 font-semibold">கணிக்கப்பட்ட அபாயம்:</span>
-              <span id="simRiskOut" class="text-lg font-extrabold text-teal-900">${simulatedRisk} / 100</span>
-              <span id="simDropOut" class="text-xs font-bold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded-full">-${Math.max(0, baseRisk - simulatedRisk)} pts</span>
-            </div>
-          </div>
-          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200">
-              <div class="flex justify-between text-xs font-semibold text-slate-700 mb-1.5">
-                <label for="simSlider">🦟 நுளம்பு அழிப்பு / Fogging</label>
-                <span id="simValLabel" class="text-rose-700 font-bold">${simDengueReduction}%</span>
-              </div>
-              <input id="simSlider" type="range" min="0" max="80" step="5" value="${simDengueReduction}" class="w-full accent-rose-600 cursor-pointer" />
-            </div>
-            <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200">
-              <div class="flex justify-between text-xs font-semibold text-slate-700 mb-1.5">
-                <label for="simWaterSlider">💧 கிணறு குளோரினேஷன் (100%)</label>
-                <span id="simWaterVal" class="text-sky-700 font-bold">${simWaterReduction}%</span>
-              </div>
-              <input id="simWaterSlider" type="range" min="0" max="80" step="5" value="${simWaterReduction}" class="w-full accent-sky-600 cursor-pointer" />
-            </div>
-            <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200">
-              <div class="flex justify-between text-xs font-semibold text-slate-700 mb-1.5">
-                <label for="simFoodSlider">🍽️ உணவு &amp; தொழில் ஆய்வு</label>
-                <span id="simFoodVal" class="text-amber-700 font-bold">${simFoodReduction}%</span>
-              </div>
-              <input id="simFoodSlider" type="range" min="0" max="80" step="5" value="${simFoodReduction}" class="w-full accent-amber-600 cursor-pointer" />
-            </div>
-          </div>
-        </section>
       `;
 
       // Bind Domain Scope Chips
@@ -45494,18 +45508,6 @@ ${ctx}${historyText ? '\n\nRECENT CONVERSATION CONTEXT:\n' + historyText : ''}`;
         });
       });
 
-      const updateSimUi = () => {
-        const sr = calcSimRisk(simDengueReduction, simWaterReduction, simFoodReduction);
-        const setT = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
-        setT('simValLabel', simDengueReduction + '%');
-        setT('simWaterVal', simWaterReduction + '%');
-        setT('simFoodVal', simFoodReduction + '%');
-        setT('simRiskOut', sr + ' / 100');
-        setT('simDropOut', '-' + Math.max(0, baseRisk - sr) + ' pts');
-      };
-      document.getElementById('simSlider')?.addEventListener('input', (e) => { simDengueReduction = Number(e.target.value); updateSimUi(); });
-      document.getElementById('simWaterSlider')?.addEventListener('input', (e) => { simWaterReduction = Number(e.target.value); updateSimUi(); });
-      document.getElementById('simFoodSlider')?.addEventListener('input', (e) => { simFoodReduction = Number(e.target.value); updateSimUi(); });
 
       document.getElementById('exportSummaryBtn')?.addEventListener('click', () => {
         copyTextToClipboard(buildOfflineAiExecutiveBrief('முழு 14-தொகுதி அலுவலக அறிக்கை', ['all']), 'முழு 14-தொகுதி AI அறிக்கை நகலெடுக்கப்பட்டது!');
@@ -61067,7 +61069,7 @@ function doPost(e) {
     // =========================================================================
     // PHI SMART OFFICE — AUTOMATIC BOOKMARK / HOME SCREEN LIVE UPDATE ENGINE
     // =========================================================================
-    const PHI_APP_BUILD = '2026.12.18.177';
+    const PHI_APP_BUILD = '2026.12.18.180';
 
     async function clearStaleWebCaches() {
       try {
