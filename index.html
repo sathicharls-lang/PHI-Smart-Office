@@ -1143,7 +1143,7 @@
   }
 
 
-    /* ═══ Hardened Mobile Sub-Tab & Action-Bar Anti-Clipping Guardrail (Build 2026.12.18.193) ═══ */
+    /* ═══ Hardened Mobile Sub-Tab & Action-Bar Anti-Clipping Guardrail (Build 2026.12.19.194) ═══ */
     .phi-v75-subtab-rail {
       flex-wrap: nowrap !important;
       overflow-x: auto !important;
@@ -1191,7 +1191,7 @@
     }
 
 
-    /* ═══ Modern 2026 Native-Style Animated Launch Splash (Build 2026.12.18.193) ═══ */
+    /* ═══ Modern 2026 Native-Style Animated Launch Splash (Build 2026.12.19.194) ═══ */
     #phiModernLaunchSplash {
       position: fixed;
       inset: 0;
@@ -12303,7 +12303,7 @@ function doGet(e) {
       }
     }
 
-    // ═══ Batch Number -> Majority Expiry Date Harmonizer (Build 2026.12.18.193) ═══
+    // ═══ Batch Number -> Majority Expiry Date Harmonizer (Build 2026.12.19.194) ═══
     function getVaccBatchMajorityExpiryMap_() {
       const freq = {};
       const normB = (b) => {
@@ -20915,15 +20915,15 @@ function doGet(e) {
               </div>
             </div>
 
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 items-start">
               <div>
-                <label for="disNumber" class="block text-xs font-semibold text-slate-700 mb-1">Number (தானியங்கி தொடர் எண்)</label>
-                <input id="disNumber" type="text" value="${escapeHtml(v('number', String((() => { const mx = (state.diseases || []).reduce((m, d) => { const mt = String((d && d.number) || '').match(/\d+/); const n = mt ? parseInt(mt[0], 10) : 0; return (n > m && n < 1000000) ? n : m; }, 0); return mx > 0 ? mx + 1 : 1; })())))}" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-semibold" />
+                <div class="flex items-center min-h-[26px] mb-1"><label for="disNumber" class="block text-xs font-semibold text-slate-700 whitespace-nowrap">Number (தொடர் எண்)</label></div>
+                <input id="disNumber" type="text" value="${escapeHtml(v('number', String((() => { const mx = (state.diseases || []).reduce((m, d) => { const mt = String((d && d.number) || '').match(/\d+/); const n = mt ? parseInt(mt[0], 10) : 0; return (n > m && n < 1000000) ? n : m; }, 0); return mx > 0 ? mx + 1 : 1; })())))}" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-semibold h-[38px]" />
                 <p id="disNumberSwapHint" class="hidden text-[11px] font-semibold text-indigo-700 bg-indigo-50 border border-indigo-200 rounded-lg px-2 py-1 mt-1"></p>
               </div>
               <div>
-                <label for="disStatus" class="block text-xs font-semibold text-slate-700 mb-1">நிலை</label>
-                <select id="disStatus" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white">
+                <div class="flex items-center min-h-[26px] mb-1"><label for="disStatus" class="block text-xs font-semibold text-slate-700 whitespace-nowrap">நிலை</label></div>
+                <select id="disStatus" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white h-[38px]">
                   <option value="Confirmed" ${v('status', 'Confirmed') === 'Confirmed' ? 'selected' : ''}>Confirmed (உறுதி)</option>
                   <option value="Not Confirmed" ${v('status', 'Confirmed') === 'Not Confirmed' ? 'selected' : ''}>Not Confirmed (உறுதிப்படுத்தப்படாதது)</option>
                   <option value="Suspected" ${v('status', 'Confirmed') === 'Suspected' ? 'selected' : ''}>Suspected (சந்தேகம்)</option>
@@ -20931,12 +20931,12 @@ function doGet(e) {
                 </select>
               </div>
               <div id="disSerialWrap">
-                <div class="flex items-center justify-between gap-1 mb-1">
-                  <label id="disSerialLabel" for="disSerial" class="block text-xs font-semibold text-slate-700">Serial Number * (தானியங்கி நோய் தொடர் எண்)</label>
-                  <button type="button" id="disSerialAutoBtn" class="px-1.5 py-0.5 rounded bg-purple-100 hover:bg-purple-200 text-purple-900 text-[10px] font-bold cursor-pointer" title="அடுத்த Serial Number-ஐ தானாக நிரப்பு">🔄 Auto</button>
+                <div class="flex items-center justify-between gap-2 min-h-[26px] mb-1">
+                  <label id="disSerialLabel" for="disSerial" class="block text-xs font-semibold text-slate-700 whitespace-nowrap">Serial Number *</label>
+                  <button type="button" id="disSerialAutoBtn" class="inline-flex items-center gap-1 whitespace-nowrap shrink-0 px-2 py-1 rounded-md bg-purple-100 hover:bg-purple-200 border border-purple-200 text-purple-900 text-[11px] font-bold leading-none cursor-pointer transition" title="அடுத்த Serial Number-ஐ தானாக நிரப்பு">🔄 Auto</button>
                 </div>
-                <input id="disSerial" type="text" required value="${escapeHtml(v('serialNumber'))}" placeholder="எ.கா: Den/13/2026" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-mono font-semibold" />
-                <div id="disSerialHint" class="text-[10px] text-purple-800 font-semibold mt-1 leading-snug"></div>
+                <input id="disSerial" type="text" required value="${escapeHtml(v('serialNumber'))}" placeholder="எ.கா: Den/13/2026" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-mono font-semibold h-[38px]" />
+                <div id="disSerialHint" class="text-[11px] text-purple-800 font-semibold mt-1 leading-snug"></div>
               </div>
             </div>
 
@@ -22070,7 +22070,7 @@ function doGet(e) {
           if (stVal === 'Confirmed') {
             wrap.classList.remove('hidden');
             inp.required = true;
-            if (lbl) lbl.textContent = 'Serial Number * (தானியங்கி நோய் தொடர் எண்)';
+            if (lbl) lbl.textContent = 'Serial Number *';
             autoFillDiseaseSerial(false);
           } else if (stVal === 'Recovered') {
             wrap.classList.remove('hidden');
@@ -22130,7 +22130,7 @@ function doGet(e) {
           updateDisNumSwapHint();
         }
 
-        // ═══ H-411 Smart Notification Intake, Lab Results, NCD & Travel History Wiring (Build 2026.12.18.193) ═══
+        // ═══ H-411 Smart Notification Intake, Lab Results, NCD & Travel History Wiring (Build 2026.12.19.194) ═══
         const _stampDisNotifDateIfInserted = (forceIfBlank = true) => {
           const nfEl = document.getElementById('disNotified');
           if (!nfEl) return;
@@ -62149,7 +62149,7 @@ function doPost(e) {
     // =========================================================================
     // PHI SMART OFFICE — AUTOMATIC BOOKMARK / HOME SCREEN LIVE UPDATE ENGINE
     // =========================================================================
-    const PHI_APP_BUILD = '2026.12.18.193';
+    const PHI_APP_BUILD = '2026.12.19.194';
 
     async function clearStaleWebCaches() {
       try {
