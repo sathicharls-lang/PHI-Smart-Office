@@ -1143,7 +1143,7 @@
   }
 
 
-    /* ═══ Hardened Mobile Sub-Tab & Action-Bar Anti-Clipping Guardrail (Build 2026.12.19.195) ═══ */
+    /* ═══ Hardened Mobile Sub-Tab & Action-Bar Anti-Clipping Guardrail (Build 2026.12.19.196) ═══ */
     .phi-v75-subtab-rail {
       flex-wrap: nowrap !important;
       overflow-x: auto !important;
@@ -1191,7 +1191,7 @@
     }
 
 
-    /* ═══ Modern 2026 Native-Style Animated Launch Splash (Build 2026.12.19.195) ═══ */
+    /* ═══ Modern 2026 Native-Style Animated Launch Splash (Build 2026.12.19.196) ═══ */
     #phiModernLaunchSplash {
       position: fixed;
       inset: 0;
@@ -12303,7 +12303,7 @@ function doGet(e) {
       }
     }
 
-    // ═══ Batch Number -> Majority Expiry Date Harmonizer (Build 2026.12.19.195) ═══
+    // ═══ Batch Number -> Majority Expiry Date Harmonizer (Build 2026.12.19.196) ═══
     function getVaccBatchMajorityExpiryMap_() {
       const freq = {};
       const normB = (b) => {
@@ -20654,18 +20654,18 @@ function doGet(e) {
         return 'ஆம்: ' + (bits.join(' | ') || 'விபரம் இல்லை');
       };
       const _h411CsvHeaders = [
-        'Case #', 'Serial Number', 'Status', 'Disease',
+        '# (Sl No)', 'Case #', 'Serial Number', 'Status', 'Disease',
         'Date Notified', 'Date of Investigation', 'Date of Onset', 'Admission Date', 'Discharge Date',
         'Patient Name', 'Age', 'Sex', 'DOB', 'NIC', 'Occupation', 'Religion',
         'GN Division', 'Address', 'Phone', 'Hospital', 'Source of Infection',
         'WBC', 'Platelets', 'HCT', 'NS1 Ag', 'Dengue IgM', 'Dengue IgG', 'Other Lab / Date',
         'NCD History', 'Travel History', 'Lat', 'Lng', 'History', 'Symptoms'
       ];
-      const _h411BuildCsvRow = (d) => {
+      const _h411BuildCsvRow = (d, idx) => {
         const lr = d && d.labResults && typeof d.labResults === 'object' ? d.labResults : {};
         const otherLab = [lr.otherResults || '', lr.labDate ? `(${_h411FmtDmy(lr.labDate)})` : ''].filter(Boolean).join(' ');
         return [
-          d.number || '', d.serialNumber || '', d.status || '', d.disease || '',
+          String((idx || 0) + 1), d.number || '', d.serialNumber || '', d.status || '', d.disease || '',
           _h411FmtDmy(d.dateNotified), _h411FmtDmy(d.dateInvestigation), _h411FmtDmy(d.dateOnset),
           _h411FmtDmy(d.dateAdmission), _h411FmtDmy(d.dateDischarge),
           d.name || d.patient || d.patientName || '', d.age || '', d.sex || d.gender || '',
@@ -20681,16 +20681,19 @@ function doGet(e) {
       };
       const _h411SortRecs = (list) => {
         return [...(list || [])].sort((a, b) => {
+          const da = String((a && a.dateNotified) || (a && a.dateInvestigation) || '').trim();
+          const db = String((b && b.dateNotified) || (b && b.dateInvestigation) || '').trim();
           const na = parseInt(String((a && a.number) || '').match(/\d+/)?.[0] || '0', 10);
           const nb = parseInt(String((b && b.number) || '').match(/\d+/)?.[0] || '0', 10);
-          if (nb !== na) return nb - na;
-          return String((b && b.dateNotified) || '').localeCompare(String((a && a.dateNotified) || ''));
+          if (na > 0 && nb > 0 && na !== nb) return na - nb;
+          if (da && db && da !== db) return da.localeCompare(db);
+          return na - nb;
         });
       };
       window.phiExportDiseasesMasterCsv_ = function(records) {
         const list = _h411SortRecs(records || (state && state.diseases) || []);
         if (list.length === 0) { showToast('ஏற்றுமதி செய்ய தொற்றுநோய் பதிவுகள் இல்லை.'); return; }
-        downloadExcelCsv(`PHI_H411_Master_Sheet_${todayISO()}.csv`, _h411CsvHeaders, list.map(_h411BuildCsvRow));
+        downloadExcelCsv(`PHI_H411_Master_Sheet_${todayISO()}.csv`, _h411CsvHeaders, list.map((d, i) => _h411BuildCsvRow(d, i)));
         showToast(`✅ ${list.length} தொற்றுநோய் பதிவுகள் Excel CSV ஆகப் பதிவிறக்கப்பட்டன!`);
       };
 
@@ -22390,7 +22393,7 @@ function doGet(e) {
           updateDisNumSwapHint();
         }
 
-        // ═══ H-411 Smart Notification Intake, Lab Results, NCD & Travel History Wiring (Build 2026.12.19.195) ═══
+        // ═══ H-411 Smart Notification Intake, Lab Results, NCD & Travel History Wiring (Build 2026.12.19.196) ═══
         const _stampDisNotifDateIfInserted = (forceIfBlank = true) => {
           const nfEl = document.getElementById('disNotified');
           if (!nfEl) return;
@@ -26036,7 +26039,13 @@ function doGet(e) {
         };
 
         const openDenMasterModal = (list, label) => {
-          currentMasterList = list;
+          currentMasterList = [...(list || [])].sort((a, b) => {
+            const da = String((a && a.date) || '').trim();
+            const db = String((b && b.date) || '').trim();
+            if (da && db && da !== db) return da.localeCompare(db);
+            return String((a && (a.owner || a.premises || a.id)) || '').localeCompare(String((b && (b.owner || b.premises || b.id)) || ''));
+          });
+          list = currentMasterList;
           currentMasterLabel = label;
           const posCnt = list.filter(x => x.larvae === 'Positive').length;
           const idxPct = list.length ? Math.round((posCnt / list.length) * 100) : 0;
@@ -28985,7 +28994,7 @@ function doGet(e) {
                   </tr>
                 </thead>
                 <tbody>
-                  ${filtered.map((h, i) => `
+                  ${[...(filtered || [])].sort((a, b) => { const da = String((a && a.date) || '').trim(); const db = String((b && b.date) || '').trim(); if (da && db && da !== db) return da.localeCompare(db); const ha = parseInt(String((a && a.houseNo) || '').match(/\d+/)?.[0] || '0', 10); const hb = parseInt(String((b && b.houseNo) || '').match(/\d+/)?.[0] || '0', 10); return ha !== hb ? ha - hb : String((a && a.head) || '').localeCompare(String((b && b.head) || '')); }).map((h, i) => `
                     <tr class="${i % 2 === 0 ? 'bg-white' : 'bg-slate-50'}">
                       <td class="py-1.5 px-2 border border-slate-200">${i + 1}</td>
                       <td class="py-1.5 px-2 border border-slate-200 whitespace-nowrap">${escapeHtml(h.date || '-')}</td>
@@ -29200,12 +29209,21 @@ function doGet(e) {
 
       const buildHhCsvRows = () => {
         const escCsv = (val) => `"${String(val ?? '').replace(/"/g, '""')}"`;
-        const hdr = ['Date','House No','Head Name','Address','GN','Phone','NIC','House Type','Ventilation','Lighting','Kitchen','Env Hygiene','Members','Male','Female','Has Well','Water','Water Treat','Sanitation','Waste','Drainage','Goat M/F','Cattle M/F','Poultry M/F','Cat M/F','Dog M/F','Dog ARV','Dog ARV Dates','Cat ARV','Cat ARV Dates','Members Details','Remarks'];
-        const rows = filtered.map(h => {
+        const hdr = ['# (Sl No)','Date','House No','Head Name','Address','GN','Phone','NIC','House Type','Ventilation','Lighting','Kitchen','Env Hygiene','Members','Male','Female','Has Well','Water','Water Treat','Sanitation','Waste','Drainage','Goat M/F','Cattle M/F','Poultry M/F','Cat M/F','Dog M/F','Dog ARV','Dog ARV Dates','Cat ARV','Cat ARV Dates','Members Details','Remarks'];
+        const _hhAsc = [...(filtered || [])].sort((a, b) => {
+          const da = String((a && a.date) || '').trim();
+          const db = String((b && b.date) || '').trim();
+          if (da && db && da !== db) return da.localeCompare(db);
+          const ha = parseInt(String((a && a.houseNo) || '').match(/\d+/)?.[0] || '0', 10);
+          const hb = parseInt(String((b && b.houseNo) || '').match(/\d+/)?.[0] || '0', 10);
+          if (ha !== hb) return ha - hb;
+          return String((a && a.head) || '').localeCompare(String((b && b.head) || ''));
+        });
+        const rows = _hhAsc.map((h, _hi) => {
           const a = h.animals || {};
           const mTxt = (h.memberList || []).map(m => `${m.name}(${m.age},${m.sex},${m.religion||''},${m.occ||''},${m.ncd||''})`).join(' | ');
           return [
-            h.date||'', h.houseNo||'', h.head||'', h.address||'', h.gn||'', h.phone||'', h.nic||'',
+            String(_hi + 1), h.date||'', h.houseNo||'', h.head||'', h.address||'', h.gn||'', h.phone||'', h.nic||'',
             h.houseType||'', h.ventilation||'', h.lighting||'', h.kitchen||'', h.envHygiene||'',
             h.members||0, h.male||0, h.female||0, h.hasWell||'', h.water||'', h.waterTreat||'', h.sanitation||'', h.waste||'', h.drainage||'',
             `${a.goatM||0}/${a.goatF||0}`, `${a.cattleM||0}/${a.cattleF||0}`, `${a.poultryM||0}/${a.poultryF||0}`, `${a.catM||0}/${a.catF||0}`, `${a.dogM||0}/${a.dogF||0}`,
@@ -29238,7 +29256,21 @@ function doGet(e) {
         });
       } else if (hhSubTab === 'master') {
         document.getElementById('hhMasterCsvBtn').addEventListener('click', () => document.getElementById('hhCsvBtn').click());
-        document.getElementById('hhMasterPrintBtn').addEventListener('click', () => window.print());
+        document.getElementById('hhMasterPrintBtn').addEventListener('click', () => {
+          const { hdr, rows } = buildHhCsvRows();
+          const showIdx = [0,1,2,3,4,5,12,13,14,15,16,18,19];
+          const th = 'style="border:1px solid #1e293b;padding:4px 5px;background:#e2e8f0;font-size:9.5px;font-weight:800;text-align:left;"';
+          const td = 'style="border:1px solid #334155;padding:3.5px 5px;font-size:9.5px;vertical-align:top;"';
+          const html = `<div style="font-family:'Noto Serif Tamil','Noto Sans Sinhala',serif;background:#fff;color:#0f172a;">
+            <div style="text-align:center;border-bottom:2px solid #0f172a;padding-bottom:6px;margin-bottom:8px;">
+              <div style="font-size:15px;font-weight:800;">வீட்டுத் தரிசிப்பு / குடும்ப சுகாதார ஆய்வு — மாஸ்டர் பதிவேடு (Master Sheet)</div>
+              <div style="font-size:10.5px;margin-top:2px;">மொத்த வீடுகள்: <b>${rows.length}</b> • PHI பிரிவு: <b>${escapeHtml((state && state.profile && state.profile.area) || 'Atchuvely-2')}</b> • திகதி: <b>${escapeHtml(todayISO())}</b></div>
+            </div>
+            <table style="width:100%;border-collapse:collapse;"><thead><tr>${showIdx.map(k => `<th ${th}>${escapeHtml(hdr[k] || '')}</th>`).join('')}</tr></thead>
+            <tbody>${rows.map(r => `<tr>${showIdx.map(k => `<td ${td}>${escapeHtml(r[k] ?? '')}</td>`).join('')}</tr>`).join('') || `<tr><td colspan="${showIdx.length}" ${td}>பதிவுகள் இல்லை</td></tr>`}</tbody></table>
+          </div>`;
+          printA4Sheet(`Household Master Sheet (${rows.length})`, html, true);
+        });
         document.getElementById('hhMasterCopyBtn').addEventListener('click', () => {
           const { hdr, rows } = buildHhCsvRows();
           copyTextToClipboard([hdr.join('\t'), ...rows.map(r => r.join('\t'))].join('\n'), 'Health Survey Master Sheet நகலெடுக்கப்பட்டது!');
@@ -48877,7 +48909,7 @@ ${ctx}${historyText ? '\n\nRECENT CONVERSATION CONTEXT:\n' + historyText : ''}`;
         const docWidth = isLandscape ? 1060 : (isLegalSections ? 740 : 760);
         const pageWmm = isLandscape ? 297 : 210;
         const pageHmm = isLandscape ? 210 : 297;
-        const marginMm = isSingleA4Pdf ? 6 : (isLandscape ? 10 : (isLegalSections ? 14 : 12));
+        const marginMm = isSingleA4Pdf ? 8 : (isLandscape ? 12 : (isLegalSections ? 14 : 12));
         const usableWmm = pageWmm - marginMm * 2;
         const usableHmm = pageHmm - marginMm * 2;
         const maxPagePx = Math.floor(docWidth * (usableHmm / usableWmm)) - 32;
@@ -49403,12 +49435,23 @@ ${ctx}${historyText ? '\n\nRECENT CONVERSATION CONTEXT:\n' + historyText : ''}`;
       try { if (typeof archiveGeneratedDocument === 'function') archiveGeneratedDocument(title, innerHtml, 'Print A4', isLandscape); } catch (e) {}
       const isSingleA4 = /data-single-a4\s*=\s*["']1["']/i.test(innerHtml || '');
       const pageSize = isLandscape ? 'A4 landscape' : 'A4 portrait';
-      const pageMargin = isSingleA4 ? '6mm 7mm' : (isLandscape ? '12mm 12mm' : '14mm 14mm');
+      const vMarginMm = isSingleA4 ? '7mm' : '12mm';
+      const hMarginMm = isSingleA4 ? '8mm' : (isLandscape ? '12mm' : '14mm');
+      const pageMargin = `${vMarginMm} ${hMarginMm}`;
       const baseCss = `
         @page { size: ${pageSize}; margin: 0 !important; @top-left { content: none; } @top-center { content: none; } @top-right { content: none; } @bottom-left { content: none; } @bottom-center { content: none; } @bottom-right { content: none; } }
         * { box-sizing: border-box; }
         html, body { width: 100%; max-width: 100%; margin: 0; padding: 0; font-family: 'Noto Serif Tamil', 'Noto Sans Sinhala', 'Times New Roman', serif; color: #0f172a; font-size: ${isLandscape ? '9.5pt' : '10.2pt'}; line-height: 1.45; }
         .a4-doc { width: 100%; max-width: 100%; margin: 0 auto; padding: 0; }
+        .phi-print-frame { width: 100% !important; max-width: 100% !important; border-collapse: collapse !important; border: none !important; margin: 0 !important; padding: 0 !important; table-layout: fixed !important; }
+        .phi-print-frame > thead > tr > td, .phi-print-frame > tbody > tr > td, .phi-print-frame > tfoot > tr > td { border: none !important; padding: 0 !important; background: transparent !important; vertical-align: top !important; }
+        .phi-print-frame > thead { display: table-header-group !important; }
+        .phi-print-frame > tfoot { display: table-footer-group !important; }
+        .phi-print-spacer-top { height: ${vMarginMm} !important; line-height: ${vMarginMm} !important; font-size: 1px !important; }
+        .phi-print-spacer-bot { height: ${vMarginMm} !important; line-height: ${vMarginMm} !important; font-size: 1px !important; }
+        .phi-print-content { padding-left: ${hMarginMm} !important; padding-right: ${hMarginMm} !important; }
+        .phi-print-content table { break-inside: auto; page-break-inside: auto; }
+        .phi-print-content tr { break-inside: avoid !important; page-break-inside: avoid !important; }
         .text-center { text-align: center; }
         .text-right { text-align: right; }
         .text-left { text-align: left; }
@@ -49489,7 +49532,7 @@ ${ctx}${historyText ? '\n\nRECENT CONVERSATION CONTEXT:\n' + historyText : ''}`;
       }
       const w = window.open('', '_blank', 'width=900,height=760');
       if (w) {
-        w.document.write(`<!DOCTYPE html><html><head><meta charset="utf-8"/><title></title><link rel="preconnect" href="https://fonts.googleapis.com"/><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Sinhala:wght@400;600;700&family=Noto+Serif+Tamil:wght@400;500;600;700&display=swap" rel="stylesheet"/><style>${baseCss}</style></head><body><div class="a4-doc">${innerHtml}</div></body></html>`);
+        w.document.write(`<!DOCTYPE html><html><head><meta charset="utf-8"/><title></title><link rel="preconnect" href="https://fonts.googleapis.com"/><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Sinhala:wght@400;600;700&family=Noto+Serif+Tamil:wght@400;500;600;700&display=swap" rel="stylesheet"/><style>${baseCss}</style></head><body><table class="phi-print-frame"><thead><tr><td class="phi-print-spacer-top">&nbsp;</td></tr></thead><tbody><tr><td class="phi-print-content"><div class="a4-doc">${innerHtml}</div></td></tr></tbody><tfoot><tr><td class="phi-print-spacer-bot">&nbsp;</td></tr></tfoot></table></body></html>`);
         w.document.close();
         w.focus();
         const fitSingleA4AndPrint = () => {
@@ -62418,7 +62461,7 @@ function doPost(e) {
     // =========================================================================
     // PHI SMART OFFICE — AUTOMATIC BOOKMARK / HOME SCREEN LIVE UPDATE ENGINE
     // =========================================================================
-    const PHI_APP_BUILD = '2026.12.19.195';
+    const PHI_APP_BUILD = '2026.12.19.196';
 
     async function clearStaleWebCaches() {
       try {
