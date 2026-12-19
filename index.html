@@ -1143,7 +1143,7 @@
   }
 
 
-    /* ═══ Hardened Mobile Sub-Tab & Action-Bar Anti-Clipping Guardrail (Build 2026.12.19.194) ═══ */
+    /* ═══ Hardened Mobile Sub-Tab & Action-Bar Anti-Clipping Guardrail (Build 2026.12.19.195) ═══ */
     .phi-v75-subtab-rail {
       flex-wrap: nowrap !important;
       overflow-x: auto !important;
@@ -1191,7 +1191,7 @@
     }
 
 
-    /* ═══ Modern 2026 Native-Style Animated Launch Splash (Build 2026.12.19.194) ═══ */
+    /* ═══ Modern 2026 Native-Style Animated Launch Splash (Build 2026.12.19.195) ═══ */
     #phiModernLaunchSplash {
       position: fixed;
       inset: 0;
@@ -12303,7 +12303,7 @@ function doGet(e) {
       }
     }
 
-    // ═══ Batch Number -> Majority Expiry Date Harmonizer (Build 2026.12.19.194) ═══
+    // ═══ Batch Number -> Majority Expiry Date Harmonizer (Build 2026.12.19.195) ═══
     function getVaccBatchMajorityExpiryMap_() {
       const freq = {};
       const normB = (b) => {
@@ -20617,6 +20617,257 @@ function doGet(e) {
         renderRdhsNotificationFilterView(container);
         return;
       }
+      // ── H-411 Master Sheet & Single-Case Official A4 PDF/Print Helpers (Build 195) ──
+      const _h411FmtDmy = (val) => {
+        const raw = String(val || '').trim();
+        if (!raw) return '';
+        const m = raw.match(/^(\d{4})-(\d{2})-(\d{2})/);
+        if (m) return `${m[3]}-${m[2]}-${m[1]}`;
+        return raw;
+      };
+      const _h411FmtLabSummary = (d) => {
+        const lr = d && d.labResults && typeof d.labResults === 'object' ? d.labResults : {};
+        const parts = [];
+        if (lr.wbc) parts.push(`WBC: ${lr.wbc}`);
+        if (lr.platelets) parts.push(`Plt: ${lr.platelets}`);
+        if (lr.hct) parts.push(`HCT: ${lr.hct}`);
+        if (lr.ns1 && lr.ns1 !== 'Not Done') parts.push(`NS1: ${lr.ns1}`);
+        if (lr.igm && lr.igm !== 'Not Done') parts.push(`IgM: ${lr.igm}`);
+        if (lr.igg && lr.igg !== 'Not Done') parts.push(`IgG: ${lr.igg}`);
+        if (lr.otherResults) parts.push(lr.otherResults);
+        if (lr.labDate) parts.push(`(${_h411FmtDmy(lr.labDate)})`);
+        return parts.join(' | ');
+      };
+      const _h411FmtNcd = (d) => {
+        const list = Array.isArray(d && d.ncdList) ? d.ncdList.filter(Boolean) : [];
+        const note = String((d && d.ncdNote) || '').trim();
+        const out = list.join(', ');
+        return (out && note) ? `${out} — ${note}` : (out || note);
+      };
+      const _h411FmtTravel = (d) => {
+        const tr = d && d.travelHistory && typeof d.travelHistory === 'object' ? d.travelHistory : null;
+        if (!tr || !tr.travelled) return 'இல்லை (No)';
+        const bits = [];
+        if (tr.place) bits.push(tr.place);
+        if (tr.fromDate || tr.toDate) bits.push(`${_h411FmtDmy(tr.fromDate) || '-'} → ${_h411FmtDmy(tr.toDate) || '-'}`);
+        if (tr.note) bits.push(tr.note);
+        return 'ஆம்: ' + (bits.join(' | ') || 'விபரம் இல்லை');
+      };
+      const _h411CsvHeaders = [
+        'Case #', 'Serial Number', 'Status', 'Disease',
+        'Date Notified', 'Date of Investigation', 'Date of Onset', 'Admission Date', 'Discharge Date',
+        'Patient Name', 'Age', 'Sex', 'DOB', 'NIC', 'Occupation', 'Religion',
+        'GN Division', 'Address', 'Phone', 'Hospital', 'Source of Infection',
+        'WBC', 'Platelets', 'HCT', 'NS1 Ag', 'Dengue IgM', 'Dengue IgG', 'Other Lab / Date',
+        'NCD History', 'Travel History', 'Lat', 'Lng', 'History', 'Symptoms'
+      ];
+      const _h411BuildCsvRow = (d) => {
+        const lr = d && d.labResults && typeof d.labResults === 'object' ? d.labResults : {};
+        const otherLab = [lr.otherResults || '', lr.labDate ? `(${_h411FmtDmy(lr.labDate)})` : ''].filter(Boolean).join(' ');
+        return [
+          d.number || '', d.serialNumber || '', d.status || '', d.disease || '',
+          _h411FmtDmy(d.dateNotified), _h411FmtDmy(d.dateInvestigation), _h411FmtDmy(d.dateOnset),
+          _h411FmtDmy(d.dateAdmission), _h411FmtDmy(d.dateDischarge),
+          d.name || d.patient || d.patientName || '', d.age || '', d.sex || d.gender || '',
+          _h411FmtDmy(d.dob), d.nic || d.patientNic || '', d.occupation || '', d.religion || '',
+          d.gn || '', d.address || '', d.phone || '', d.hospital || '', d.source || '',
+          lr.wbc || '', lr.platelets || '', lr.hct || '',
+          (lr.ns1 && lr.ns1 !== 'Not Done') ? lr.ns1 : '',
+          (lr.igm && lr.igm !== 'Not Done') ? lr.igm : '',
+          (lr.igg && lr.igg !== 'Not Done') ? lr.igg : '',
+          otherLab, _h411FmtNcd(d), _h411FmtTravel(d),
+          d.lat || '', d.lng || '', d.history || '', d.symptoms || ''
+        ];
+      };
+      const _h411SortRecs = (list) => {
+        return [...(list || [])].sort((a, b) => {
+          const na = parseInt(String((a && a.number) || '').match(/\d+/)?.[0] || '0', 10);
+          const nb = parseInt(String((b && b.number) || '').match(/\d+/)?.[0] || '0', 10);
+          if (nb !== na) return nb - na;
+          return String((b && b.dateNotified) || '').localeCompare(String((a && a.dateNotified) || ''));
+        });
+      };
+      window.phiExportDiseasesMasterCsv_ = function(records) {
+        const list = _h411SortRecs(records || (state && state.diseases) || []);
+        if (list.length === 0) { showToast('ஏற்றுமதி செய்ய தொற்றுநோய் பதிவுகள் இல்லை.'); return; }
+        downloadExcelCsv(`PHI_H411_Master_Sheet_${todayISO()}.csv`, _h411CsvHeaders, list.map(_h411BuildCsvRow));
+        showToast(`✅ ${list.length} தொற்றுநோய் பதிவுகள் Excel CSV ஆகப் பதிவிறக்கப்பட்டன!`);
+      };
+
+      const _h411BuildSingleA4Html = (rec) => {
+        const tdL = 'style="border:1px solid #1e293b;padding:5px 8px;background:#f8fafc;font-weight:700;width:24%;font-size:11px;color:#0f172a;vertical-align:top;"';
+        const tdV = 'style="border:1px solid #1e293b;padding:5px 8px;font-size:11.5px;color:#0f172a;vertical-align:top;"';
+        const sec = (t) => `<tr><td colspan="4" style="border:1px solid #1e293b;padding:5px 8px;background:#e2e8f0;font-weight:800;font-size:11px;color:#0f172a;letter-spacing:0.2px;">${escapeHtml(t)}</td></tr>`;
+        const esc = (x) => escapeHtml(x || '—');
+        const lr = rec && rec.labResults && typeof rec.labResults === 'object' ? rec.labResults : {};
+        const gpsStr = (rec.lat && rec.lng) ? `${rec.lat}, ${rec.lng}${rec.accuracy ? ' (±' + rec.accuracy + 'm)' : ''}` : '—';
+        return `
+          <div data-single-a4="1" style="font-family:'Noto Serif Tamil','Noto Sans Sinhala',serif;color:#0f172a;background:#ffffff;line-height:1.45;">
+            <div style="text-align:center;border-bottom:2px solid #0f172a;padding-bottom:8px;margin-bottom:10px;">
+              <div style="font-size:10px;font-weight:700;letter-spacing:0.6px;text-transform:uppercase;">இலங்கை சுகாதார அமைச்சு / Ministry of Health — Sri Lanka • Health 411</div>
+              <div style="font-size:16px;font-weight:800;margin-top:2px;">தொற்றுநோய் விசாரணை அறிக்கை (Communicable Disease Investigation)</div>
+              <div style="font-size:11px;margin-top:2px;">PHI பிரிவு: <b>${escapeHtml((state && state.profile && state.profile.area) || 'Atchuvely-2')}</b> &nbsp;|&nbsp; MOH அலுவலகம்: <b>${escapeHtml((state && state.profile && state.profile.moh) || 'MOH Kopay')}</b> &nbsp;|&nbsp; அச்சிடப்பட்ட திகதி: <b>${escapeHtml(_h411FmtDmy(todayISO()))}</b></div>
+            </div>
+            <table style="width:100%;border-collapse:collapse;margin-bottom:10px;">
+              ${sec('1. பதிவு மற்றும் நோய் விபரம் (Case & Disease Identification)')}
+              <tr><td ${tdL}>Case Number</td><td ${tdV}><b>${esc(rec.number)}</b></td><td ${tdL}>Serial Number</td><td ${tdV}><b>${esc(rec.serialNumber)}</b></td></tr>
+              <tr><td ${tdL}>அறிவிக்கப்பட வேண்டிய நோய்</td><td ${tdV}><b>${esc(rec.disease)}</b></td><td ${tdL}>நிலை (Status)</td><td ${tdV}><b>${esc(rec.status)}</b></td></tr>
+              ${sec('2. நோயாளர் விபரங்கள் (Patient Details)')}
+              <tr><td ${tdL}>பெயர் (Patient Name)</td><td ${tdV}><b>${esc(rec.name || rec.patient)}</b></td><td ${tdL}>வயது / பால் / பிறந்த திகதி</td><td ${tdV}>${esc(rec.age)} | ${esc(rec.sex)} | ${_h411FmtDmy(rec.dob) || '—'}</td></tr>
+              <tr><td ${tdL}>NIC இலக்கம்</td><td ${tdV}>${esc(rec.nic || rec.patientNic)}</td><td ${tdL}>தொலைபேசி (Phone)</td><td ${tdV}>${esc(rec.phone)}</td></tr>
+              <tr><td ${tdL}>தொழில் / சமயம்</td><td ${tdV}>${esc(rec.occupation)} / ${esc(rec.religion)}</td><td ${tdL}>GN பிரிவு</td><td ${tdV}>${esc(rec.gn)}</td></tr>
+              <tr><td ${tdL}>முகவரி (Address)</td><td colspan="3" ${tdV}>${esc(rec.address)}</td></tr>
+              ${sec('3. திகதிகள், வைத்தியசாலை & இடம் (Timeline, Hospital & Location)')}
+              <tr><td ${tdL}>அறிவித்தல் திகதி (Notified)</td><td ${tdV}>${esc(_h411FmtDmy(rec.dateNotified))}</td><td ${tdL}>விசாரணைத் திகதி (Inv.)</td><td ${tdV}>${esc(_h411FmtDmy(rec.dateInvestigation))}</td></tr>
+              <tr><td ${tdL}>நோய் தொடங்கிய திகதி (Onset)</td><td ${tdV}>${esc(_h411FmtDmy(rec.dateOnset))}</td><td ${tdL}>அனுமதி / வெளியேற்றம்</td><td ${tdV}>${esc(_h411FmtDmy(rec.dateAdmission))} / ${esc(_h411FmtDmy(rec.dateDischarge))}</td></tr>
+              <tr><td ${tdL}>வைத்தியசாலை (Hospital)</td><td ${tdV}>${esc(rec.hospital)}</td><td ${tdL}>GPS அமைவிடம்</td><td ${tdV}>${esc(gpsStr)}</td></tr>
+              ${sec('4. ஆய்வுகூட பரிசோதனை முடிவுகள் (Laboratory Investigation Results)')}
+              <tr><td ${tdL}>WBC / Platelets / HCT</td><td ${tdV}>WBC: <b>${esc(lr.wbc)}</b> &nbsp;|&nbsp; Plt: <b>${esc(lr.platelets)}</b> &nbsp;|&nbsp; HCT: ${esc(lr.hct)}</td><td ${tdL}>NS1 / IgM / IgG</td><td ${tdV}>NS1: ${esc(lr.ns1)} | IgM: ${esc(lr.igm)} | IgG: ${esc(lr.igg)}</td></tr>
+              <tr><td ${tdL}>ஏனைய ஆய்வுகூட முடிவு / திகதி</td><td colspan="3" ${tdV}>${esc([lr.otherResults || '', lr.labDate ? '(' + _h411FmtDmy(lr.labDate) + ')' : ''].filter(Boolean).join(' '))}</td></tr>
+              ${sec('5. தொற்றா நோய்கள் (NCD) & பயண வரலாறு (Travel History)')}
+              <tr><td ${tdL}>தொற்றா நோய்கள் (NCD)</td><td colspan="3" ${tdV}>${esc(_h411FmtNcd(rec))}</td></tr>
+              <tr><td ${tdL}>பயண வரலாறு (14–21 நாட்கள்)</td><td colspan="3" ${tdV}>${esc(_h411FmtTravel(rec))}</td></tr>
+              ${sec('6. தொற்று மூலம், வரலாறு & அறிகுறிகள் (Epidemiology & Clinical Notes)')}
+              <tr><td ${tdL}>தொற்று மூலம் (Source)</td><td colspan="3" ${tdV}>${esc(rec.source)}</td></tr>
+              <tr><td ${tdL}>வரலாறு (History)</td><td colspan="3" ${tdV}>${esc(rec.history)}</td></tr>
+              <tr><td ${tdL}>அறிகுறிகள் (Symptoms)</td><td colspan="3" ${tdV}>${esc(rec.symptoms)}</td></tr>
+            </table>
+            <div style="margin-top:26px;text-align:center;font-size:11px;">
+              <div>............................................................</div>
+              <div style="font-weight:800;margin-top:3px;">பொதுச் சுகாதார பரிசோதகர் (Public Health Inspector)</div>
+              <div>${escapeHtml((state && state.profile && state.profile.area) || 'Atchuvely-2')} • ${escapeHtml((state && state.profile && state.profile.moh) || 'MOH Kopay')}</div>
+            </div>
+          </div>
+        `;
+      };
+
+      const _h411BuildMasterA4Html = (records, subtitleLabel) => {
+        const list = _h411SortRecs(records || []);
+        const th = 'style="border:1px solid #1e293b;padding:4px 5px;background:#e2e8f0;font-size:9.5px;font-weight:800;text-align:left;color:#0f172a;"';
+        const td = 'style="border:1px solid #334155;padding:3.5px 5px;font-size:9.5px;vertical-align:top;color:#0f172a;word-break:break-word;"';
+        const rowsHtml = list.map((d, i) => `
+          <tr>
+            <td ${td}>${i + 1}</td>
+            <td ${td}><b>${escapeHtml(d.number || '')}</b><br/><span style="font-family:monospace;">${escapeHtml(d.serialNumber || '')}</span></td>
+            <td ${td}><b>${escapeHtml(d.disease || '')}</b><br/>${escapeHtml(d.status || '')}</td>
+            <td ${td}><b>${escapeHtml(d.name || d.patient || '')}</b><br/>${escapeHtml(d.age || '-')} / ${escapeHtml(d.sex || '-')} | ${escapeHtml(d.phone || '-')}</td>
+            <td ${td}>${escapeHtml(d.gn || '')}<br/>${escapeHtml(d.address || '')}</td>
+            <td ${td}>N: ${escapeHtml(_h411FmtDmy(d.dateNotified) || '-')}<br/>I: ${escapeHtml(_h411FmtDmy(d.dateInvestigation) || '-')}<br/>O: ${escapeHtml(_h411FmtDmy(d.dateOnset) || '-')}</td>
+            <td ${td}>${escapeHtml(d.hospital || '-')}</td>
+            <td ${td}>${escapeHtml(_h411FmtLabSummary(d) || '-')}</td>
+            <td ${td}>${escapeHtml(_h411FmtNcd(d) || '-')}</td>
+            <td ${td}>${escapeHtml(_h411FmtTravel(d))}</td>
+          </tr>
+        `).join('');
+        return `
+          <div style="font-family:'Noto Serif Tamil','Noto Sans Sinhala',serif;color:#0f172a;background:#ffffff;">
+            <div style="text-align:center;border-bottom:2px solid #0f172a;padding-bottom:6px;margin-bottom:8px;">
+              <div style="font-size:15px;font-weight:800;">தொற்றுநோய் கண்காணிப்பு &amp; விசாரணை — H-411 மாஸ்டர் பதிவேடு (Master Sheet)</div>
+              <div style="font-size:10.5px;margin-top:2px;">${escapeHtml(subtitleLabel || '')} • மொத்தப் பதிவுகள்: <b>${list.length}</b> • PHI பிரிவு: <b>${escapeHtml((state && state.profile && state.profile.area) || 'Atchuvely-2')}</b> • திகதி: <b>${escapeHtml(_h411FmtDmy(todayISO()))}</b></div>
+            </div>
+            <table style="width:100%;border-collapse:collapse;">
+              <thead>
+                <tr>
+                  <th ${th}>#</th>
+                  <th ${th}>Case / Serial</th>
+                  <th ${th}>நோய் / நிலை</th>
+                  <th ${th}>நோயாளர் / வயது / பால் / தொலைபேசி</th>
+                  <th ${th}>GN / முகவரி</th>
+                  <th ${th}>திகதிகள் (N/I/O)</th>
+                  <th ${th}>வைத்தியசாலை</th>
+                  <th ${th}>ஆய்வுகூட முடிவுகள்</th>
+                  <th ${th}>NCD</th>
+                  <th ${th}>பயண வரலாறு</th>
+                </tr>
+              </thead>
+              <tbody>${rowsHtml || `<tr><td colspan="10" ${td}>பதிவுகள் இல்லை</td></tr>`}</tbody>
+            </table>
+          </div>
+        `;
+      };
+
+      const _h411OpenMasterModal = (allRecs, filteredRecs) => {
+        document.getElementById('disMasterSheetModal')?.remove();
+        let useFiltered = false;
+        const modal = document.createElement('div');
+        modal.id = 'disMasterSheetModal';
+        modal.className = 'fixed inset-0 z-[99988] bg-slate-900/75 flex items-center justify-center p-2 sm:p-4 no-print';
+        const renderModalInner = () => {
+          const recs = _h411SortRecs(useFiltered ? filteredRecs : allRecs);
+          const cConf = recs.filter(r => r.status === 'Confirmed').length;
+          const cRec = recs.filter(r => r.status === 'Recovered').length;
+          const cOth = recs.length - cConf - cRec;
+          modal.innerHTML = `
+            <div class="bg-white rounded-2xl w-full max-w-[96vw] max-h-[92vh] flex flex-col shadow-2xl border-2 border-purple-500 overflow-hidden">
+              <div class="bg-purple-900 text-white px-4 py-3 flex flex-wrap items-center justify-between gap-2 shrink-0">
+                <div>
+                  <h3 class="text-sm sm:text-base font-extrabold">📊 H-411 தொற்றுநோய் மாஸ்டர் ஷீட் (Master Sheet)</h3>
+                  <p class="text-[11px] text-purple-200">மொத்தம்: <b>${recs.length}</b> • Confirmed: <b>${cConf}</b> • Recovered: <b>${cRec}</b> • ஏனையவை: <b>${cOth}</b></p>
+                </div>
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <select id="disMasterScopeSel" class="px-2 py-1.5 rounded-lg bg-white text-slate-900 text-xs font-bold border border-purple-200">
+                    <option value="all" ${!useFiltered ? 'selected' : ''}>அனைத்துப் பதிவுகளும் (${allRecs.length})</option>
+                    <option value="filtered" ${useFiltered ? 'selected' : ''}>தற்போதைய வடிகட்டல் (${filteredRecs.length})</option>
+                  </select>
+                  <button type="button" id="disMasterCsvBtn" class="px-2.5 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-600 text-slate-950 text-xs font-extrabold cursor-pointer">⬇ Excel CSV</button>
+                  <button type="button" id="disMasterPrintBtn" class="px-2.5 py-1.5 rounded-lg bg-sky-500 hover:bg-sky-600 text-slate-950 text-xs font-extrabold cursor-pointer">🖨️ A4 Print</button>
+                  <button type="button" id="disMasterPdfBtn" class="px-2.5 py-1.5 rounded-lg bg-amber-400 hover:bg-amber-500 text-slate-950 text-xs font-extrabold cursor-pointer">📄 PDF</button>
+                  <button type="button" id="disMasterCloseBtn" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold cursor-pointer">✕</button>
+                </div>
+              </div>
+              <div class="overflow-auto flex-1 p-2 sm:p-3 bg-slate-50">
+                <table class="w-full min-w-[1250px] border-collapse bg-white text-[11px] rounded-xl overflow-hidden shadow-xs">
+                  <thead class="bg-purple-100 text-purple-950 sticky top-0 z-10">
+                    <tr>
+                      <th class="border border-purple-200 px-2 py-2 text-left whitespace-nowrap">#</th>
+                      <th class="border border-purple-200 px-2 py-2 text-left whitespace-nowrap">Case / Serial</th>
+                      <th class="border border-purple-200 px-2 py-2 text-left whitespace-nowrap">நோய் / நிலை</th>
+                      <th class="border border-purple-200 px-2 py-2 text-left whitespace-nowrap">நோயாளர் / வயது / பால்</th>
+                      <th class="border border-purple-200 px-2 py-2 text-left whitespace-nowrap">தொலைபேசி / GN / முகவரி</th>
+                      <th class="border border-purple-200 px-2 py-2 text-left whitespace-nowrap">திகதிகள் (N / I / O)</th>
+                      <th class="border border-purple-200 px-2 py-2 text-left whitespace-nowrap">வைத்தியசாலை</th>
+                      <th class="border border-purple-200 px-2 py-2 text-left whitespace-nowrap">ஆய்வுகூட முடிவுகள்</th>
+                      <th class="border border-purple-200 px-2 py-2 text-left whitespace-nowrap">NCD</th>
+                      <th class="border border-purple-200 px-2 py-2 text-left whitespace-nowrap">பயண வரலாறு</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    ${recs.map((d, i) => `
+                      <tr class="${i % 2 === 0 ? 'bg-white' : 'bg-slate-50/70'} hover:bg-purple-50/50">
+                        <td class="border border-slate-200 px-2 py-1.5 font-semibold">${i + 1}</td>
+                        <td class="border border-slate-200 px-2 py-1.5 whitespace-nowrap"><b>${escapeHtml(d.number || '')}</b><div class="font-mono text-[10px] text-purple-800">${escapeHtml(d.serialNumber || '')}</div></td>
+                        <td class="border border-slate-200 px-2 py-1.5"><b>${escapeHtml(d.disease || '')}</b><div class="text-[10px] font-bold text-slate-600">${escapeHtml(d.status || '')}</div></td>
+                        <td class="border border-slate-200 px-2 py-1.5"><b>${escapeHtml(d.name || d.patient || '')}</b><div class="text-[10px] text-slate-600">${escapeHtml(d.age || '-')} / ${escapeHtml(d.sex || '-')}</div></td>
+                        <td class="border border-slate-200 px-2 py-1.5"><div class="font-mono text-[10px]">${escapeHtml(d.phone || '-')}</div><div class="font-semibold text-[10px]">${escapeHtml(d.gn || '')}</div><div class="text-[10px] text-slate-600">${escapeHtml(d.address || '')}</div></td>
+                        <td class="border border-slate-200 px-2 py-1.5 whitespace-nowrap text-[10px]">N: ${escapeHtml(_h411FmtDmy(d.dateNotified) || '-')}<br/>I: ${escapeHtml(_h411FmtDmy(d.dateInvestigation) || '-')}<br/>O: ${escapeHtml(_h411FmtDmy(d.dateOnset) || '-')}</td>
+                        <td class="border border-slate-200 px-2 py-1.5 text-[10px]">${escapeHtml(d.hospital || '-')}</td>
+                        <td class="border border-slate-200 px-2 py-1.5 text-[10px]">${escapeHtml(_h411FmtLabSummary(d) || '-')}</td>
+                        <td class="border border-slate-200 px-2 py-1.5 text-[10px]">${escapeHtml(_h411FmtNcd(d) || '-')}</td>
+                        <td class="border border-slate-200 px-2 py-1.5 text-[10px]">${escapeHtml(_h411FmtTravel(d))}</td>
+                      </tr>
+                    `).join('') || '<tr><td colspan="10" class="text-center py-8 text-slate-400 font-semibold">பதிவுகள் இல்லை</td></tr>'}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          `;
+          modal.querySelector('#disMasterCloseBtn')?.addEventListener('click', () => modal.remove());
+          modal.querySelector('#disMasterScopeSel')?.addEventListener('change', (ev) => { useFiltered = ev.target.value === 'filtered'; renderModalInner(); });
+          modal.querySelector('#disMasterCsvBtn')?.addEventListener('click', () => window.phiExportDiseasesMasterCsv_(recs));
+          modal.querySelector('#disMasterPrintBtn')?.addEventListener('click', () => {
+            const lbl = useFiltered ? 'வடிகட்டப்பட்ட பதிவுகள்' : 'அனைத்துப் பதிவுகளும்';
+            printA4Sheet(`H-411 Master Sheet (${recs.length})`, _h411BuildMasterA4Html(recs, lbl), true);
+          });
+          modal.querySelector('#disMasterPdfBtn')?.addEventListener('click', () => {
+            const lbl = useFiltered ? 'வடிகட்டப்பட்ட பதிவுகள்' : 'அனைத்துப் பதிவுகளும்';
+            downloadHtmlAsPdf(_h411BuildMasterA4Html(recs, lbl), `H411_Master_Sheet_${todayISO()}`, true);
+          });
+        };
+        modal.addEventListener('click', (e) => { if (e.target === modal) modal.remove(); });
+        document.body.appendChild(modal);
+        renderModalInner();
+      };
+
       if (selectedDiseaseId) {
         const rec = state.diseases.find(d => d.id === selectedDiseaseId);
         if (rec) {
@@ -20637,6 +20888,8 @@ function doGet(e) {
               </div>
               <div class="flex flex-wrap items-center gap-2">
                 <button type="button" id="disBackBtn" class="px-3 py-1.5 rounded-lg bg-slate-900/60 hover:bg-slate-900 text-xs font-semibold cursor-pointer">← BACK</button>
+                <button type="button" id="disDetailPdfBtn" class="px-3 py-1.5 rounded-lg bg-amber-400 hover:bg-amber-500 text-slate-950 text-xs font-extrabold cursor-pointer">📄 PDF உருவாக்கு</button>
+                <button type="button" id="disDetailPrintBtn" class="px-3 py-1.5 rounded-lg bg-white hover:bg-slate-100 text-purple-950 text-xs font-extrabold cursor-pointer">🖨️ Print (A4)</button>
                 ${(() => { const gm = buildDiseaseGoogleMapsUrl_(rec); return gm.url ? `<a href="${escapeHtml(gm.url)}" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-lg bg-sky-500 hover:bg-sky-600 text-white text-xs font-extrabold cursor-pointer no-underline">📍 ${gm.hasGps ? 'GPS நேவிகேஷன்' : 'Map தேடு'}</a>` : ''; })()}
                 <button type="button" id="disOpenSifBtn" class="px-3 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-600 text-slate-950 text-xs font-extrabold cursor-pointer">📋 Special Investigation Form நிரப்பு</button>
                 <button type="button" id="disEditBtn" class="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-600 text-slate-950 text-xs font-bold cursor-pointer">✎ EDIT</button>
@@ -20753,9 +21006,13 @@ function doGet(e) {
             </div>
           `;
 
-          document.getElementById('disBackBtn').addEventListener('click', () => {
-            selectedDiseaseId = null;
-            render();
+          document.getElementById('disBackBtn')?.addEventListener('click', () => { selectedDiseaseId = null; render(); });
+          document.getElementById('disDetailPdfBtn')?.addEventListener('click', () => {
+            const safeName = String(rec.serialNumber || rec.number || rec.name || 'Case').replace(/[^A-Za-z0-9_-]+/g, '_');
+            downloadHtmlAsPdf(_h411BuildSingleA4Html(rec), `H411_${safeName}`, false);
+          });
+          document.getElementById('disDetailPrintBtn')?.addEventListener('click', () => {
+            printA4Sheet(`H-411 — ${rec.name || rec.patient || ''} (${rec.serialNumber || rec.number || ''})`, _h411BuildSingleA4Html(rec), false);
           });
           document.getElementById('disEditBtn').addEventListener('click', () => {
             editingDiseaseId = rec.id;
@@ -21281,6 +21538,9 @@ function doGet(e) {
             </div>
           </div>
           <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+            <button type="button" id="disOpenMasterBtn" class="px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-xl text-[11px] sm:text-xs font-extrabold border border-purple-700 bg-purple-700 hover:bg-purple-800 text-white cursor-pointer shadow-xs">📊 மாஸ்டர் ஷீட் (Master Sheet)</button>
+            <button type="button" id="disQuickCsvBtn" class="px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-xl text-[11px] sm:text-xs font-extrabold border border-emerald-700 bg-emerald-700 hover:bg-emerald-800 text-white cursor-pointer shadow-xs">⬇ H-411 Excel CSV</button>
+            <button type="button" id="disQuickMasterPrintBtn" class="px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-xl text-[11px] sm:text-xs font-extrabold border border-sky-700 bg-sky-700 hover:bg-sky-800 text-white cursor-pointer shadow-xs">🖨️ Master A4</button>
             <button type="button" id="disQuickNoGpsBtn" class="px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-xl text-[11px] sm:text-xs font-extrabold border transition-colors cursor-pointer ${diseaseStatusFilter === 'no_gps' ? 'bg-rose-700 text-white border-rose-700 shadow-xs' : (_noGpsDisList.length > 0 ? 'bg-rose-50 text-rose-800 border-rose-300 hover:bg-rose-100' : 'bg-slate-50 text-slate-500 border-slate-200')}">
               📍 GPS இல்லாதவை மட்டும் <span class="ml-1 px-1.5 py-0.5 rounded-full ${diseaseStatusFilter === 'no_gps' ? 'bg-white text-rose-800' : 'bg-rose-200 text-rose-950'} font-extrabold">${_noGpsDisList.length}</span>
             </button>
@@ -22130,7 +22390,7 @@ function doGet(e) {
           updateDisNumSwapHint();
         }
 
-        // ═══ H-411 Smart Notification Intake, Lab Results, NCD & Travel History Wiring (Build 2026.12.19.194) ═══
+        // ═══ H-411 Smart Notification Intake, Lab Results, NCD & Travel History Wiring (Build 2026.12.19.195) ═══
         const _stampDisNotifDateIfInserted = (forceIfBlank = true) => {
           const nfEl = document.getElementById('disNotified');
           if (!nfEl) return;
@@ -22559,7 +22819,16 @@ function doGet(e) {
           render();
         });
       }
-      document.getElementById('disQuickNoGpsBtn')?.addEventListener('click', () => {
+      document.getElementById('disOpenMasterBtn')?.addEventListener('click', () => {
+          _h411OpenMasterModal(state.diseases || [], _visibleDisList);
+        });
+        document.getElementById('disQuickCsvBtn')?.addEventListener('click', () => {
+          if (typeof window.phiExportDiseasesMasterCsv_ === 'function') window.phiExportDiseasesMasterCsv_(state.diseases || []);
+        });
+        document.getElementById('disQuickMasterPrintBtn')?.addEventListener('click', () => {
+          printA4Sheet(`H-411 Master Sheet (${(state.diseases || []).length})`, _h411BuildMasterA4Html(state.diseases || [], 'அனைத்துத் தொற்றுநோய் பதிவுகளும்'), true);
+        });
+        document.getElementById('disQuickNoGpsBtn')?.addEventListener('click', () => {
         diseaseStatusFilter = (diseaseStatusFilter === 'no_gps') ? 'confirmed' : 'no_gps';
         diseaseFilterType = 'all';
         render();
@@ -62149,7 +62418,7 @@ function doPost(e) {
     // =========================================================================
     // PHI SMART OFFICE — AUTOMATIC BOOKMARK / HOME SCREEN LIVE UPDATE ENGINE
     // =========================================================================
-    const PHI_APP_BUILD = '2026.12.19.194';
+    const PHI_APP_BUILD = '2026.12.19.195';
 
     async function clearStaleWebCaches() {
       try {
@@ -68212,8 +68481,18 @@ self.addEventListener('fetch', (e) => {
           const kind = btn.dataset.v7Csv;
           const dt = todayISO();
           if (kind === 'diseases') {
-            const rows = (state.diseases || []).map(d => [d.number, d.dateNotified, d.disease, d.patientName || d.name, d.age, d.sex || d.gender, d.nic || d.patientNic || '', d.phone, d.gn, d.address, d.status, d.lat, d.lng]);
-            downloadExcelCsv(`PHI_Diseases_H411_${dt}.csv`, ['Case #','Date Notified','Disease','Patient Name','Age','Sex','NIC','Phone','GN','Address','Status','Lat','Lng'], rows);
+            if (typeof window.phiExportDiseasesMasterCsv_ === 'function') {
+              window.phiExportDiseasesMasterCsv_(state.diseases || []);
+            } else {
+              const _fd = (x) => { const m = String(x || '').match(/^(\d{4})-(\d{2})-(\d{2})/); return m ? `${m[3]}-${m[2]}-${m[1]}` : String(x || ''); };
+              const rows = (state.diseases || []).map(d => {
+                const lr = d && d.labResults ? d.labResults : {};
+                const ncd = [...(Array.isArray(d.ncdList) ? d.ncdList : []), d.ncdNote || ''].filter(Boolean).join(' ');
+                const tr = d && d.travelHistory && d.travelHistory.travelled ? `Yes: ${d.travelHistory.place || ''} (${_fd(d.travelHistory.fromDate)} - ${_fd(d.travelHistory.toDate)}) ${d.travelHistory.note || ''}`.trim() : 'No';
+                return [d.number, d.serialNumber, d.status, d.disease, _fd(d.dateNotified), _fd(d.dateInvestigation), _fd(d.dateOnset), _fd(d.dateAdmission), _fd(d.dateDischarge), d.patientName || d.name, d.age, d.sex || d.gender, _fd(d.dob), d.nic || d.patientNic || '', d.occupation || '', d.religion || '', d.gn, d.address, d.phone, d.hospital || '', d.source || '', lr.wbc || '', lr.platelets || '', lr.hct || '', lr.ns1 || '', lr.igm || '', lr.igg || '', lr.otherResults || '', ncd, tr, d.lat, d.lng, d.history || '', d.symptoms || ''];
+              });
+              downloadExcelCsv(`PHI_H411_Master_Sheet_${dt}.csv`, ['Case #','Serial Number','Status','Disease','Date Notified','Date of Investigation','Date of Onset','Admission Date','Discharge Date','Patient Name','Age','Sex','DOB','NIC','Occupation','Religion','GN','Address','Phone','Hospital','Source','WBC','Platelets','HCT','NS1 Ag','IgM','IgG','Other Lab','NCD','Travel History','Lat','Lng','History','Symptoms'], rows);
+            }
           } else if (kind === 'dengue') {
             const rows = (state.dengue || []).map(d => [d.date, d.gn, d.owner || d.name || d.premises || '', d.nic || '', d.phone, d.address, d.larvae, d.noticeType || '', d.status, d.lat, d.lng]);
             downloadExcelCsv(`PHI_Mosquito_Control_${dt}.csv`, ['Date','GN','Owner','NIC','Phone','Address','Larvae','Notice','Status','Lat','Lng'], rows);
